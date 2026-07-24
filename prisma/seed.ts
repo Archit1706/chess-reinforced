@@ -2316,9 +2316,12 @@ caption: Bishop (3) takes rook (5) — you gain 2 points of material. A clearly 
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: 4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1
-caption: Your move: the humble e4-pawn can snap off the queen! Play exd5 and win 9 points for free. Always ask before every move — is anything hanging? The board plays on.
+solution: exd5
+goal: Win the hanging queen
+hint: Your e4-pawn captures diagonally — what's sitting on d5?
+success: exd5 — a 1-point pawn wins a 9-point queen. Always check what's hanging.
+caption: Your move: the humble e4-pawn can snap off the queen! Win 9 points for free.
 \`\`\`
 
 Counting material is the first habit of every strong player. Do it every move.`,
@@ -2340,9 +2343,12 @@ Before every move, ask: ***"What does my opponent want to do?"*** Then stop it.
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1
-caption: Your move: don't just develop — prevent. Black would love ...Bg4 or ...Ng4. Play the quiet prophylactic h3 and take those squares away for good. The board answers back.
+solution: h3
+goal: Prevent Black's ...Bg4 and ...Ng4
+hint: A quiet rook-pawn nudge takes the g4 square away for good.
+success: h3 — prophylaxis. You stop Black's ideas before pursuing your own.
+caption: Your move: don't just develop — prevent. Black would love ...Bg4 or ...Ng4. Play the quiet prophylactic move that takes g4 away.
 \`\`\`
 
 ## A famous prophylactic move
@@ -2387,9 +2393,12 @@ caption: If Black has just ONE weak pawn, the defender plants a piece on it and 
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: 6k1/p4ppp/8/8/8/8/5PPP/R5K1 w - - 0 1
-caption: Your move: Black has TWO problems — a weak a7-pawn and a draughty king. Snatch the pawn with Rxa7, landing on the 7th rank where the rook also eyes the king. Bouncing between two weaknesses is how you win. The board answers back.
+solution: Rxa7
+goal: Attack the second weakness
+hint: Grab the weak a-pawn and land on the 7th rank, near the king.
+success: Rxa7 — you win the pawn AND your rook hits the 7th rank. Two weaknesses, one move.
+caption: Your move: Black has TWO problems — a weak a7-pawn and a draughty king. Snatch the pawn and land on the 7th rank.
 \`\`\`
 
 ## The winning method
@@ -2418,9 +2427,12 @@ Stuck for a plan? Here's the most practical advice in all of chess: **find your 
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1
-caption: Your move: your worst piece is the sleepy c1-bishop. Give it a job — play Bg5, developing it to an active square and pinning the f6-knight. The board answers back.
+solution: Bg5
+goal: Activate your worst piece
+hint: The c1-bishop is asleep — develop it to an active square that pins a knight.
+success: Bg5 — the sleepy bishop springs to life, pinning the f6-knight. Worst piece, improved.
+caption: Your move: your worst piece is the sleepy c1-bishop. Give it a job on an active square.
 \`\`\`
 
 ## Reroute it to a better home
