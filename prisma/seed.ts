@@ -1305,9 +1305,12 @@ caption: Click the e4-knight — it reaches 8 squares. Now imagine it in the cor
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-caption: Your move: stake your flag in the middle — push a pawn to e4 (or d4). The board answers back, and the fight for the center is on.
+solution: e4 d4
+goal: Claim the center with a pawn
+hint: Push one of your central pawns two squares to stake a claim.
+success: e4 (or d4) — a pawn planted in the center. That's how the fight begins.
+caption: Your move: stake your flag in the middle — push a pawn to e4 (or d4).
 \`\`\`
 
 ## Classical: occupy it with pawns
@@ -1366,9 +1369,12 @@ caption: Knight, knight, bishop, bishop, castle. Eight moves, total development.
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2
-caption: Your move: obey rule #1 — knights before bishops. Develop your kingside knight to f3, attacking the e5-pawn as you go. The board answers back; keep developing.
+solution: Nf3
+goal: Develop a knight (knights before bishops)
+hint: Your kingside knight jumps to f3, hitting the e5-pawn.
+success: Nf3 — a knight developed toward the center, attacking e5. Textbook.
+caption: Your move: obey rule #1 — knights before bishops. Develop your kingside knight to f3, attacking the e5-pawn.
 \`\`\`
 
 ## Spot the bad opening
@@ -1410,9 +1416,12 @@ caption: White castles just in time. An uncastled king in the center? Disaster w
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: rnbqkbnr/pppp1ppp/8/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 3
-caption: Your move: everything's ready — drag the king two squares to the right (O-O) and tuck it safely behind the pawns. The board plays on.
+solution: O-O e1g1
+goal: Castle to safety
+hint: Everything's ready — move the king two squares toward the h-rook.
+success: O-O — your king is tucked safely behind its pawns and the rook eyes the center.
+caption: Your move: everything's ready — castle kingside (O-O) and tuck the king safely behind the pawns.
 \`\`\`
 
 ## Keep your pawn shield intact
@@ -1462,10 +1471,13 @@ By move 4, White has moved one piece three times. Black has developed three diff
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: rnbqkbnr/pppp1ppp/8/4p2Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2
-caption: You're Black. White just played 2.Qh5?! — don't panic, just develop. Play Nc6: it brings out a piece AND defends e5. The queen has achieved nothing, and you'll gain time chasing it. The board plays White.
+solution: Nc6
+goal: Develop a piece that also defends e5
+hint: Bring out a knight that guards the attacked e5-pawn — don't chase with a pawn.
+success: Nc6 — you develop AND defend e5. Now you'll gain time chasing that early queen.
+caption: You're Black. White just played 2.Qh5?! — don't panic, develop a piece that defends e5.
 \`\`\`
 
 ## The right way
@@ -1526,9 +1538,12 @@ caption: Englund Gambit Trap — White grabs every offered pawn and walks into .
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6
-caption: Your move: this is the moment. Play Nxf7 — sacrificing the knight to drag the Black king into the open for a raging attack. The board answers back; hunt that king.
+solution: Nxf7
+goal: Spring the Fried Liver
+hint: Your g5-knight can crash into f7, forking the queen and the rook.
+success: Nxf7! — the knight forks queen and rook; if Kxf7, a raging attack on the exposed king follows.
+caption: Your move: this is the moment — sacrifice on f7 to drag the Black king into the open.
 \`\`\`
 
 Solid development beats every trap — but when the chance appears, take it. Always.`,
