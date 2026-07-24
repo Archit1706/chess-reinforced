@@ -1954,9 +1954,12 @@ caption: Pile two rooks on the same file (e.g., Rd2 then Rfd1) — pressure mult
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: 4k3/pp3ppp/8/8/8/8/PP3PPP/3RK3 w - - 0 1
-caption: Your move: the d-file is wide open — slam the rook down to d7, the absolute 7th rank. It rakes Black's pawns and pins the king to the back. Often worth a whole pawn. The board answers back.
+solution: Rd7
+goal: Invade the 7th rank
+hint: The d-file is wide open — slam the rook down to the 7th rank.
+success: Rd7 — the rook rakes Black's pawns and pins the king to the back. Often worth a whole pawn.
+caption: Your move: the d-file is wide open — invade the 7th rank with your rook.
 \`\`\`
 
 ## The three rook rules
@@ -1998,9 +2001,12 @@ caption: The knight on c5 is OUTPOSTED. No black pawn can ever drive it away. Tr
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: r1bq1rk1/ppp2ppp/2nb1n2/3p4/2PP4/2N1PN2/PP3PPP/R1BQKB1R w KQ - 0 1
-caption: Your move: e5 is a hole — supported by your d4-pawn and out of reach of Black's pawns. Leap the knight to e5 and clamp down. The board answers back.
+solution: Ne5
+goal: Occupy the outpost
+hint: e5 is a hole your d4-pawn guards — leap a knight onto it.
+success: Ne5 — a knight on a protected outpost deep in Black's half. A lasting clamp.
+caption: Your move: e5 is a hole — supported by your d4-pawn and out of reach of Black's pawns. Occupy it.
 \`\`\`
 
 ## Knights love outposts most
@@ -2093,10 +2099,13 @@ caption: White calmly develops, refusing trades. Black's pieces have nowhere goo
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: r1bqkb1r/pp1n1ppp/2p1pn2/3pP3/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq - 0 1
-caption: You're Black and cramped. Don't sit still — strike the base of White's chain: play c5, hitting d4. Trades and open lines relieve the squeeze. The board answers as White.
+solution: c5
+goal: Strike the base of the pawn chain
+hint: Cramped? Hit White's chain at its base — advance your c-pawn.
+success: c5 — striking d4 at the base. Trades and open lines relieve the squeeze.
+caption: You're Black and cramped. Don't sit still — strike the base of White's pawn chain.
 \`\`\`
 
 ## The trap
@@ -2286,10 +2295,13 @@ A piece that's **going to be lost anyway** — so it grabs as much material as i
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: 4k3/8/8/2n1n3/3P4/5B2/8/4K3 b - - 0 1
-caption: You're Black: White's d4-pawn forks both knights, so one is lost no matter what. Don't just hand it over — desperado! Grab the bishop with check: play Nxf3+. You lose a knight but win a bishop instead of nothing. The board answers back.
+solution: Nxf3+
+goal: Desperado — sell the doomed knight dearly
+hint: One knight is lost to the d4-pawn anyway — grab the bishop with check first.
+success: Nxf3+ — the doomed knight takes the bishop with check. You lose a knight but win a bishop, not nothing.
+caption: You're Black: White's d4-pawn forks both knights, so one is lost no matter what. Don't just hand it over — desperado!
 \`\`\`
 
 ## The mindset that wins games
@@ -3069,9 +3081,12 @@ caption: Bxh7+! drags the king out. Ng5+ leaps in. Qh5 threatens unstoppable Qh7
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: r1bq1rk1/ppp2ppp/2n2n2/3p4/3P4/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1
-caption: The checklist is complete — bishop aimed at h7, knight ready for g5, queen with a route to h5. Now play it yourself: sacrifice with Bxh7+! The king must grab it — then bring the knight and queen. The board answers back.
+solution: Bxh7+
+goal: Play the Greek Gift sacrifice
+hint: The checklist is complete — sacrifice the bishop on h7 with check.
+success: Bxh7+! The king must take, then Ng5+ and Qh5 crash through. The classic Greek Gift.
+caption: The checklist is complete — bishop aimed at h7, knight ready for g5, queen with a route to h5. Play the sacrifice.
 \`\`\`
 
 ## When NOT to play it
