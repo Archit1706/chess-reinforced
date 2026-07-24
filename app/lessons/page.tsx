@@ -57,6 +57,7 @@ const levelColors: Record<string, string> = {
 function ModuleCard({ module }: { module: ModuleDTO }) {
   const Icon = (module.icon && ICONS[module.icon]) || BookOpen;
   const progress = module.totalCount > 0 ? (module.completedCount / module.totalCount) * 100 : 0;
+  const totalMinutes = module.lessons.reduce((acc, l) => acc + l.estimatedMinutes, 0);
 
   return (
     <Card className="card-hover">
@@ -71,6 +72,20 @@ function ModuleCard({ module }: { module: ModuleDTO }) {
         </div>
         <CardTitle className="text-lg mt-4">{module.title}</CardTitle>
         <CardDescription>{module.description}</CardDescription>
+        {module.totalCount > 0 && (
+          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <BookOpen className="h-3 w-3" />
+              {module.totalCount} {module.totalCount === 1 ? 'lesson' : 'lessons'}
+            </span>
+            {totalMinutes > 0 && (
+              <span className="flex items-center gap-1">
+                <Clock className="h-3 w-3" />
+                ~{totalMinutes} min
+              </span>
+            )}
+          </div>
+        )}
       </CardHeader>
       <CardContent>
         <div className="mb-4">
@@ -254,6 +269,11 @@ export default function LessonsPage() {
   const totalLessons = modules.reduce((acc, m) => acc + m.totalCount, 0);
   const completedLessons = modules.reduce((acc, m) => acc + m.completedCount, 0);
   const overallProgress = totalLessons > 0 ? (completedLessons / totalLessons) * 100 : 0;
+  const totalMinutes = modules.reduce(
+    (acc, m) => acc + m.lessons.reduce((s, l) => s + l.estimatedMinutes, 0),
+    0
+  );
+  const totalHours = Math.round(totalMinutes / 60);
 
   const renderGrid = (mods: ModuleDTO[]) => (
     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -276,6 +296,19 @@ export default function LessonsPage() {
         <p className="text-muted-foreground">
           Master chess through structured lessons from beginner to advanced
         </p>
+        {totalLessons > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span>{modules.length} modules</span>
+            <span aria-hidden="true">·</span>
+            <span>{totalLessons} lessons</span>
+            {totalHours > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>~{totalHours} {totalHours === 1 ? 'hour' : 'hours'} of learning</span>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       <ResumeHero
