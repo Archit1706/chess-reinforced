@@ -1636,18 +1636,24 @@ caption: The famous Tarrasch rule: rooks BEHIND passed pawns (yours or theirs). 
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: 6k1/p4p1p/6p1/8/8/2R5/PP4PP/6K1 w - - 0 1
-caption: Your move: your rook is FREE — send it to the 7th rank with Rc7, hitting a7 and f7 at once. An active rook is worth a pawn; a passive one loses. The board answers back.
+solution: Rc7
+goal: Activate the rook on the 7th rank
+hint: Send your rook up the open c-file to the 7th rank, where it hits two pawns.
+success: Rc7 — an active rook on the 7th, attacking a7 and f7. Worth a pawn.
+caption: Your move: your rook is FREE — send it to the 7th rank, hitting a7 and f7 at once.
 \`\`\`
 
 ## Your move — cut off the enemy king
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: 4k3/8/8/8/8/8/4P3/R3K3 w - - 0 1
-caption: Your move: play Ra5, planting the rook on the 5th rank so the enemy king can't advance past it. Now your own king and pawn march up safely. The board answers back.
+solution: Ra5
+goal: Cut off the enemy king
+hint: Plant your rook on the 5th rank so the black king can't cross it.
+success: Ra5 — the king is cut off; now your own king and pawn march up safely.
+caption: Your move: cut the enemy king off along the 5th rank so it can't approach your pawn.
 \`\`\`
 
 ## The two positions to know
@@ -1711,9 +1717,12 @@ caption: White has the opposition. Black must give way. White's king escorts the
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: 3k4/8/8/3K4/3P4/8/8/8 w - - 0 1
-caption: Your move: seize the opposition with Kd6 — kings face to face, one square apart, and Black must give ground. Then escort the pawn home. The board defends its best.
+solution: Kd6
+goal: Seize the opposition
+hint: Step your king up to face the enemy king with exactly one square between.
+success: Kd6 — you've taken the opposition. Black must give ground and your pawn advances.
+caption: Your move: seize the opposition — step the king up to face Black's, one square apart.
 \`\`\`
 
 Opposition is the chess version of a staring contest — and yes, you can win or lose entire games on it.`,
@@ -1765,6 +1774,10 @@ A passed pawn on the **a or h file** is a winning weapon: it lures the enemy kin
 \`\`\`chess
 mode: interactive
 fen: 8/4P3/8/8/k7/8/8/4K3 w - - 0 1
+solution: e8=Q e7e8q
+goal: Promote — the king can't catch it
+hint: The black king is outside the pawn's square; just run it in and queen.
+success: e8=Q — outside the square of the pawn, the king never had a chance.
 caption: Your move: the Black king is OUTSIDE the square of the e7-pawn (e7-e8-b8 and back), so it can't catch up. Prove it — promote with e8=Q.
 \`\`\`
 
