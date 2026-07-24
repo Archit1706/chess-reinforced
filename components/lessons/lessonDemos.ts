@@ -288,7 +288,7 @@ export const LESSON_DEMOS: Record<string, LessonDemo> = {
   },
   'lucena-position': {
     mode: 'interactive',
-    fen: '1K6/1P6/8/8/8/8/r7/2R3k1 w - - 0 1',
+    fen: '1K6/1P6/8/8/8/8/r1R5/6k1 w - - 0 1',
     caption: 'A Lucena setup: White wins by "building a bridge" with the rook to escape the checks.',
   },
   'philidor-position': {
@@ -302,7 +302,9 @@ export const LESSON_DEMOS: Record<string, LessonDemo> = {
     caption: 'K+B+N vs K: drive the lone king to a corner the bishop controls to mate.',
   },
   'wrong-bishop': {
-    mode: 'interactive',
+    // A genuine stalemate — show it as a static diagram, not an interactive
+    // board (which would read "Game over" and never let the reader move).
+    mode: 'animate',
     fen: '8/8/8/8/8/6b1/5k1p/7K w - - 0 1',
     caption: 'Wrong bishop: it cannot control h1, so the cornered king is stalemated — a draw.',
   },
