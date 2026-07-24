@@ -399,7 +399,16 @@ caption: One little pawn push — d5 — attacks both the knight on c6 and the b
 2. Look for a square that hits both
 3. **Check + attack** is the deadliest combo — the king MUST move
 
-Once you start hunting forks, you'll see them everywhere.`,
+Once you start hunting forks, you'll see them everywhere.
+
+\`\`\`quiz
+question: What makes a fork so dangerous?
+option: It attacks two targets at once, so the opponent can save only one
+option: It always gives check
+option: Only a queen can deliver one
+answer: 1
+explain: A fork hits two or more pieces at the same time — the opponent can answer only one threat, so you win the other.
+\`\`\``,
           order: 1,
           difficulty: 2,
           estimatedMinutes: 15,
@@ -455,7 +464,16 @@ caption: Your move — pin the knight on c6 that defends the e5-pawn.
 - **Relative pin** — valuable piece behind. Moving is legal but costly.
 - **Long pieces only** (bishops, rooks, queens) can pin.
 
-Look down every line that points at the enemy king or queen. Pins live there.`,
+Look down every line that points at the enemy king or queen. Pins live there.
+
+\`\`\`quiz
+question: Why can't an absolutely pinned piece move?
+option: Moving it would expose its own king to check — which is illegal
+option: It has already used its move for the turn
+option: Pinned pieces get removed from the board
+answer: 1
+explain: An absolute pin is against the king, so moving the pinned piece would leave its own king in check — and the rules forbid that.
+\`\`\``,
           order: 2,
           difficulty: 2,
           estimatedMinutes: 15,
@@ -734,7 +752,16 @@ fen: 4r1k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1
 caption: Your move: Black's rook is already staring down your back rank. Play h3 to open an escape hatch before it crashes in — then keep going, the board answers back.
 \`\`\`
 
-**Always check your back rank.** It's the #1 way casual games end in disaster.`,
+**Always check your back rank.** It's the #1 way casual games end in disaster.
+
+\`\`\`quiz
+question: What's the simplest way to avoid a back-rank mate?
+option: Make luft — a quiet pawn move like h3 gives the king an escape square
+option: Push all three pawns in front of your king
+option: Keep your king in the center
+answer: 1
+explain: A single quiet pawn move (h3 or g3) opens an escape hatch, so a check on the back rank is no longer mate.
+\`\`\``,
           order: 1,
           difficulty: 2,
           estimatedMinutes: 12,
@@ -1037,7 +1064,16 @@ caption: Your move: castle queenside (O-O-O) by dragging the king two squares to
 | 2-square king move | 3-square king move |
 | Most common | Sharp, attacking |
 
-**When in doubt, castle.** A king in the center is a king in trouble.`,
+**When in doubt, castle.** A king in the center is a king in trouble.
+
+\`\`\`quiz
+question: Which of these makes castling illegal right now?
+option: Your king is currently in check
+option: Your opponent has already castled
+option: You have fewer than two pawns
+answer: 1
+explain: You can't castle out of check (nor through or onto an attacked square, nor if the king or that rook has already moved).
+\`\`\``,
           order: 1,
           difficulty: 1,
           estimatedMinutes: 10,
@@ -1268,7 +1304,16 @@ autoplay: true
 caption: 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Bxc6 dxc6 — the Ruy Lopez Exchange. Watch Bxc6 (bishop captures) and dxc6 (the d-pawn recaptures). You just read a real game!
 \`\`\`
 
-Now you can read the moves above any board. Welcome to the club.`,
+Now you can read the moves above any board. Welcome to the club.
+
+\`\`\`quiz
+question: What does "Nxe5" mean?
+option: A knight captures whatever is on e5
+option: A pawn advances to e5
+option: The king moves to e5
+answer: 1
+explain: N is the knight, x means captures, and e5 is the destination — so a knight takes the piece on e5.
+\`\`\``,
           order: 1,
           difficulty: 1,
           estimatedMinutes: 10,
