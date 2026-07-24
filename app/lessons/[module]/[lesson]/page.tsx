@@ -24,6 +24,7 @@ import {
   Gamepad2,
   Sparkles,
   Trophy,
+  Puzzle,
 } from 'lucide-react';
 
 type Status = 'loading' | 'ready' | 'notfound';
@@ -64,9 +65,12 @@ export default function LessonDetailPage() {
   const [lesson, setLesson] = useState<LessonDetail | null>(null);
   const [modules, setModules] = useState<ModuleDTO[] | null>(null);
   const [saving, setSaving] = useState(false);
+  const [justFinishedModule, setJustFinishedModule] = useState(false);
 
   useEffect(() => {
     let active = true;
+    // Reset any lingering celebration when moving to a different lesson.
+    setJustFinishedModule(false);
     fetchLesson(params.lesson).then((data) => {
       if (!active) return;
       if (!data) {
@@ -145,14 +149,27 @@ export default function LessonDetailPage() {
     : [];
   const posInModule = moduleLessons.findIndex((l) => l.slug === lesson.slug) + 1;
 
+  // Completing this lesson finishes the whole module iff every *other* lesson in
+  // it is already done (module state is as of page load; this lesson's own
+  // completion is tracked locally after marking).
+  const willFinishModule =
+    moduleLessons.length > 0 &&
+    moduleLessons.filter((l) => l.slug !== lesson.slug).every((l) => l.completed);
+
   const goNext = () => {
     if (next) router.push(`/lessons/${next.moduleSlug}/${next.slug}`);
     else router.push('/lessons');
   };
 
-  /** Primary CTA: record completion (if new), then move on to the next lesson. */
+  /** Primary CTA: record completion (if new), then move on — but pause to
+   *  celebrate when this was the final lesson of the module. */
   const completeAndContinue = async () => {
+    const wasIncomplete = !lesson.completed;
     await markComplete(); // best-effort; flow continues regardless
+    if (wasIncomplete && willFinishModule) {
+      setJustFinishedModule(true);
+      return;
+    }
     goNext();
   };
 
@@ -271,6 +288,41 @@ export default function LessonDetailPage() {
         </CardContent>
       </Card>
 
+      {justFinishedModule ? (
+        /* Milestone: the whole module is done — celebrate before moving on. */
+        <Card className="mt-8 border-primary-200 bg-primary-50/60 dark:border-primary-800 dark:bg-primary-900/10">
+          <CardContent className="pt-6 text-center">
+            <div className="text-4xl" aria-hidden="true">🎉</div>
+            <h2 className="mt-2 text-2xl font-bold">Module complete!</h2>
+            <p className="mt-1 text-muted-foreground">
+              You finished{' '}
+              <span className="font-medium text-foreground">{lesson.moduleTitle}</span> — every
+              lesson done. Great work.
+            </p>
+            <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+              {next ? (
+                <Button size="lg" onClick={goNext}>
+                  <ArrowRight className="mr-2 h-5 w-5" />
+                  Next: {next.moduleTitle}
+                </Button>
+              ) : (
+                <Link href="/puzzles">
+                  <Button size="lg" className="w-full sm:w-auto">
+                    <Puzzle className="mr-2 h-5 w-5" />
+                    Solve puzzles
+                  </Button>
+                </Link>
+              )}
+              <Link href="/lessons">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto">
+                  All lessons
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      ) : (
+        <>
       {/* Primary action: complete this lesson and move straight to the next. */}
       <div className="mt-8">
         {next ? (
@@ -363,6 +415,8 @@ export default function LessonDetailPage() {
             Mark as not done
           </Button>
         </div>
+      )}
+        </>
       )}
     </div>
   );
