@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Crown,
   BookOpen,
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { HeroBoard } from '@/components/landing/HeroBoard';
+import { HeroScene } from '@/components/landing/HeroScene';
 import { FeatureCard, type Feature } from '@/components/landing/FeatureCard';
 
 const features: Feature[] = [
@@ -140,31 +140,6 @@ const heroStats = [
   'Stockfish · 800–2500 ELO',
 ];
 
-/** Slow-drifting oversized glyphs behind the hero content. */
-function FloatingPieces() {
-  const reduceMotion = useReducedMotion();
-  const pieces = [
-    { glyph: '♞', className: 'left-[4%] top-[12%] text-[9rem]', duration: 13, drift: 22 },
-    { glyph: '♛', className: 'right-[6%] top-[6%] text-[11rem]', duration: 17, drift: 28 },
-    { glyph: '♜', className: 'left-[12%] bottom-[8%] text-[8rem]', duration: 15, drift: 18 },
-    { glyph: '♟', className: 'right-[16%] bottom-[16%] text-[6rem]', duration: 11, drift: 16 },
-  ];
-  return (
-    <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
-      {pieces.map((p, i) => (
-        <motion.span
-          key={i}
-          className={`absolute select-none leading-none text-primary-400/[0.07] ${p.className}`}
-          animate={reduceMotion ? undefined : { y: [0, -p.drift, 0], rotate: [0, i % 2 ? 4 : -4, 0] }}
-          transition={{ duration: p.duration, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          {p.glyph}
-        </motion.span>
-      ))}
-    </div>
-  );
-}
-
 const reveal = {
   hidden: { opacity: 0, y: 18 },
   visible: (i: number) => ({
@@ -177,120 +152,113 @@ const reveal = {
 export default function HomePage() {
   return (
     <div className="min-h-screen">
-      {/* ============ Hero — a dark stage, in both themes ============ */}
+      {/* ============ Hero — the tournament floor ============ */}
       <section className="relative overflow-hidden bg-[#081209] text-white">
-        {/* Atmosphere: spotlight, board-grid ghost, vignette, grain */}
+        {/* Atmosphere: soft green light from above */}
         <div
           aria-hidden
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(58% 55% at 70% 38%, rgba(34,197,94,0.13) 0%, rgba(34,197,94,0.04) 45%, transparent 70%), radial-gradient(40% 40% at 18% 80%, rgba(34,197,94,0.08) 0%, transparent 70%)',
+              'radial-gradient(70% 52% at 50% 0%, rgba(34,197,94,0.12) 0%, rgba(34,197,94,0.03) 50%, transparent 72%)',
           }}
         />
+        {/* Ghost grid, fading toward the floor */}
         <div
           aria-hidden
-          className="absolute inset-0 opacity-[0.05]"
+          className="absolute inset-0 opacity-[0.04]"
           style={{
             backgroundImage:
               'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
             backgroundSize: '72px 72px',
-            maskImage: 'radial-gradient(70% 70% at 50% 40%, black, transparent)',
-            WebkitMaskImage: 'radial-gradient(70% 70% at 50% 40%, black, transparent)',
+            maskImage: 'linear-gradient(black, transparent 55%)',
+            WebkitMaskImage: 'linear-gradient(black, transparent 55%)',
           }}
         />
-        <FloatingPieces />
 
-        <div className="container relative mx-auto px-4 pt-16 pb-20 sm:pt-24 sm:pb-24 lg:pt-20">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-8">
-            {/* Copy */}
-            <div className="text-center lg:text-left">
-              <motion.div variants={reveal} initial="hidden" animate="visible" custom={0}>
-                <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-400/10 px-4 py-1.5 text-sm text-primary-300">
-                  <Zap className="h-3.5 w-3.5" />
-                  Powered by Stockfish 18 — free, in your browser
-                </span>
-              </motion.div>
+        {/* The 3D floor scene — board, fog, motes, caption */}
+        <HeroScene />
 
-              <motion.h1
-                variants={reveal}
-                initial="hidden"
-                animate="visible"
-                custom={1}
-                className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
+        {/* Copy — centered, standing over the floor */}
+        <div className="container relative z-20 mx-auto px-4 pt-12 pb-[38vh] text-center sm:pt-20 sm:pb-[42vh]">
+          <motion.div variants={reveal} initial="hidden" animate="visible" custom={0}>
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-400/10 px-4 py-1.5 text-sm text-primary-300">
+              <Zap className="h-3.5 w-3.5" />
+              Powered by Stockfish 18 — free, in your browser
+            </span>
+          </motion.div>
+
+          <motion.h1
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={1}
+            className="mx-auto mt-6 max-w-4xl text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl [text-shadow:0_2px_24px_rgba(0,0,0,0.5)]"
+          >
+            Chess,{' '}
+            <span className="bg-gradient-to-r from-primary-300 via-primary-400 to-emerald-300 bg-clip-text text-transparent">
+              reinforced.
+            </span>
+          </motion.h1>
+
+          <motion.p
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={2}
+            className="mx-auto mt-5 max-w-xl text-base text-white/70 sm:mt-6 sm:text-lg"
+          >
+            Interactive lessons, real Lichess puzzles with spaced repetition, an
+            adjustable Stockfish opponent, and move-by-move game reviews — no
+            account required.
+          </motion.p>
+
+          <motion.div
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={3}
+            className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"
+          >
+            <Link href="/lessons">
+              <Button
+                size="lg"
+                className="w-full sm:w-auto bg-primary-500 hover:bg-primary-400 text-primary-950 font-semibold shadow-[0_0_32px_rgba(34,197,94,0.35)]"
               >
-                Chess, <span className="text-primary-400">reinforced.</span>
-              </motion.h1>
-
-              <motion.p
-                variants={reveal}
-                initial="hidden"
-                animate="visible"
-                custom={2}
-                className="mx-auto mt-6 max-w-xl text-lg text-white/70 lg:mx-0"
+                <BookOpen className="mr-2 h-5 w-5" />
+                Start Learning
+              </Button>
+            </Link>
+            <Link href="/play">
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto border-white/20 bg-white/5 text-white backdrop-blur hover:bg-white/10 hover:text-white"
               >
-                Interactive lessons, real Lichess puzzles with spaced repetition, an
-                adjustable Stockfish opponent, and move-by-move game reviews — no
-                account required.
-              </motion.p>
+                <Swords className="mr-2 h-5 w-5" />
+                Play Now
+              </Button>
+            </Link>
+          </motion.div>
 
-              <motion.div
-                variants={reveal}
-                initial="hidden"
-                animate="visible"
-                custom={3}
-                className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start"
-              >
-                <Link href="/lessons">
-                  <Button
-                    size="lg"
-                    className="w-full sm:w-auto bg-primary-500 hover:bg-primary-400 text-primary-950 font-semibold"
-                  >
-                    <BookOpen className="mr-2 h-5 w-5" />
-                    Start Learning
-                  </Button>
-                </Link>
-                <Link href="/play">
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="w-full sm:w-auto border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white"
-                  >
-                    <Swords className="mr-2 h-5 w-5" />
-                    Play Now
-                  </Button>
-                </Link>
-              </motion.div>
-
-              <motion.ul
-                variants={reveal}
-                initial="hidden"
-                animate="visible"
-                custom={4}
-                className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/50 lg:justify-start"
-              >
-                {heroStats.map((stat) => (
-                  <li key={stat} className="flex items-center gap-2">
-                    <span className="h-1 w-1 rounded-full bg-primary-400" />
-                    {stat}
-                  </li>
-                ))}
-              </motion.ul>
-            </div>
-
-            {/* Animated 3D board */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.3, duration: 0.8, ease: [0.22, 0.9, 0.3, 1] }}
-            >
-              <HeroBoard />
-            </motion.div>
-          </div>
+          <motion.ul
+            variants={reveal}
+            initial="hidden"
+            animate="visible"
+            custom={4}
+            className="mt-9 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/50"
+          >
+            {heroStats.map((stat) => (
+              <li key={stat} className="flex items-center gap-2">
+                <span className="h-1 w-1 rounded-full bg-primary-400" />
+                {stat}
+              </li>
+            ))}
+          </motion.ul>
         </div>
 
         {/* Bottom fade into the page background */}
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-background" />
+        <div className="absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-b from-transparent to-background" />
       </section>
 
       {/* ============ Features ============ */}
