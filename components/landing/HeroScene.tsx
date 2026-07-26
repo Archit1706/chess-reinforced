@@ -133,7 +133,7 @@ export function HeroScene() {
       {/* ---- The floor ---- */}
       {/* Sized so the full near rank — where the mate lands — stays on screen. */}
       <div
-        className="absolute bottom-0 left-1/2 w-[150vw] -translate-x-1/2 sm:w-[115vw]"
+        className="absolute bottom-10 left-1/2 w-[135vw] -translate-x-1/2 sm:bottom-0 sm:w-[115vw]"
         style={{ perspective: '1100px' }}
       >
         <motion.div
@@ -248,8 +248,9 @@ export function HeroScene() {
         </motion.div>
       </div>
 
-      {/* Fog — the far ranks dissolve into the dark */}
-      <div className="absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-[#081209] from-35% via-[#081209]/80 to-transparent" />
+      {/* Fog — the far ranks dissolve into the dark. Taller on mobile, where
+          the shorter hero leaves the board's horizon lower in the frame. */}
+      <div className="absolute inset-x-0 top-0 h-[80%] bg-gradient-to-b from-[#081209] from-35% via-[#081209]/80 to-transparent sm:h-[62%]" />
 
       {/* Stage light falling on the mate — a warm key light + green accent */}
       <div
@@ -278,7 +279,7 @@ export function HeroScene() {
         ))}
 
       {/* Broadcast caption over the front of the board */}
-      <div className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2">
+      <div className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 sm:bottom-5">
         <motion.div
           key={step}
           initial={reduceMotion ? false : { opacity: 0, y: 8 }}
