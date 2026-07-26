@@ -180,10 +180,10 @@ export default function HomePage() {
         <HeroScene />
 
         {/* Copy — centered, standing over the floor */}
-        <div className="container relative z-20 mx-auto px-4 pt-12 pb-[38vh] text-center sm:pt-20 sm:pb-[42vh]">
+        <div className="container relative z-20 mx-auto px-4 pt-10 pb-[30vh] text-center sm:pt-20 sm:pb-[42vh]">
           <motion.div variants={reveal} initial="hidden" animate="visible" custom={0}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-400/10 px-4 py-1.5 text-sm text-primary-300">
-              <Zap className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-400/10 px-3 py-1.5 text-xs text-primary-300 sm:px-4 sm:text-sm">
+              <Zap className="h-3.5 w-3.5 shrink-0" />
               Powered by Stockfish 18 — free, in your browser
             </span>
           </motion.div>
@@ -206,7 +206,7 @@ export default function HomePage() {
             initial="hidden"
             animate="visible"
             custom={2}
-            className="mx-auto mt-5 max-w-xl text-base text-white/70 sm:mt-6 sm:text-lg"
+            className="mx-auto mt-4 max-w-xl text-sm text-white/70 sm:mt-6 sm:text-lg"
           >
             Interactive lessons, real Lichess puzzles with spaced repetition, an
             adjustable Stockfish opponent, and move-by-move game reviews — no
@@ -218,12 +218,12 @@ export default function HomePage() {
             initial="hidden"
             animate="visible"
             custom={3}
-            className="mt-8 flex flex-col justify-center gap-3 sm:flex-row"
+            className="mt-6 flex flex-row flex-wrap justify-center gap-3 sm:mt-8"
           >
             <Link href="/lessons">
               <Button
                 size="lg"
-                className="w-full sm:w-auto bg-primary-500 hover:bg-primary-400 text-primary-950 font-semibold shadow-[0_0_32px_rgba(34,197,94,0.35)]"
+                className="px-4 sm:px-8 bg-primary-500 hover:bg-primary-400 text-primary-950 font-semibold shadow-[0_0_32px_rgba(34,197,94,0.35)]"
               >
                 <BookOpen className="mr-2 h-5 w-5" />
                 Start Learning
@@ -233,7 +233,7 @@ export default function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto border-white/20 bg-white/5 text-white backdrop-blur hover:bg-white/10 hover:text-white"
+                className="px-4 sm:px-8 border-white/20 bg-white/5 text-white backdrop-blur hover:bg-white/10 hover:text-white"
               >
                 <Swords className="mr-2 h-5 w-5" />
                 Play Now
@@ -246,7 +246,7 @@ export default function HomePage() {
             initial="hidden"
             animate="visible"
             custom={4}
-            className="mt-9 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/50"
+            className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-white/50 sm:mt-9 sm:gap-x-6 sm:text-sm"
           >
             {heroStats.map((stat) => (
               <li key={stat} className="flex items-center gap-2">
