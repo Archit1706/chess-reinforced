@@ -17,43 +17,56 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { HeroBoard } from '@/components/landing/HeroBoard';
+import { FeatureCard, type Feature } from '@/components/landing/FeatureCard';
 
-const features = [
+const features: Feature[] = [
   {
     icon: BookOpen,
     title: 'Interactive Lessons',
     description:
       '13 modules and 65+ lessons from piece movement to advanced endgames — with live boards you play on, not just read.',
+    href: '/lessons',
+    cta: 'Browse the modules',
   },
   {
     icon: Puzzle,
     title: 'Real Lichess Puzzles',
     description:
       'A daily puzzle plus unlimited practice from the open Lichess puzzle database, matched to your rating — and a 5-minute Puzzle Rush mode.',
+    href: '/puzzles',
+    cta: 'Solve today’s puzzle',
   },
   {
     icon: Brain,
     title: 'Spaced Repetition',
     description:
       'Puzzles you miss come back for review right when you’re about to forget them, so weak spots actually get fixed.',
+    href: '/puzzles',
+    cta: 'Open your review queue',
   },
   {
     icon: Swords,
     title: 'Play Stockfish',
     description:
       'An adjustable opponent from 800 to 2500 ELO, with on-demand hints — and a built-in fallback engine so the computer always replies.',
+    href: '/play',
+    cta: 'Start a game',
   },
   {
     icon: Zap,
     title: 'Game Review',
     description:
       'Move-by-move accuracy with blunders flagged, an eval graph, and “train your mistakes” puzzles built from your own games.',
+    href: '/games',
+    cta: 'Review your games',
   },
   {
     icon: Library,
     title: 'Famous Games',
     description:
       'Step through classics like Morphy’s Opera Game and Fischer’s Game of the Century, move by move.',
+    href: '/study',
+    cta: 'Replay the classics',
   },
 ];
 
@@ -275,23 +288,10 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <Card key={feature.title} className="card-hover">
-                  <CardHeader className="pb-2">
-                    <div className="h-12 w-12 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mb-4">
-                      <Icon className="h-6 w-6 text-primary-600" />
-                    </div>
-                    <CardTitle className="text-xl">{feature.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">{feature.description}</p>
-                  </CardContent>
-                </Card>
-              );
-            })}
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature, index) => (
+              <FeatureCard key={feature.title} feature={feature} index={index} />
+            ))}
           </div>
         </div>
       </section>
