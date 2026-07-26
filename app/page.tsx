@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Check,
   Library,
+  Microscope,
+  Crosshair,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -67,6 +69,22 @@ const features: Feature[] = [
       'Step through classics like Morphy’s Opera Game and Fischer’s Game of the Century, move by move.',
     href: '/study',
     cta: 'Replay the classics',
+  },
+  {
+    icon: Microscope,
+    title: 'Analysis Board',
+    description:
+      'Set up any position by hand or paste a FEN, then ask the engine for the best move, its evaluation, and the line that follows.',
+    href: '/analysis',
+    cta: 'Open the analysis board',
+  },
+  {
+    icon: Crosshair,
+    title: 'Coordinates Trainer',
+    description:
+      'A 30-second drill: find the called square on an empty board, from either side’s perspective. Your best score is kept.',
+    href: '/coordinates',
+    cta: 'Take the 30-second drill',
   },
 ];
 
@@ -288,7 +306,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {/* 8 cards: 1 / 2 / 4 across, so no breakpoint leaves a ragged row. */}
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {features.map((feature, index) => (
               <FeatureCard key={feature.title} feature={feature} index={index} />
             ))}
