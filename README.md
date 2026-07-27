@@ -121,13 +121,19 @@ chess-reinforced/
 ├── app/                    # Next.js App Router pages
 │   ├── page.tsx           # Home page
 │   ├── lessons/           # Learning modules
-│   ├── play/              # Play vs computer
-│   ├── puzzles/           # Puzzle modes
+│   ├── coordinates/       # Coordinates trainer
+│   ├── play/              # Play vs computer (Hint, Game Review, opponent banter)
+│   ├── analysis/          # Analysis board (position setup + best-move/PV advisor)
+│   ├── puzzles/           # Puzzle modes (daily / practice / rush / review)
+│   ├── games/             # My Games (replay, review, mistake trainer)
+│   ├── study/             # Famous games
 │   ├── dashboard/         # User progress
+│   ├── settings/          # Preferences
 │   └── api/               # API routes
 ├── components/
 │   ├── chess/             # ChessBoard, MoveHistory, EvaluationBar, GameControls,
-│   │                      #   PuzzleBoard, GameReview, GameViewer, MistakeTrainer
+│   │                      #   PuzzleBoard, GameReview, GameViewer, MistakeTrainer,
+│   │                      #   OpponentBanter
 │   ├── lessons/           # Markdown renderer, LessonBoard, lessonDemos
 │   ├── dashboard/         # ActivityHeatmap
 │   ├── auth/              # AuthButtons, UserSync (Clerk, gated)
@@ -139,6 +145,8 @@ chess-reinforced/
 │   ├── stockfish.ts       # Stockfish Web Worker wrapper (singleton)
 │   ├── local-engine.ts    # Pure-JS fallback engine (negamax + alpha-beta)
 │   ├── analysis.ts        # Post-game review scoring
+│   ├── banter.ts          # Opponent banter engine (pure, engine-free)
+│   ├── sound.ts           # Web Audio sound effects (no audio assets)
 │   ├── auth.ts            # Clerk server helpers (graceful degradation)
 │   ├── puzzles/           # Lichess parsing, repository, client
 │   ├── puzzle-rush/        # Best-score repository + client
