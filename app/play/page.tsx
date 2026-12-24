@@ -41,7 +41,7 @@ import type { Square } from 'chess.js';
 import { cn } from '@/lib/utils';
 import {
   getComputerMove,
-  setElo,
+  MIN_ENGINE_ELO,
   initEngine,
   isEngineReady,
   analyzePosition,
@@ -186,12 +186,7 @@ export default function PlayPage() {
       setMode('vsComputer');
       newGame();
     }
-    initEngine().then((ready) => {
-      setEngineReady(ready);
-      if (ready) {
-        setElo(computerElo);
-      }
-    });
+    initEngine().then(setEngineReady);
     // Run once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -300,7 +295,9 @@ export default function PlayPage() {
 
       // Prefer Stockfish when it's loaded, but cap the wait so a stuck/blocked
       // engine can't freeze the game; otherwise use the built-in local engine.
-      if (isEngineReady()) {
+      // Stockfish can't play below its ELO floor; gentler levels use the
+      // built-in engine, which makes beginner-like mistakes.
+      if (computerElo >= MIN_ENGINE_ELO && isEngineReady()) {
         // Interrupt any in-flight analysis (auto-analyze / hint): searches are
         // serialized through one engine slot, so a pending depth search would
         // otherwise delay the computer's reply past the fallback race — which
@@ -308,7 +305,7 @@ export default function PlayPage() {
         stopAnalysis();
         const budget = computerMoveTime(computerElo);
         uciMove = await Promise.race<string | null>([
-          getComputerMove(fen, budget),
+          getComputerMove(fen, computerElo, budget),
           // Generous cap: the movetime search should finish within its budget,
           // so this only catches a genuinely wedged worker.
           new Promise<null>((resolve) => setTimeout(() => resolve(null), budget + 3000)),
@@ -442,7 +439,6 @@ export default function PlayPage() {
     const finalColor = color === 'random' ? (Math.random() > 0.5 ? 'w' : 'b') : color;
     setPlayerColor(finalColor);
     setMode('vsComputer');
-    setElo(computerElo);
     newGame();
     setShowNewGameDialog(false);
   };
@@ -461,7 +457,6 @@ export default function PlayPage() {
   const handleDifficultyChange = (elo: string) => {
     const newElo = parseInt(elo);
     setComputerElo(newElo);
-    setElo(newElo);
   };
 
   const currentDifficulty =

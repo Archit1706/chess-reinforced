@@ -21,15 +21,18 @@
 import type { MoveAnalysis, PositionAnalysis, StockfishSettings } from '@/types/chess';
 import { isClient } from './utils';
 
-// Same-origin worker path. Hash params: `<wasm-filename>,worker` — the loader
-// reads them off self.location.hash to (a) locate the WASM beside itself and
-// (b) switch into worker mode (self-initialize + listen for UCI commands).
-const ENGINE_WORKER_URL =
-  '/engine/stockfish-18-lite-single.js#stockfish-18-lite-single.wasm,worker';
+// Same-origin worker path. The hash names the WASM file beside the script.
+// Don't append ",worker": that puts the loader in helper-thread mode, where it
+// never starts and never answers.
+const ENGINE_WORKER_URL = '/engine/stockfish-18-lite-single.js#stockfish-18-lite-single.wasm';
+
+/** Lowest rating Stockfish can imitate (the floor of its UCI_Elo option). */
+export const MIN_ENGINE_ELO = 1320;
+const MAX_ENGINE_ELO = 3190;
 
 // Default settings for Stockfish.
 const DEFAULT_SETTINGS: StockfishSettings = {
-  elo: 1500,
+  elo: MAX_ENGINE_ELO,
   depth: 15,
   multiPv: 3,
   threads: 1,
@@ -37,7 +40,8 @@ const DEFAULT_SETTINGS: StockfishSettings = {
 };
 
 // Max time to wait for the engine to report ready before giving up.
-const INIT_TIMEOUT_MS = 8000;
+// Generous, because the first visit downloads ~7 MB.
+const INIT_TIMEOUT_MS = 30_000;
 // Hard backstop for a single search; callers also apply their own (shorter)
 // races, so this only bounds pathological hangs.
 const SEARCH_TIMEOUT_MS = 8000;
@@ -99,12 +103,6 @@ export async function initEngine(): Promise<boolean> {
       if (settled) return;
       settled = true;
       resolve(ok);
-      // Don't leave a dead or half-started worker behind: a late `readyok`
-      // would flip it to ready, and a retry would spawn a second one.
-      if (!ok) {
-        terminateEngine();
-        initPromise = null;
-      }
     };
 
     try {
@@ -120,20 +118,22 @@ export async function initEngine(): Promise<boolean> {
       worker.onerror = (error) => {
         console.error('Stockfish worker error:', error);
         finish(false);
-        // Also covers a crash after startup; settles any in-flight search.
+        // Drop the broken worker (and settle any search) so a retry is possible.
         terminateEngine();
       };
 
       // Kick off the UCI handshake. `readyok` from the engine flips `ready`.
       configureEngine();
 
-      // Hard cap: if the worker never reports ready, give up and fall back.
+      // Stop making callers wait, but keep the worker: a slow download may
+      // still finish, after which `isEngineReady()` turns true.
       setTimeout(() => {
         if (!engineState.ready) finish(false);
       }, INIT_TIMEOUT_MS);
     } catch (error) {
       console.error('Failed to initialize Stockfish:', error);
       finish(false);
+      initPromise = null;
     }
   });
 
@@ -143,8 +143,6 @@ export async function initEngine(): Promise<boolean> {
 /** Send the standard UCI configuration (idempotent). */
 function configureEngine() {
   sendCommand('uci');
-  sendCommand('setoption name UCI_LimitStrength value true');
-  sendCommand(`setoption name UCI_Elo value ${engineState.settings.elo}`);
   sendCommand(`setoption name MultiPV value ${engineState.settings.multiPv}`);
   sendCommand(`setoption name Hash value ${engineState.settings.hashSize}`);
   sendCommand('isready');
@@ -222,33 +220,17 @@ function sendCommand(command: string) {
   engineState.worker?.postMessage(command);
 }
 
-/** Update engine settings (and apply live ones if ready). */
-export function setEngineSettings(settings: Partial<StockfishSettings>) {
-  engineState.settings = { ...engineState.settings, ...settings };
-
-  if (engineState.ready) {
-    if (settings.elo !== undefined) {
-      sendCommand(`setoption name UCI_Elo value ${settings.elo}`);
-    }
-    if (settings.multiPv !== undefined) {
-      sendCommand(`setoption name MultiPV value ${settings.multiPv}`);
-    }
-    if (settings.hashSize !== undefined) {
-      sendCommand(`setoption name Hash value ${settings.hashSize}`);
-    }
-  }
-}
-
 /**
  * Core search primitive — serialized and timeout-bounded. Optionally sets a
  * temporary MultiPV for the duration of the search (restored afterwards).
+ * `elo` caps playing strength; without it the engine plays at full strength.
  * When `movetime` is given the engine searches for that many milliseconds
  * (predictable latency — used for computer moves); otherwise it searches to
  * a fixed depth (used for analysis).
  */
 function search(
   fen: string,
-  opts: { depth?: number; multiPv?: number; movetime?: number; maxMs?: number }
+  opts: { depth?: number; multiPv?: number; movetime?: number; maxMs?: number; elo?: number }
 ): Promise<SearchResult> {
   return runExclusive(
     () =>
@@ -276,6 +258,12 @@ function search(
         if (tempMultiPv) {
           sendCommand(`setoption name MultiPV value ${opts.multiPv}`);
         }
+        // Set per search, so analysis and play can't leak strength into each other.
+        sendCommand(`setoption name UCI_LimitStrength value ${opts.elo != null}`);
+        if (opts.elo != null) {
+          const elo = Math.max(MIN_ENGINE_ELO, Math.min(MAX_ENGINE_ELO, Math.round(opts.elo)));
+          sendCommand(`setoption name UCI_Elo value ${elo}`);
+        }
         sendCommand(`position fen ${fen}`);
         if (opts.movetime) {
           sendCommand(`go movetime ${Math.max(50, Math.round(opts.movetime))}`);
@@ -298,16 +286,6 @@ function search(
         );
       })
   );
-}
-
-/** Get the best move for a position. Resolves `{ bestMove: '' }` on failure. */
-export async function getBestMove(
-  fen: string,
-  depth?: number,
-  movetime?: number
-): Promise<{ bestMove: string; analysis: MoveAnalysis[] }> {
-  if (!engineState.ready) await initEngine();
-  return search(fen, { depth, movetime });
 }
 
 /**
@@ -343,12 +321,12 @@ export async function analyzePosition(
 }
 
 /**
- * Get the computer's move at the current ELO setting. `movetime` bounds the
- * search wall-clock (predictable reply latency); without it the search runs
- * to the configured depth, which can take multiple seconds on slow devices.
+ * The computer opponent's move at rating `elo`. `movetime` bounds the search
+ * wall-clock, for predictable reply latency. Resolves '' on failure.
  */
-export async function getComputerMove(fen: string, movetime?: number): Promise<string> {
-  const result = await getBestMove(fen, undefined, movetime);
+export async function getComputerMove(fen: string, elo: number, movetime: number): Promise<string> {
+  if (!engineState.ready) await initEngine();
+  const result = await search(fen, { elo, movetime, multiPv: 1 });
   return result.bestMove;
 }
 
@@ -358,30 +336,6 @@ export function stopAnalysis() {
     sendCommand('stop');
     engineState.analyzing = false;
   }
-}
-
-/** Set the engine playing strength (ELO). */
-export function setElo(elo: number) {
-  const safeElo = Number.isFinite(elo) ? elo : DEFAULT_SETTINGS.elo;
-  const clampedElo = Math.max(800, Math.min(3000, Math.round(safeElo)));
-  setEngineSettings({ elo: clampedElo });
-}
-
-/**
- * Toggle UCI_LimitStrength. The engine is normally capped to `computerElo` for
- * *playing*; analysis must run at full strength to produce trustworthy evals.
- */
-export function setLimitStrength(enabled: boolean) {
-  if (!engineState.ready) return;
-  sendCommand(`setoption name UCI_LimitStrength value ${enabled ? 'true' : 'false'}`);
-  if (enabled) {
-    sendCommand(`setoption name UCI_Elo value ${engineState.settings.elo}`);
-  }
-}
-
-/** Get current engine settings. */
-export function getEngineSettings(): StockfishSettings {
-  return { ...engineState.settings };
 }
 
 /** Check if the engine is ready. */

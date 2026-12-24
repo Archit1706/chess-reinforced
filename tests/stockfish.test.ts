@@ -12,7 +12,7 @@ class FakeWorker {
   static answersStop = true;
   current = '';
 
-  constructor() {
+  constructor(readonly url: string) {
     FakeWorker.instances.push(this);
   }
   postMessage(command: string) {
@@ -54,14 +54,52 @@ async function ready() {
 }
 
 describe('stockfish wrapper', () => {
-  it('terminates a worker that never becomes ready', async () => {
+  it('loads the worker in self-starting mode', async () => {
+    await ready();
+    // A ",worker" suffix makes the loader act as a helper thread and stay silent.
+    expect(FakeWorker.instances[0].url).not.toContain(',worker');
+  });
+
+  it('keeps a slow engine and uses it once it is ready', async () => {
     FakeWorker.handshake = false;
     const engine = await load();
     const init = engine.initEngine();
-    await vi.advanceTimersByTimeAsync(9_000);
+    await vi.advanceTimersByTimeAsync(31_000);
+    expect(await init).toBe(false);
+    expect(await engine.initEngine()).toBe(false); // no second worker
+
+    FakeWorker.instances[0].reply('readyok');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(engine.isEngineReady()).toBe(true);
+    expect(FakeWorker.instances).toHaveLength(1);
+  });
+
+  it('discards a worker that errors', async () => {
+    FakeWorker.handshake = false;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const engine = await load();
+    const init = engine.initEngine();
+    FakeWorker.instances[0].onerror?.(new Error('boom'));
     expect(await init).toBe(false);
     expect(FakeWorker.instances[0].terminated).toBe(true);
-    expect(engine.isEngineReady()).toBe(false);
+  });
+
+  it('limits strength for computer moves but not for analysis', async () => {
+    const engine = await ready();
+    const sent = FakeWorker.instances[0].sent;
+    const lastStrength = () => sent.filter((c) => c.includes('UCI_LimitStrength')).at(-1);
+
+    const move = engine.getComputerMove('a', 1500, 100);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(lastStrength()).toContain('true');
+    expect(sent).toContain('setoption name UCI_Elo value 1500');
+    FakeWorker.instances[0].reply('bestmove a1a2');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await move).toBe('a1a2');
+
+    void engine.analyzePosition('b', 10, 1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(lastStrength()).toContain('false');
   });
 
   it('never hands a timed-out search’s move to the next search', async () => {

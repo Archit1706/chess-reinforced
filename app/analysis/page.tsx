@@ -28,10 +28,9 @@ import {
   isEngineReady,
   analyzePosition,
   stopAnalysis,
-  setLimitStrength,
 } from '@/lib/stockfish';
 import { getLocalBestMove } from '@/lib/local-engine';
-import { parseUciMove, uciToSan, formatEvaluation, buildPv } from '@/lib/chess';
+import { parseUciMove, uciToSan, formatEvaluation, toWhitePov, buildPv } from '@/lib/chess';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const BOARD_STYLE = {
@@ -144,11 +143,9 @@ export default function AnalysisPage() {
   const [boardRef, containerWidth] = useContainerWidth<HTMLDivElement>();
   const boardWidth = Math.min(560, containerWidth > 0 ? containerWidth : 560);
 
-  // Full-strength engine for genuine best moves (the play page ELO-limits it).
+  // Warm the engine up so the first "Best move" is quick.
   useEffect(() => {
-    initEngine().then((ready) => {
-      if (ready) setLimitStrength(false);
-    });
+    void initEngine();
   }, []);
 
   const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w';
@@ -290,17 +287,14 @@ export default function AnalysisPage() {
     setError(null);
     try {
       let uci: string | null = null;
-      let evalCp: number | null = null;
+      let score: { cp: number; mate?: number } | null = null;
       let pvUci: string[] = [];
       if (isEngineReady()) {
         stopAnalysis();
-        const res = await Promise.race<Awaited<ReturnType<typeof analyzePosition>> | null>([
-          analyzePosition(requestFen, 16, 1),
-          new Promise<null>((r) => setTimeout(() => r(null), 3500)),
-        ]);
-        if (res) {
+        const res = await analyzePosition(requestFen, 16, 1, 3000);
+        if (res.bestMove) {
           uci = res.bestMove;
-          evalCp = res.evaluation;
+          score = toWhitePov(requestFen, res.evaluation, res.mate);
           pvUci = res.pv || [];
         }
       }
@@ -316,7 +310,7 @@ export default function AnalysisPage() {
           from,
           to,
           san: uciToSan(requestFen, uci) || uci,
-          evalText: evalCp != null ? formatEvaluation(evalCp) : null,
+          evalText: score ? formatEvaluation(score.cp, score.mate) : null,
           pv: pv.uci.length > 1 ? pv.text : '',
           pvUci: pv.uci,
         });

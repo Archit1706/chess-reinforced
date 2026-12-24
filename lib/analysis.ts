@@ -12,7 +12,7 @@
 
 import { Chess } from 'chess.js';
 import type { Move } from 'chess.js';
-import { analyzePosition, setLimitStrength, isEngineReady } from './stockfish';
+import { analyzePosition, isEngineReady } from './stockfish';
 import { evaluateFen } from './local-engine';
 import { classifyMove } from './chess';
 import type { AnalyzedMove, GameAnalysis, MoveClassification } from '@/types/chess';
@@ -104,11 +104,8 @@ export async function analyzeGame(
   const depth = options.depth ?? DEFAULT_DEPTH;
 
   let evaluate = options.evaluate;
-  let stockfish = false;
   if (!evaluate) {
     if (isEngineReady()) {
-      stockfish = true;
-      setLimitStrength(false); // analyse at full strength
       evaluate = async (fen, d) => {
         // Cap each search; the engine then reports the best it found. No
         // answer at all (engine gone) falls back to the local evaluator.
@@ -134,18 +131,14 @@ export async function analyzeGame(
 
   // Evaluate each position once; loss for ply i uses evals[i] and evals[i+1].
   const evals: Evaluation[] = [];
-  try {
-    for (let i = 0; i < fens.length; i++) {
-      if (options.signal?.aborted) throw new DOMException('Analysis aborted', 'AbortError');
-      // Yield to the event loop so the progress bar repaints and the UI stays
-      // responsive during the (synchronous) local evaluations.
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      const finished = terminal[i];
-      evals.push(finished != null ? { cp: finished } : await evaluate(fens[i], depth));
-      options.onProgress?.(i + 1, fens.length);
-    }
-  } finally {
-    if (stockfish) setLimitStrength(true); // restore playing strength
+  for (let i = 0; i < fens.length; i++) {
+    if (options.signal?.aborted) throw new DOMException('Analysis aborted', 'AbortError');
+    // Yield to the event loop so the progress bar repaints and the UI stays
+    // responsive during the (synchronous) local evaluations.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const finished = terminal[i];
+    evals.push(finished != null ? { cp: finished } : await evaluate(fens[i], depth));
+    options.onProgress?.(i + 1, fens.length);
   }
 
   const analyzed: AnalyzedMove[] = [];

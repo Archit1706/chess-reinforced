@@ -376,3 +376,12 @@ export function getMoveClassificationColor(classification: string): string {
       return '#888888';
   }
 }
+
+/**
+ * Engine scores are from the side to move; readouts are from White's side.
+ * Converts a centipawn score and optional mate distance for `fen`.
+ */
+export function toWhitePov(fen: string, cp: number, mate?: number): { cp: number; mate?: number } {
+  const sign = fen.split(' ')[1] === 'b' ? -1 : 1;
+  return { cp: cp * sign || 0, mate: mate == null ? undefined : mate * sign };
+}
