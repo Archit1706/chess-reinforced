@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +11,9 @@ import { LessonBoard } from '@/components/lessons/LessonBoard';
 import { LESSON_DEMOS, framesFromMoves } from '@/components/lessons/lessonDemos';
 import { useUserStore } from '@/store/user-store';
 import { fetchLesson, setLessonComplete, fetchModules } from '@/lib/lessons/client';
-import type { LessonDetail, ModuleDTO } from '@/lib/lessons/types';
+import { useLoad } from '@/hooks/useLoad';
+import { LoadError } from '@/components/ui/load-error';
+import type { ModuleDTO } from '@/lib/lessons/types';
 import { cn } from '@/lib/utils';
 import {
   ArrowLeft,
@@ -26,8 +28,6 @@ import {
   Trophy,
   Puzzle,
 } from 'lucide-react';
-
-type Status = 'loading' | 'ready' | 'notfound';
 
 // The lessons API returns modules ordered by level *alphabetically*
 // (advanced < beginner < intermediate); re-rank to true teaching order so the
@@ -61,28 +61,22 @@ export default function LessonDetailPage() {
   const router = useRouter();
   const { recordLessonCompleted } = useUserStore();
 
-  const [status, setStatus] = useState<Status>('loading');
-  const [lesson, setLesson] = useState<LessonDetail | null>(null);
+  const load = useCallback(() => fetchLesson(params.lesson), [params.lesson]);
+  const { state, retry, update } = useLoad(load);
+  const lesson = state.status === 'ok' ? state.data : null;
   const [modules, setModules] = useState<ModuleDTO[] | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [justFinishedModule, setJustFinishedModule] = useState(false);
 
   useEffect(() => {
     let active = true;
-    // Reset any lingering celebration when moving to a different lesson.
+    // Reset anything left over from the previous lesson.
     setJustFinishedModule(false);
-    fetchLesson(params.lesson).then((data) => {
-      if (!active) return;
-      if (!data) {
-        setStatus('notfound');
-        return;
-      }
-      setLesson(data);
-      setStatus('ready');
-    });
+    setSaveFailed(false);
     // Sibling lessons drive the prev/next arrows and the "Lesson X of Y" strip.
-    fetchModules().then((rows) => {
-      if (active) setModules(rows);
+    fetchModules().then((result) => {
+      if (active && result.status === 'ok') setModules(result.data);
     });
     return () => {
       active = false;
@@ -95,8 +89,9 @@ export default function LessonDetailPage() {
     setSaving(true);
     const result = await setLessonComplete(lesson.slug, true);
     setSaving(false);
-    if (result === null) return; // save failed; leave state unchanged
-    setLesson({ ...lesson, completed: result });
+    setSaveFailed(result === null);
+    if (result === null) return; // leave the lesson's state unchanged
+    update((current) => ({ ...current, completed: result }));
     if (result) recordLessonCompleted();
   };
 
@@ -106,13 +101,14 @@ export default function LessonDetailPage() {
     setSaving(true);
     const result = await setLessonComplete(lesson.slug, next);
     setSaving(false);
-    if (result === null) return; // save failed; leave state unchanged
-    setLesson({ ...lesson, completed: result });
+    setSaveFailed(result === null);
+    if (result === null) return; // leave the lesson's state unchanged
+    update((current) => ({ ...current, completed: result }));
     // Count toward streak/daily stats only when newly completed.
     if (result) recordLessonCompleted();
   };
 
-  if (status === 'loading') {
+  if (state.status === 'loading') {
     return (
       <div className="container mx-auto px-4 py-24 flex items-center justify-center text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -121,7 +117,9 @@ export default function LessonDetailPage() {
     );
   }
 
-  if (status === 'notfound' || !lesson) {
+  if (state.status === 'error') return <LoadError what="this lesson" onRetry={retry} />;
+
+  if (!lesson) {
     return (
       <div className="container mx-auto px-4 py-24 text-center space-y-4">
         <h1 className="text-2xl font-bold">Lesson not found</h1>
@@ -183,6 +181,12 @@ export default function LessonDetailPage() {
         <span>/</span>
         <span>{lesson.moduleTitle}</span>
       </div>
+
+      {saveFailed && (
+        <p role="alert" className="mb-4 text-sm text-red-500">
+          Your progress couldn&apos;t be saved. Please try again.
+        </p>
+      )}
 
       {/* Header */}
       <div className="mb-6">

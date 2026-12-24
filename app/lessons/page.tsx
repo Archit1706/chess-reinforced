@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
@@ -32,6 +32,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useUserStore } from '@/store/user-store';
 import { fetchModules } from '@/lib/lessons/client';
+import { useLoad } from '@/hooks/useLoad';
+import { LoadError } from '@/components/ui/load-error';
 import type { ModuleDTO, LessonSummary } from '@/lib/lessons/types';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -243,20 +245,13 @@ function ResumeHero({
 
 export default function LessonsPage() {
   const { startSession } = useUserStore();
-  const [modules, setModules] = useState<ModuleDTO[] | null>(null);
+  const { state, retry } = useLoad(fetchModules);
 
   useEffect(() => {
     startSession();
-    let active = true;
-    fetchModules().then((rows) => {
-      if (active) setModules(rows);
-    });
-    return () => {
-      active = false;
-    };
   }, [startSession]);
 
-  if (modules === null) {
+  if (state.status === 'loading') {
     return (
       <div className="container mx-auto px-4 py-24 flex items-center justify-center text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -264,6 +259,9 @@ export default function LessonsPage() {
       </div>
     );
   }
+
+  if (state.status === 'error') return <LoadError what="the lessons" onRetry={retry} />;
+  const modules = state.status === 'ok' ? state.data : [];
 
   const byLevel = (level: string) => modules.filter((m) => m.level === level);
   const totalLessons = modules.reduce((acc, m) => acc + m.totalCount, 0);

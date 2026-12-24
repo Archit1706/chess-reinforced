@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,11 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { GameViewer } from '@/components/chess';
 import { fetchFamousGame } from '@/lib/famous-games/client';
+import { useLoad } from '@/hooks/useLoad';
+import { LoadError } from '@/components/ui/load-error';
 import { formatTheme } from '@/lib/puzzles/lichess';
-import type { FamousGameDetail } from '@/lib/famous-games/types';
 import { ArrowLeft, Loader2, Trophy } from 'lucide-react';
-
-type Status = 'loading' | 'ready' | 'notfound';
 
 function resultLabel(result: string): string {
   if (result === '1-0') return 'White won';
@@ -23,26 +22,10 @@ function resultLabel(result: string): string {
 
 export default function StudyGamePage() {
   const params = useParams<{ id: string }>();
-  const [status, setStatus] = useState<Status>('loading');
-  const [game, setGame] = useState<FamousGameDetail | null>(null);
+  const load = useCallback(() => fetchFamousGame(params.id), [params.id]);
+  const { state, retry } = useLoad(load);
 
-  useEffect(() => {
-    let active = true;
-    fetchFamousGame(params.id).then((data) => {
-      if (!active) return;
-      if (!data) {
-        setStatus('notfound');
-        return;
-      }
-      setGame(data);
-      setStatus('ready');
-    });
-    return () => {
-      active = false;
-    };
-  }, [params.id]);
-
-  if (status === 'loading') {
+  if (state.status === 'loading') {
     return (
       <div className="container mx-auto px-4 py-24 flex items-center justify-center text-muted-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
@@ -51,7 +34,9 @@ export default function StudyGamePage() {
     );
   }
 
-  if (status === 'notfound' || !game) {
+  if (state.status === 'error') return <LoadError what="this game" onRetry={retry} />;
+
+  if (state.status === 'not-found') {
     return (
       <div className="container mx-auto px-4 py-24 text-center space-y-4">
         <h1 className="text-2xl font-bold">Game not found</h1>
@@ -64,6 +49,8 @@ export default function StudyGamePage() {
       </div>
     );
   }
+
+  const game = state.data;
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">

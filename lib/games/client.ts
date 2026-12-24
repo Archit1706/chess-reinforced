@@ -1,8 +1,9 @@
 /**
- * Client-side access to the saved-games API. Graceful: failures resolve to
- * null/empty so a blocked DB or signed-out session never crashes the UI.
+ * Client-side access to the saved-games API. Nothing here throws, so a blocked
+ * DB or signed-out session never crashes the UI.
  */
 
+import { loadJson } from '@/lib/load';
 import type { GameDetailDTO, GameSummaryDTO, SaveGameInput } from './types';
 
 /** Persist a finished game. Returns the new id, or null on failure. */
@@ -22,27 +23,10 @@ export async function saveGameResult(input: SaveGameInput): Promise<string | nul
   }
 }
 
-export async function fetchGames(): Promise<GameSummaryDTO[]> {
-  try {
-    const res = await fetch('/api/games');
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    return (await res.json()) as GameSummaryDTO[];
-  } catch (error) {
-    console.warn('Failed to load games:', error);
-    return [];
-  }
-}
+export const fetchGames = () => loadJson<GameSummaryDTO[]>('/api/games');
 
-export async function fetchGame(id: string): Promise<GameDetailDTO | null> {
-  try {
-    const res = await fetch(`/api/games/${id}`);
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    return (await res.json()) as GameDetailDTO;
-  } catch (error) {
-    console.warn('Failed to load game:', error);
-    return null;
-  }
-}
+export const fetchGame = (id: string) =>
+  loadJson<GameDetailDTO>(`/api/games/${encodeURIComponent(id)}`);
 
 /** Delete a game. Returns true on success. */
 export async function deleteGame(id: string): Promise<boolean> {

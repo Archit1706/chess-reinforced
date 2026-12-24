@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Chess, type Move } from 'chess.js';
@@ -11,7 +11,9 @@ import { Button } from '@/components/ui/button';
 import { GameViewer, GameReview, MistakeTrainer } from '@/components/chess';
 import { cn } from '@/lib/utils';
 import { fetchGame, deleteGame } from '@/lib/games/client';
-import type { GameDetailDTO, GameOutcome } from '@/lib/games/types';
+import { useLoad } from '@/hooks/useLoad';
+import { LoadError } from '@/components/ui/load-error';
+import type { GameOutcome } from '@/lib/games/types';
 import type { GameAnalysis } from '@/types/chess';
 
 const OUTCOME_STYLES: Record<GameOutcome, string> = {
@@ -30,25 +32,14 @@ const OUTCOME_LABEL: Record<GameOutcome, string> = {
 
 export default function GameDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const [game, setGame] = useState<GameDetailDTO | null>(null);
-  const [loading, setLoading] = useState(true);
+  const load = useCallback(() => fetchGame(params.id), [params.id]);
+  const { state, retry } = useLoad(load);
+  const game = state.status === 'ok' ? state.data : null;
+  const loading = state.status === 'loading';
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showReview, setShowReview] = useState(false);
   const [analysis, setAnalysis] = useState<GameAnalysis | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchGame(params.id)
-      .then((g) => {
-        if (active) setGame(g);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [params.id]);
 
   // Parse the PGN into a verbose move list for the analysis panel.
   const moves: Move[] = useMemo(() => {
@@ -69,6 +60,7 @@ export default function GameDetailPage({ params }: { params: { id: string } }) {
       router.push('/games');
     } else {
       setDeleting(false);
+      setDeleteFailed(true);
     }
   };
 
@@ -91,6 +83,8 @@ export default function GameDetailPage({ params }: { params: { id: string } }) {
     );
   }
 
+  if (state.status === 'error') return <LoadError what="this game" onRetry={retry} />;
+
   if (!game) {
     return (
       <div className="container mx-auto px-4 py-8 max-w-3xl text-center space-y-4">
@@ -109,6 +103,12 @@ export default function GameDetailPage({ params }: { params: { id: string } }) {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl space-y-6">
+      {deleteFailed && (
+        <p role="alert" className="text-sm text-red-500">
+          This game couldn&apos;t be deleted. Please try again.
+        </p>
+      )}
+
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <Button asChild variant="ghost" size="sm">
           <Link href="/games">

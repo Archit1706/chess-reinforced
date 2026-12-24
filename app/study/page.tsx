@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, Trophy, ChevronRight, Crown } from 'lucide-react';
 import { fetchFamousGames } from '@/lib/famous-games/client';
+import { useLoad } from '@/hooks/useLoad';
+import { LoadError } from '@/components/ui/load-error';
 import { formatTheme } from '@/lib/puzzles/lichess';
 import type { FamousGameSummary } from '@/lib/famous-games/types';
 
@@ -17,17 +19,10 @@ function resultLabel(result: string): string {
 }
 
 export default function StudyPage() {
-  const [games, setGames] = useState<FamousGameSummary[] | null>(null);
+  const { state, retry } = useLoad(fetchFamousGames);
 
-  useEffect(() => {
-    let active = true;
-    fetchFamousGames().then((rows) => {
-      if (active) setGames(rows);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  if (state.status === 'error') return <LoadError what="the study games" onRetry={retry} />;
+  const games = state.status === 'loading' ? null : state.status === 'ok' ? state.data : [];
 
   return (
     <div className="container mx-auto px-4 py-8">

@@ -1,31 +1,14 @@
 /**
- * Client-side lesson access. Graceful: returns empty/null on error so the UI
- * can show a friendly state rather than crashing.
+ * Client-side lesson access. Never throws, so the UI can show a friendly state.
  */
 
+import { loadJson } from '@/lib/load';
 import type { LessonDetail, ModuleDTO } from './types';
 
-export async function fetchModules(): Promise<ModuleDTO[]> {
-  try {
-    const res = await fetch('/api/lessons');
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    return (await res.json()) as ModuleDTO[];
-  } catch (error) {
-    console.warn('Failed to load lessons:', error);
-    return [];
-  }
-}
+export const fetchModules = () => loadJson<ModuleDTO[]>('/api/lessons');
 
-export async function fetchLesson(slug: string): Promise<LessonDetail | null> {
-  try {
-    const res = await fetch(`/api/lessons/${slug}`);
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    return (await res.json()) as LessonDetail;
-  } catch (error) {
-    console.warn('Failed to load lesson:', error);
-    return null;
-  }
-}
+export const fetchLesson = (slug: string) =>
+  loadJson<LessonDetail>(`/api/lessons/${encodeURIComponent(slug)}`);
 
 /** Persist completion; returns the new completed state, or null on failure. */
 export async function setLessonComplete(

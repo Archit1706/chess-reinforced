@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Bot, Loader2, Swords, Trash2, ChevronRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,6 +16,8 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { fetchGames, deleteGame } from '@/lib/games/client';
+import { useLoad } from '@/hooks/useLoad';
+import { LoadError } from '@/components/ui/load-error';
 import type { GameOutcome, GameSummaryDTO } from '@/lib/games/types';
 
 const OUTCOME_STYLES: Record<GameOutcome, string> = {
@@ -33,31 +35,19 @@ const OUTCOME_LABEL: Record<GameOutcome, string> = {
 };
 
 export default function GamesPage() {
-  const [games, setGames] = useState<GameSummaryDTO[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { state, retry, update } = useLoad(fetchGames);
+  const games = state.status === 'ok' ? state.data : [];
+  const [deleteFailed, setDeleteFailed] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   // Game awaiting delete confirmation (deleting is irreversible).
   const [confirmDelete, setConfirmDelete] = useState<GameSummaryDTO | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetchGames()
-      .then((rows) => {
-        if (active) setGames(rows);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const handleDelete = async (id: string) => {
     setConfirmDelete(null);
     setDeletingId(id);
     const ok = await deleteGame(id);
-    if (ok) setGames((prev) => prev.filter((g) => g.id !== id));
+    if (ok) update((rows) => rows.filter((g) => g.id !== id));
+    setDeleteFailed(!ok);
     setDeletingId(null);
   };
 
@@ -73,7 +63,15 @@ export default function GamesPage() {
         </div>
       </div>
 
-      {loading ? (
+      {deleteFailed && (
+        <p role="alert" className="mb-4 text-sm text-red-500">
+          That game couldn&apos;t be deleted. Please try again.
+        </p>
+      )}
+
+      {state.status === 'error' ? (
+        <LoadError what="your games" onRetry={retry} />
+      ) : state.status === 'loading' ? (
         <div className="flex items-center justify-center py-20 text-muted-foreground">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
