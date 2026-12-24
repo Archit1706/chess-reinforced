@@ -20,6 +20,19 @@ import type { AnalyzedMove, GameAnalysis, MoveClassification } from '@/types/che
 /** Large finite centipawn stand-in for a forced mate, decaying with distance. */
 const MATE_SCORE = 100_000;
 const DEFAULT_DEPTH = 12;
+/** Beyond this a position is simply won or lost; bigger swings aren't "loss". */
+const DECIDED_CP = 1000;
+
+const clampCp = (cp: number) => Math.max(-DECIDED_CP, Math.min(DECIDED_CP, cp));
+
+/**
+ * The exact score of a finished game, or null if play continues. Engines report
+ * no move there, which would otherwise read as an even position.
+ */
+function terminalScore(chess: Chess): number | null {
+  if (chess.isCheckmate()) return -MATE_SCORE; // the side to move is mated
+  return chess.isDraw() || chess.isStalemate() ? 0 : null;
+}
 
 /** Per-position evaluation, always from the side-to-move's perspective. */
 export interface Evaluation {
@@ -119,9 +132,11 @@ export async function analyzeGame(
   // Reconstruct the FEN after every ply (plus the starting position).
   const chess = options.startFen ? new Chess(options.startFen) : new Chess();
   const fens: string[] = [chess.fen()];
+  const terminal: (number | null)[] = [terminalScore(chess)];
   for (const move of moves) {
     chess.move(move);
     fens.push(chess.fen());
+    terminal.push(terminalScore(chess));
   }
 
   // Evaluate each position once; loss for ply i uses evals[i] and evals[i+1].
@@ -132,7 +147,8 @@ export async function analyzeGame(
       // Yield to the event loop so the progress bar repaints and the UI stays
       // responsive during the (synchronous) local evaluations.
       await new Promise((resolve) => setTimeout(resolve, 0));
-      evals.push(await evaluate(fens[i], depth));
+      const finished = terminal[i];
+      evals.push(finished != null ? { cp: finished } : await evaluate(fens[i], depth));
       options.onProgress?.(i + 1, fens.length);
     }
   } finally {
@@ -153,7 +169,7 @@ export async function analyzeGame(
     // move actually yielded (negate the opponent's score after the move).
     const before = evals[i].cp;
     const moverAfter = -evals[i + 1].cp;
-    const centipawnLoss = Math.max(0, before - moverAfter);
+    const centipawnLoss = Math.max(0, clampCp(before) - clampCp(moverAfter));
 
     const classification = classifyMove(centipawnLoss) as MoveClassification;
     if (classification === 'inaccuracy') inaccuracies++;
