@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // The app doesn't use next/image. Turning the optimizer off removes the
+  // /_next/image endpoint, which has known remote-code-execution advisories in
+  // this Next.js version.
+  images: { unoptimized: true },
+
   // Enable WebAssembly for Stockfish
   webpack: (config, { isServer }) => {
     // Enable WebAssembly
