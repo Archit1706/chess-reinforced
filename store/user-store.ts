@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { User, UserStats, DailyActivity } from '@/types/user';
+import { liveStreak, streakAfterActivity } from '@/lib/streak';
 
 /**
  * User state store for tracking progress, stats, and streaks
@@ -132,6 +133,13 @@ export const useUserStore = create<UserState & UserActions>()(
             gamesPlayedToday: 0,
           });
         }
+
+        // A missed day ends the streak; show that now, not at the next activity.
+        const stats = get().user?.stats;
+        if (stats) {
+          const streak = liveStreak(stats.currentStreak, new Date(stats.lastActiveAt), today);
+          if (streak !== stats.currentStreak) get().updateStats({ currentStreak: streak });
+        }
       },
 
       endSession: () => {
@@ -220,21 +228,12 @@ export const useUserStore = create<UserState & UserActions>()(
         const { user } = get();
         if (!user) return;
 
-        const lastActive = new Date(user.stats.lastActiveAt);
         const today = new Date();
-        const yesterday = new Date(today);
-        yesterday.setDate(yesterday.getDate() - 1);
-
-        let newStreak = user.stats.currentStreak;
-
-        // Check if last activity was yesterday (continue streak) or before (reset)
-        if (lastActive.toDateString() === yesterday.toDateString()) {
-          // Continuing streak
-          newStreak += 1;
-        } else if (lastActive.toDateString() !== today.toDateString()) {
-          // Streak broken (last activity was before yesterday)
-          newStreak = 1;
-        }
+        const newStreak = streakAfterActivity(
+          user.stats.currentStreak,
+          new Date(user.stats.lastActiveAt),
+          today
+        );
 
         const newLongestStreak = Math.max(newStreak, user.stats.longestStreak);
 

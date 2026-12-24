@@ -8,6 +8,7 @@
  */
 
 import { prisma } from '@/lib/db';
+import { trailingStreak } from '@/lib/streak';
 import { deserializeThemes } from '@/lib/puzzles/lichess';
 import { countDueReviews } from '@/lib/puzzles/repository';
 
@@ -87,12 +88,7 @@ function buildHeatmap(
   const heatmap = order.map((k) => days.get(k)!);
   const activeDays = heatmap.filter((d) => d.count > 0).length;
 
-  // Current streak: walk back from today while days have activity.
-  let currentStreak = 0;
-  for (let i = heatmap.length - 1; i >= 0; i--) {
-    if (heatmap[i].count > 0) currentStreak++;
-    else break;
-  }
+  const currentStreak = trailingStreak(heatmap.map((d) => d.count));
 
   return { heatmap, activeDays, currentStreak };
 }
