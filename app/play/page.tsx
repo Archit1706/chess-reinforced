@@ -380,10 +380,8 @@ export default function PlayPage() {
         // Free the serialized engine slot from any in-flight auto-analyze so
         // the hint search starts immediately instead of queueing.
         stopAnalysis();
-        uci = await Promise.race<string | null>([
-          analyzePosition(requestFen, 15, 1).then((r) => r.bestMove),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
-        ]);
+        // Capped inside the engine, so no abandoned search keeps the slot busy.
+        uci = (await analyzePosition(requestFen, 15, 1, 2000)).bestMove || null;
       }
       if (!uci) {
         // Synchronous search — let the spinner paint before blocking.

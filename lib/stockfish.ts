@@ -41,6 +41,8 @@ const INIT_TIMEOUT_MS = 8000;
 // Hard backstop for a single search; callers also apply their own (shorter)
 // races, so this only bounds pathological hangs.
 const SEARCH_TIMEOUT_MS = 8000;
+// How long a stopped engine gets to answer before it's considered wedged.
+const STOP_GRACE_MS = 1000;
 
 interface EngineState {
   worker: Worker | null;
@@ -97,7 +99,12 @@ export async function initEngine(): Promise<boolean> {
       if (settled) return;
       settled = true;
       resolve(ok);
-      if (!ok) initPromise = null;
+      // Don't leave a dead or half-started worker behind: a late `readyok`
+      // would flip it to ready, and a retry would spawn a second one.
+      if (!ok) {
+        terminateEngine();
+        initPromise = null;
+      }
     };
 
     try {
@@ -112,10 +119,9 @@ export async function initEngine(): Promise<boolean> {
 
       worker.onerror = (error) => {
         console.error('Stockfish worker error:', error);
-        engineState.ready = false;
-        // Settle any in-flight search so it doesn't hang.
-        settleActiveSearch({ bestMove: '', analysis: [] });
         finish(false);
+        // Also covers a crash after startup; settles any in-flight search.
+        terminateEngine();
       };
 
       // Kick off the UCI handshake. `readyok` from the engine flips `ready`.
@@ -242,7 +248,7 @@ export function setEngineSettings(settings: Partial<StockfishSettings>) {
  */
 function search(
   fen: string,
-  opts: { depth?: number; multiPv?: number; movetime?: number }
+  opts: { depth?: number; multiPv?: number; movetime?: number; maxMs?: number }
 ): Promise<SearchResult> {
   return runExclusive(
     () =>
@@ -253,11 +259,11 @@ function search(
         }
 
         const tempMultiPv = opts.multiPv != null && opts.multiPv !== engineState.settings.multiPv;
-        let timer: ReturnType<typeof setTimeout>;
+        const timers: ReturnType<typeof setTimeout>[] = [];
 
         // Wrap settle so we restore MultiPV and clear the timeout exactly once.
         activeResolver = (result: SearchResult) => {
-          clearTimeout(timer);
+          timers.forEach(clearTimeout);
           if (tempMultiPv) {
             sendCommand(`setoption name MultiPV value ${engineState.settings.multiPv}`);
           }
@@ -277,12 +283,19 @@ function search(
           sendCommand(`go depth ${opts.depth || engineState.settings.depth}`);
         }
 
-        // Backstop: force a stop and settle with whatever we have.
-        timer = setTimeout(() => {
-          sendCommand('stop');
-          const best = currentAnalysis[0]?.move ?? '';
-          settleActiveSearch({ bestMove: best, analysis: [...currentAnalysis] });
-        }, SEARCH_TIMEOUT_MS);
+        // A caller's time cap: stop, and take the best move found so far.
+        if (opts.maxMs) {
+          timers.push(setTimeout(() => sendCommand('stop'), opts.maxMs));
+        }
+        // Backstop. The search stays open until the engine answers `stop`, so a
+        // late `bestmove` can't be mistaken for the next search's answer. An
+        // engine that doesn't answer is wedged and gets replaced.
+        timers.push(
+          setTimeout(() => {
+            sendCommand('stop');
+            timers.push(setTimeout(terminateEngine, STOP_GRACE_MS));
+          }, SEARCH_TIMEOUT_MS)
+        );
       })
   );
 }
@@ -297,15 +310,19 @@ export async function getBestMove(
   return search(fen, { depth, movetime });
 }
 
-/** Analyze a position and return a structured evaluation. */
+/**
+ * Analyze a position and return a structured evaluation. `maxMs` caps the search
+ * itself (not time spent waiting for the engine to be free).
+ */
 export async function analyzePosition(
   fen: string,
   depth?: number,
-  multiPv?: number
+  multiPv?: number,
+  maxMs?: number
 ): Promise<PositionAnalysis> {
   if (!engineState.ready) await initEngine();
 
-  const result = await search(fen, { depth, multiPv });
+  const result = await search(fen, { depth, multiPv, maxMs });
 
   const topAnalysis = result.analysis[0] || {
     move: result.bestMove,

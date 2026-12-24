@@ -110,17 +110,10 @@ export async function analyzeGame(
       stockfish = true;
       setLimitStrength(false); // analyse at full strength
       evaluate = async (fen, d) => {
-        // Per-position timeout so a single stuck call falls back instead of hanging.
-        let a: Awaited<ReturnType<typeof analyzePosition>> | null = null;
-        try {
-          a = await Promise.race([
-            analyzePosition(fen, d, 1),
-            new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
-          ]);
-        } catch {
-          a = null;
-        }
-        return a
+        // Cap each search; the engine then reports the best it found. No
+        // answer at all (engine gone) falls back to the local evaluator.
+        const a = await analyzePosition(fen, d, 1, 1500).catch(() => null);
+        return a?.bestMove
           ? { cp: normalizeScore(a.evaluation, a.mate), bestMove: a.bestMove }
           : { cp: evaluateFen(fen, 2) };
       };
