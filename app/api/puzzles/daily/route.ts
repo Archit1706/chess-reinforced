@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDailyPuzzle } from '@/lib/puzzles/repository';
+import { secondsUntilUtcMidnight } from '@/lib/input';
 
 // Prisma needs the Node runtime; the daily puzzle is date-dependent so it must
 // not be statically cached at build time.
@@ -15,9 +16,10 @@ export async function GET() {
         { status: 404 }
       );
     }
-    // Cache for the rest of the UTC day; it's deterministic per date.
+    // Deterministic per date, so cache it, but never past the day it belongs to.
+    const maxAge = Math.min(3600, secondsUntilUtcMidnight());
     return NextResponse.json(puzzle, {
-      headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=3600' },
+      headers: { 'Cache-Control': `public, max-age=${maxAge}, s-maxage=${maxAge}` },
     });
   } catch (error) {
     console.error('GET /api/puzzles/daily failed:', error);

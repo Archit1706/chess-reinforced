@@ -86,7 +86,8 @@ export async function saveCurrentUserStats(
     }
   }
   // Always advance activity time on a save.
-  data.lastActiveAt = partial.lastActiveAt ? new Date(partial.lastActiveAt) : new Date();
+  const lastActiveAt = new Date(partial.lastActiveAt ?? Date.now());
+  data.lastActiveAt = Number.isNaN(lastActiveAt.getTime()) ? new Date() : lastActiveAt;
 
   const updated = await prisma.user.update({ where: { id: current.id }, data });
   return mapUserToDTO(updated);

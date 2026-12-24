@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json().catch(() => ({}))) as Partial<UserStats>;
+    const body = ((await request.json().catch(() => null)) ?? {}) as Partial<UserStats>;
     const user = await saveCurrentUserStats(body);
     if (!user) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });

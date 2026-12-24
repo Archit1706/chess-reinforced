@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getRandomPuzzle } from '@/lib/puzzles/repository';
 import type { PuzzleQuery } from '@/lib/puzzles/types';
+import { boundedList } from '@/lib/input';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -17,8 +18,8 @@ export async function GET(request: Request) {
     const query: PuzzleQuery = {
       minRating: parseIntParam(params.get('minRating')),
       maxRating: parseIntParam(params.get('maxRating')),
-      theme: params.get('theme') ?? undefined,
-      exclude: params.get('exclude')?.split(',').filter(Boolean) ?? [],
+      theme: params.get('theme')?.slice(0, 40) || undefined,
+      exclude: boundedList(params.get('exclude'), 200),
     };
 
     const puzzle = await getRandomPuzzle(query);

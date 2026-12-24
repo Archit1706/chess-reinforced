@@ -11,7 +11,7 @@ export async function POST(
   { params }: { params: { lesson: string } }
 ) {
   try {
-    const body = (await request.json().catch(() => ({}))) as { completed?: unknown };
+    const body = ((await request.json().catch(() => null)) ?? {}) as { completed?: unknown };
     // Default to marking complete; pass { completed: false } to undo.
     const completed = body.completed !== false;
 

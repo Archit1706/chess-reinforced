@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { recordAttempt } from '@/lib/puzzles/repository';
 import { getOrCreateCurrentUser } from '@/lib/auth';
+import { boundedInt } from '@/lib/input';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,8 @@ interface AttemptBody {
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json().catch(() => ({}))) as AttemptBody;
+    // `?? {}` covers a literal `null` body, which parses successfully.
+    const body = ((await request.json().catch(() => null)) ?? {}) as AttemptBody;
 
     if (typeof body.puzzleId !== 'string' || typeof body.solved !== 'boolean') {
       return NextResponse.json(
@@ -29,8 +31,8 @@ export async function POST(request: Request) {
     const result = await recordAttempt({
       puzzleId: body.puzzleId,
       solved: body.solved,
-      timeSpent: typeof body.timeSpent === 'number' ? body.timeSpent : undefined,
-      hintsUsed: typeof body.hintsUsed === 'number' ? body.hintsUsed : undefined,
+      timeSpent: boundedInt(body.timeSpent, 24 * 60 * 60),
+      hintsUsed: boundedInt(body.hintsUsed, 100),
       userId: user?.id,
     });
 
