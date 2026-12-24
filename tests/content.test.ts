@@ -87,6 +87,22 @@ describe('lesson curriculum', () => {
       }
     });
 
+    it('starts every interactive board in a playable position', () => {
+      for (const body of fencedBlocks(content, 'chess')) {
+        const block = parseChessBlock(body);
+        if (!block.interactive || !block.fen) continue;
+        const game = new Chess(block.fen);
+        const dead = game.isCheckmate() || game.isStalemate();
+        expect(dead, `already over:\n${body}`).toBe(false);
+
+        // The side that just moved can't still be in check.
+        const fields = block.fen.split(' ');
+        fields[1] = fields[1] === 'w' ? 'b' : 'w';
+        fields[3] = '-';
+        expect(new Chess(fields.join(' ')).inCheck(), `illegal start:\n${body}`).toBe(false);
+      }
+    });
+
     it('has well-formed quizzes', () => {
       for (const body of fencedBlocks(content, 'quiz')) {
         expect(parseQuizBlock(body), body).not.toBeNull();
