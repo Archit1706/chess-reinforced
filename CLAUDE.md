@@ -8,7 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev          # Start dev server at http://localhost:3000
 npm run build        # Production build
 npm start            # Serve production build
-npm run lint         # next lint — the ONLY automated check in this repo (no test suite)
+npm run lint         # next lint
+npm run typecheck    # tsc --noEmit
+npm test             # Vitest (tests/), including content verification
 
 npm run db:generate  # prisma generate (regenerate client after schema changes)
 npm run db:push      # Push prisma/schema.prisma to PostgreSQL (no migrations used)
@@ -24,7 +26,9 @@ Vercel's filesystem is ephemeral. `DATABASE_URL` is a `postgresql://` URL (see
 `.env.example`). For local work, point it at a local Postgres or a Neon dev
 branch, e.g. `DATABASE_URL="postgresql://postgres@localhost:5433/chess"`.
 
-There is no test framework wired up. `npm run lint` is the only verification step.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on every push.
+`tests/content.test.ts` replays every lesson board, demo, study game and bundled puzzle through
+chess.js, so run `npm test` after editing content (in `prisma/content/`).
 
 ## Architecture
 
@@ -56,13 +60,14 @@ numbered SAN line). `chess.js` is the authority for legality — never reimpleme
 
 ### Stockfish engine (`lib/stockfish.ts`)
 Module-level **singleton** engine state (not a React/Zustand concern). `initEngine()` spawns a
-Web Worker directly from `/engine/stockfish-18-lite-single.js` (same-origin) — no CDN dependency,
-no supply-chain risk, and same-origin sidesteps the CORP requirement that COEP `require-corp`
-otherwise imposes on cross-origin subresources. The engine files are NOT committed; they're
-copied from `node_modules/stockfish/bin/` into `/public/engine/` by
-**`scripts/setup-engine.mjs`**, wired into both `postinstall` and `build`. Communication is raw
-UCI text; searches are serialized through a single in-flight slot with hard timeouts on the init
-handshake and every search, so a blocked worker can never leak a pending promise.
+Web Worker from `/engine/stockfish-18-lite-single.js#stockfish-18-lite-single.wasm` (same-origin,
+no CDN). **Never append `,worker` to that hash**: it puts the loader into helper-thread mode and the
+engine silently never answers. The engine files are NOT committed; `scripts/setup-engine.mjs`
+(run by `postinstall` and `build`) copies them from `node_modules/stockfish/bin/`.
+Searches are serialized through one in-flight slot. Strength is set **per search**:
+`getComputerMove(fen, elo, movetime)` is rating-limited, `analyzePosition` is full strength and
+takes an optional `maxMs` cap. Stockfish cannot play below `MIN_ENGINE_ELO` (1320), so the play
+page uses the local engine for lower levels.
 `next.config.js` still sets `Cross-Origin-Embedder-Policy: require-corp` and `COOP: same-origin`
 (needed for SAB-based engines and other isolated-context APIs) and enables async WebAssembly in
 webpack. In an environment **without** cross-origin isolation (some embedded/preview browsers),
@@ -84,7 +89,8 @@ back to this engine on a timeout, so the computer always replies.
 `lib/analysis.ts` builds on this for **post-game review**: it replays the game, evaluates every
 position, and derives per-move centipawn loss, a classification (`classifyMove`), and a
 Lichess-style accuracy per side. The engine is normally ELO-limited for *playing*, so analysis
-calls `setLimitStrength(false)` first (and restores it after) to evaluate at full strength. The
+asks `analyzePosition` for a full-strength evaluation, and scores finished positions itself (the
+engine returns no line for them). The
 scoring math is pure and the engine call is injected via an `evaluate` option, so it's testable
 without a worker. The `GameReview` component (in `components/chess/`) drives it from the play page.
 
@@ -133,7 +139,7 @@ locally before any keys exist.
   user when available, else the guest.
 
 ### Lessons — wired (DB → API → client)
-`Module`/`Lesson` content is seeded (`prisma/seed.ts`) and served from the DB:
+`Module`/`Lesson` content (`prisma/content/lessons.ts`) is seeded by `prisma/seed.ts` and served from the DB:
 - **`lib/lessons/repository.ts`** — `getModulesWithProgress`, `getLessonBySlug`, and
   `setLessonCompleted` (upserts a `LessonProgress` row per (user, lesson), joining completion
   state into the module/lesson DTOs).
@@ -158,25 +164,18 @@ locally before any keys exist.
   worked example that auto-plays a move list) and `mode: interactive` (a "your move" sandbox). The
   Markdown renderer parses these fenced blocks into live boards (an interactive block may also set
   `respond: true`, `flip: true`, `autoplay: true`, `caption:`). There are 13 modules / 65+ lessons;
-  **every FEN and move sequence in `seed.ts` and `lessonDemos.ts` must be validated with chess.js**
-  before committing (illegal moves silently break the board). The standard check is a scratch `.cjs`
-  verifier (in `scripts/`, deleted before committing) that unescapes the ` ```chess ` fences out of
-  the template literal and runs **three passes** over every block:
-  1. **Legality** — replay `animate` move lists; assert `isCheckmate()` on `#` moves and `isCheck()`
-     on `+` moves.
-  2. **Dead position** — no `interactive` FEN may load as checkmate/stalemate/insufficient material
-     (the board would read "Game over" / never let the reader move).
-  3. **Illegal position** — flip the side to move and call `isCheck()`; if true, the side *not* to
-     move is already in check (an illegal start). This class is easy to introduce by only checking
-     "the move mates" without checking the start was legal.
+  **every FEN and move sequence in `prisma/content/lessons.ts` and `lessonDemos.ts` must be validated with chess.js**
+  before committing (illegal moves silently break the board). `npm test` does this: it replays every
+  move list and challenge solution, and rejects interactive boards that load already over or in an
+  illegal position.
 - Pages: `app/lessons/page.tsx` (real modules + progress) and
   `app/lessons/[module]/[lesson]/page.tsx` (markdown + a persistent "mark complete" toggle that
   also feeds the streak via `recordLessonCompleted`).
 
 ### Famous games — wired (DB → API → client)
 Seeded `FamousGame` rows power a study mode (currently 5: Immortal Game, Game of the Century, Opera
-Game, Evergreen Game, Réti–Tartakower). To add more, append to the `famousGames` array in
-`seed.ts` — **validate each PGN with `chess.js` `loadPgn` first**.
+Game, Evergreen Game, Réti–Tartakower). To add more, append to
+`prisma/content/famous-games.ts`; `npm test` validates each PGN.
 - **`lib/famous-games/repository.ts`** + **`app/api/famous-games`** (list) and
   **`app/api/famous-games/[id]`** (detail with PGN).
 - **`components/chess/GameViewer.tsx`** — a self-contained PGN replay board (parses with chess.js,
@@ -228,7 +227,7 @@ Achievements are computed client-side from real `user.stats`.
   Keeps its **own** `chess.js` instance (NOT the game store). Local helpers `boardToFen` /
   `fenToBoard` / `tryLoad` back the editor (piece palette place/erase/drag, side-to-move toggle,
   FEN load/copy, presets) and translate chess.js's rejections into plain-language errors. "Best
-  move" runs full-strength Stockfish (`setLimitStrength(false)`) with a race timeout and a
+  move" runs full-strength Stockfish with a per-search time cap and a
   `getLocalBestMove` fallback, shown as an arrow + SAN + eval, plus the engine's **principal
   variation** via `buildPv` ("play move" / "play whole line"). Suggests for whichever side is to
   move; the reader makes replies manually.
@@ -270,10 +269,11 @@ Achievements are computed client-side from real `user.stats`.
   theme buttons' `variant`) must gate on a `mounted` flag so the first client render matches the
   server — otherwise React logs a hydration mismatch (which can cascade into a noisy dev-only
   "Rendered more hooks" error at the router).
-- **Verifying without a test runner**: for tricky *pure* logic (e.g. `buildPv`, `deriveBanterEvent`,
-  the lessons three-pass FEN check) write a throwaway `tsx`/`.cjs` script under `scripts/`, run it,
-  and delete it before committing. `import type` lines are erased at transpile, so a `tsx` script
-  can import from `@/lib/*` modules whose only unresolved imports are types.
+- **Tests**: put pure logic in `lib/` and cover it in `tests/` (Vitest, node environment). Check
+  engine-facing UI in a real browser too: a fake worker can't tell you the engine starts.
+- **Loading data**: client fetchers return `Loaded<T>` (`lib/load.ts`); pages use `useLoad` and
+  `LoadError`, so a failed request is never shown as empty or missing data.
+- **Move history**: `historyIndex` has two sentinels (live and start). Use `lib/history-nav.ts`.
 - Do **not** run `npm run build` while `npm run dev` is running — the production build overwrites
   the dev server's `.next` and corrupts it; stop dev first, or restart dev afterward.
 - The dev-server console buffer accumulates across a tab's whole lifetime (reloads/HMR don't clear

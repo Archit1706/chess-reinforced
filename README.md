@@ -23,7 +23,7 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 - A fast, gamified way to learn to read the board: a 30-second drill to find named squares (coordinates hidden) from either side's perspective, with a saved best score
 
 ### Play vs the Computer
-- Adjustable difficulty (ELO 800–2500) via Stockfish, with a pure-JS local engine fallback so the computer always moves (even if the Stockfish CDN is blocked)
+- Adjustable difficulty (ELO 800–2500) via Stockfish, with a pure-JS local engine fallback so the computer always moves (if Stockfish can't load). Levels below 1320, Stockfish's minimum, use the gentler built-in engine
 - **Hint** button: shows the best move as an on-board arrow (full-strength analysis)
 - **Opponent banter** (on by default, toggle in Settings): the computer reacts as you play — light taunts when it's ahead, praise when you outplay it, and a coaching nudge when you hang a piece
 - **Game Review**: move-by-move accuracy, classification (blunder/mistake/…), and per-side accuracy
@@ -164,7 +164,8 @@ chess-reinforced/
 ├── types/                 # TypeScript type definitions
 └── prisma/
     ├── schema.prisma      # Database schema
-    └── seed.ts            # Seed data
+    ├── content/           # Lessons and study games
+    └── seed.ts            # Seed script
 ```
 
 ## Key Components
@@ -233,9 +234,8 @@ CLERK_SECRET_KEY="sk_test_..."
 
 ### Stockfish Settings
 Adjust in the Play page:
-- ELO range: 800-2500
-- Analysis depth: 1-25
-- Multi-PV lines: 1-5
+- ELO range: 800-2500 (below 1320 the built-in engine plays)
+- Analysis depth: set in Settings
 
 ## API Routes
 
@@ -277,6 +277,8 @@ Clerk user when present, otherwise to the shared `guest` user.
 ### Running Tests
 ```bash
 npm run lint
+npm run typecheck
+npm test
 ```
 
 ### Building for Production
