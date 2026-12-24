@@ -2,6 +2,7 @@
 
 import { useEffect, useCallback } from 'react';
 import { useGameStore } from '@/store/game-store';
+import { LIVE_INDEX, START_INDEX } from '@/lib/history-nav';
 
 interface KeyboardShortcutOptions {
   /**
@@ -27,9 +28,9 @@ export function useKeyboardShortcuts({ onNewGame, disabled = false }: KeyboardSh
     redo,
     flipBoard,
     newGame,
-    history,
-    historyIndex,
     goToMove,
+    stepBack,
+    stepForward,
   } = useGameStore();
 
   const handleKeyDown = useCallback(
@@ -52,30 +53,22 @@ export function useKeyboardShortcuts({ onNewGame, disabled = false }: KeyboardSh
         // Arrow keys for move navigation
         case 'arrowleft':
           event.preventDefault();
-          if (historyIndex === -1 && history.length > 0) {
-            goToMove(history.length - 2);
-          } else if (historyIndex > 0) {
-            goToMove(historyIndex - 1);
-          }
+          stepBack();
           break;
 
         case 'arrowright':
           event.preventDefault();
-          if (historyIndex !== -1 && historyIndex < history.length - 1) {
-            goToMove(historyIndex + 1);
-          } else if (historyIndex !== -1) {
-            goToMove(-1);
-          }
+          stepForward();
           break;
 
         case 'arrowup':
           event.preventDefault();
-          goToMove(0);
+          goToMove(START_INDEX);
           break;
 
         case 'arrowdown':
           event.preventDefault();
-          goToMove(-1);
+          goToMove(LIVE_INDEX);
           break;
 
         // F - Flip board
@@ -117,17 +110,17 @@ export function useKeyboardShortcuts({ onNewGame, disabled = false }: KeyboardSh
         // Home - Go to start
         case 'home':
           event.preventDefault();
-          goToMove(0);
+          goToMove(START_INDEX);
           break;
 
         // End - Go to current position
         case 'end':
           event.preventDefault();
-          goToMove(-1);
+          goToMove(LIVE_INDEX);
           break;
       }
     },
-    [undo, redo, flipBoard, newGame, onNewGame, goToMove, history, historyIndex]
+    [undo, redo, flipBoard, newGame, onNewGame, goToMove, stepBack, stepForward]
   );
 
   useEffect(() => {

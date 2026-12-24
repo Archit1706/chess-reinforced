@@ -21,6 +21,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useGameStore } from '@/store/game-store';
+import { LIVE_INDEX, START_INDEX, viewedPly } from '@/lib/history-nav';
 import { cn } from '@/lib/utils';
 
 interface GameControlsProps {
@@ -59,30 +60,21 @@ export function GameControls({
     undo,
     redo,
     goToMove,
+    stepBack,
+    stepForward,
     flipBoard,
     newGame,
     isGameOver,
   } = useGameStore();
 
-  const canGoBack = history.length > 0 && (historyIndex === -1 ? true : historyIndex > 0);
-  const canGoForward =
-    historyIndex !== -1 && historyIndex < history.length - 1;
+  const canGoBack = viewedPly(historyIndex, history.length) > 0;
+  const canGoForward = historyIndex !== LIVE_INDEX;
 
   // Navigation handlers
-  const goToStart = () => goToMove(0);
-  const goToEnd = () => goToMove(-1);
-  const goBack = () => {
-    if (historyIndex === -1) {
-      goToMove(history.length - 2);
-    } else if (historyIndex > 0) {
-      goToMove(historyIndex - 1);
-    }
-  };
-  const goForward = () => {
-    if (historyIndex !== -1 && historyIndex < history.length - 1) {
-      goToMove(historyIndex + 1);
-    }
-  };
+  const goToStart = () => goToMove(START_INDEX);
+  const goToEnd = () => goToMove(LIVE_INDEX);
+  const goBack = stepBack;
+  const goForward = stepForward;
 
   return (
     <TooltipProvider>

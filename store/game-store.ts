@@ -4,6 +4,7 @@ import { Chess, Square, Move } from 'chess.js';
 import type { ChessColor, BoardConfig, GameResult } from '@/types/chess';
 import { createGame, getGameState, makeMove, undoMove, detectOpening } from '@/lib/chess';
 import { playSound } from '@/lib/sound';
+import { LIVE_INDEX, indexForPly, viewedPly } from '@/lib/history-nav';
 
 /**
  * Main game state store using Zustand
@@ -34,7 +35,7 @@ interface GameState {
 
   // Move history
   history: Move[];
-  historyIndex: number; // Current position in history (-1 = latest)
+  historyIndex: number; // Last move shown; see lib/history-nav
 
   // UI state
   selectedSquare: Square | null;
@@ -70,6 +71,8 @@ interface GameActions {
   undo: () => void;
   redo: () => void;
   goToMove: (index: number) => void;
+  stepBack: () => void;
+  stepForward: () => void;
 
   // Board config
   flipBoard: () => void;
@@ -317,8 +320,8 @@ export const useGameStore = create<GameState & GameActions>()(
         const { game, historyIndex, mode, playerColor } = get();
 
         // If we're viewing history, go back one move
-        if (historyIndex !== -1) {
-          get().goToMove(historyIndex - 1);
+        if (historyIndex !== LIVE_INDEX) {
+          get().stepBack();
           return;
         }
 
@@ -359,17 +362,28 @@ export const useGameStore = create<GameState & GameActions>()(
       },
 
       redo: () => {
-        const { historyIndex, history } = get();
-        if (historyIndex === -1 || historyIndex >= history.length - 1) return;
-        get().goToMove(historyIndex + 1);
+        get().stepForward();
+      },
+
+      stepBack: () => {
+        const { historyIndex, history, goToMove } = get();
+        const ply = viewedPly(historyIndex, history.length);
+        if (ply > 0) goToMove(indexForPly(ply - 1, history.length));
+      },
+
+      stepForward: () => {
+        const { historyIndex, history, goToMove } = get();
+        if (historyIndex === LIVE_INDEX) return;
+        const ply = viewedPly(historyIndex, history.length);
+        goToMove(indexForPly(ply + 1, history.length));
       },
 
       goToMove: (index) => {
-        const { history, game: originalGame } = get();
+        const { history } = get();
 
-        // Create a new game and replay moves up to the index
-        const game = new Chess();
-        const movesToReplay = index === -1 ? history : history.slice(0, index + 1);
+        // Replay up to the requested ply, from wherever this game started.
+        const game = new Chess(history[0]?.before);
+        const movesToReplay = history.slice(0, viewedPly(index, history.length));
 
         for (const move of movesToReplay) {
           game.move(move);
@@ -434,7 +448,14 @@ export const useGameStore = create<GameState & GameActions>()(
 
       // === Utility ===
 
-      getPgn: () => get().game.pgn(),
+      getPgn: () => {
+        const { game, history, historyIndex } = get();
+        if (historyIndex === LIVE_INDEX) return game.pgn();
+        // The board holds an earlier position while browsing; export it all.
+        const full = new Chess(history[0]?.before);
+        for (const move of history) full.move(move);
+        return full.pgn();
+      },
 
       getFen: () => get().game.fen(),
 

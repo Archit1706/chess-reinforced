@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect } from 'react';
 import { useGameStore } from '@/store/game-store';
+import { indexForPly, viewedPly } from '@/lib/history-nav';
 import { cn } from '@/lib/utils';
 
 interface MoveHistoryProps {
@@ -37,7 +38,7 @@ export function MoveHistory({ className, maxHeight = '300px' }: MoveHistoryProps
   }
 
   // Calculate the actual history position for comparison
-  const currentIndex = historyIndex === -1 ? history.length - 1 : historyIndex;
+  const currentIndex = viewedPly(historyIndex, history.length) - 1;
 
   if (history.length === 0) {
     return (
@@ -68,7 +69,7 @@ export function MoveHistory({ className, maxHeight = '300px' }: MoveHistoryProps
               {/* White's move */}
               <td className="w-1/2 px-2">
                 <button
-                  onClick={() => goToMove(pair.whiteIndex)}
+                  onClick={() => goToMove(indexForPly(pair.whiteIndex + 1, history.length))}
                   className={cn(
                     'w-full text-left px-2 py-0.5 rounded transition-colors',
                     currentIndex === pair.whiteIndex
@@ -84,7 +85,7 @@ export function MoveHistory({ className, maxHeight = '300px' }: MoveHistoryProps
               <td className="w-1/2 px-2">
                 {pair.black && (
                   <button
-                    onClick={() => goToMove(pair.blackIndex)}
+                    onClick={() => goToMove(indexForPly(pair.blackIndex + 1, history.length))}
                     className={cn(
                       'w-full text-left px-2 py-0.5 rounded transition-colors',
                       currentIndex === pair.blackIndex
