@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { analyzeGame } from '@/lib/analysis';
+import { initEngine } from '@/lib/stockfish';
 import { getMoveClassificationColor, parseUciMove } from '@/lib/chess';
 import type { AnalyzedMove, GameAnalysis, MoveClassification } from '@/types/chess';
 import {
@@ -148,6 +149,12 @@ export function GameReview({
       abortRef.current = null;
     }
   }, [moves, depth, onAnalyzed]);
+
+  // Start loading Stockfish now, so it's ready when the review is requested
+  // (a saved game can be opened without ever visiting the play page).
+  useEffect(() => {
+    void initEngine();
+  }, []);
 
   const cancel = useCallback(() => abortRef.current?.abort(), []);
 
