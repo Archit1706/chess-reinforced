@@ -63,7 +63,7 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 15 (App Router, React 19)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **UI Components**: Radix UI, shadcn/ui inspired
@@ -79,7 +79,7 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 18.18+ (running the tests needs 22.12+)
 - npm or yarn
 
 ### Installation
