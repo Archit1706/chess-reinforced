@@ -26,7 +26,7 @@ Vercel's filesystem is ephemeral. `DATABASE_URL` is a `postgresql://` URL (see
 `.env.example`). For local work, point it at a local Postgres or a Neon dev
 branch, e.g. `DATABASE_URL="postgresql://postgres@localhost:5433/chess"`.
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on every push.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on pushes to `main` and on pull requests.
 `tests/content.test.ts` replays every lesson board, demo, study game and bundled puzzle through
 chess.js, so run `npm test` after editing content (in `prisma/content/`).
 
