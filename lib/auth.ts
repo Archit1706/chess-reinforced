@@ -19,10 +19,10 @@ export function isClerkConfigured(): boolean {
 }
 
 /** The signed-in Clerk user id, or null when signed out / not configured. */
-export function getClerkUserId(): string | null {
+export async function getClerkUserId(): Promise<string | null> {
   if (!isClerkConfigured()) return null;
   try {
-    return auth().userId ?? null;
+    return (await auth()).userId ?? null;
   } catch {
     // `auth()` throws if clerkMiddleware didn't run (e.g. misconfiguration).
     return null;
@@ -39,7 +39,7 @@ export function getClerkUserId(): string | null {
  * caller simply picks up the row the first caller just created.
  */
 export async function getOrCreateCurrentUser(): Promise<User | null> {
-  const clerkId = getClerkUserId();
+  const clerkId = await getClerkUserId();
   if (!clerkId) return null;
 
   const existing = await prisma.user.findUnique({ where: { clerkId } });

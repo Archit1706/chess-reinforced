@@ -4,9 +4,9 @@ import { getFamousGameById } from '@/lib/famous-games/repository';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(_request: Request, { params }: { params: { id: string } }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const game = await getFamousGameById(params.id);
+    const game = await getFamousGameById((await params).id);
     if (!game) {
       return NextResponse.json({ error: 'Game not found' }, { status: 404 });
     }

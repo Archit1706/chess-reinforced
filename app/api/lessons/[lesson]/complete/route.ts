@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(
   request: Request,
-  { params }: { params: { lesson: string } }
+  { params }: { params: Promise<{ lesson: string }> }
 ) {
   try {
     const body = ((await request.json().catch(() => null)) ?? {}) as { completed?: unknown };
@@ -18,7 +18,7 @@ export async function POST(
     const user = await getOrCreateCurrentUser();
     const userId = user?.id ?? (await ensureGuestUserId());
 
-    const ok = await setLessonCompleted(userId, params.lesson, completed);
+    const ok = await setLessonCompleted(userId, (await params).lesson, completed);
     if (!ok) {
       return NextResponse.json({ error: 'Lesson not found' }, { status: 404 });
     }

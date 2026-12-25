@@ -32,7 +32,7 @@ chess.js, so run `npm test` after editing content (in `prisma/content/`).
 
 ## Architecture
 
-Next.js 14 **App Router**, TypeScript, Tailwind. The app is effectively a **client-side
+Next.js 15 (React 19) **App Router**, TypeScript, Tailwind. The app is effectively a **client-side
 single-player application**: every page under `app/` is a `'use client'` component, and all
 real state lives in browser-side Zustand stores persisted to `localStorage`. Understand this
 before assuming server/DB involvement.

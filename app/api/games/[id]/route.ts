@@ -12,10 +12,10 @@ async function resolveUserId(): Promise<string> {
 }
 
 /** Fetch a single saved game (with PGN), scoped to the owner. */
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const userId = await resolveUserId();
-    const game = await getGameById(userId, params.id);
+    const game = await getGameById(userId, (await params).id);
     if (!game) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }
@@ -27,10 +27,10 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
 }
 
 /** Delete a saved game owned by the current user. */
-export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const userId = await resolveUserId();
-    const ok = await deleteGame(userId, params.id);
+    const ok = await deleteGame(userId, (await params).id);
     if (!ok) {
       return NextResponse.json({ error: 'Not found' }, { status: 404 });
     }

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { Chess, type Move } from 'chess.js';
 import { ArrowLeft, Bot, Loader2, Trash2, Download, BarChart3, Target } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,7 +30,8 @@ const OUTCOME_LABEL: Record<GameOutcome, string> = {
   unknown: 'Unfinished',
 };
 
-export default function GameDetailPage({ params }: { params: { id: string } }) {
+export default function GameDetailPage() {
+  const params = useParams<{ id: string }>();
   const router = useRouter();
   const load = useCallback(() => fetchGame(params.id), [params.id]);
   const { state, retry } = useLoad(load);

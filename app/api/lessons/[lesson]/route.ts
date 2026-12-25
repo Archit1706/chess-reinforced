@@ -8,12 +8,12 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(
   _request: Request,
-  { params }: { params: { lesson: string } }
+  { params }: { params: Promise<{ lesson: string }> }
 ) {
   try {
     const user = await getOrCreateCurrentUser();
     const userId = user?.id ?? (await ensureGuestUserId());
-    const lesson = await getLessonBySlug(params.lesson, userId);
+    const lesson = await getLessonBySlug((await params).lesson, userId);
     if (!lesson) {
       return NextResponse.json({ error: 'Lesson not found' }, { status: 404 });
     }

@@ -3,13 +3,14 @@ import { titleFromSlug } from '@/lib/site';
 
 // Give every lesson page a unique, keyword-relevant title and canonical derived
 // from its slug — no DB lookup needed, so it can never fail at build/request.
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { module: string; lesson: string };
-}): Metadata {
-  const lessonTitle = titleFromSlug(params.lesson);
-  const path = `/lessons/${params.module}/${params.lesson}`;
+  params: Promise<{ module: string; lesson: string }>;
+}): Promise<Metadata> {
+  const { module: moduleSlug, lesson } = await params;
+  const lessonTitle = titleFromSlug(lesson);
+  const path = `/lessons/${moduleSlug}/${lesson}`;
   return {
     // Absolute so branding is consistent regardless of template cascade.
     title: { absolute: `${lessonTitle} — Chess Lesson · Chess Reinforced` },
