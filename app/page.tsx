@@ -1,453 +1,134 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import {
-  Crown,
-  BookOpen,
-  Puzzle,
-  Swords,
-  Zap,
-  Brain,
-  ArrowRight,
-  Check,
-  Library,
-  Microscope,
-  Crosshair,
-} from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { HeroScene } from '@/components/landing/HeroScene';
-import { FeatureCard, type Feature } from '@/components/landing/FeatureCard';
+import { LogoMark } from '@/components/layout/Logo';
+import { HeroBoard } from '@/components/landing/HeroBoard';
+import { Scoresheet } from '@/components/landing/Scoresheet';
+import { PromotionPath } from '@/components/landing/PromotionPath';
 
-const features: Feature[] = [
-  {
-    icon: BookOpen,
-    title: 'Interactive Lessons',
-    description:
-      '13 modules and 65+ lessons from piece movement to advanced endgames — with live boards you play on, not just read.',
-    href: '/lessons',
-    cta: 'Browse the modules',
-  },
-  {
-    icon: Puzzle,
-    title: 'Real Lichess Puzzles',
-    description:
-      'A daily puzzle plus unlimited practice from the open Lichess puzzle database, matched to your rating — and a 5-minute Puzzle Rush mode.',
-    href: '/puzzles',
-    cta: 'Solve today’s puzzle',
-  },
-  {
-    icon: Brain,
-    title: 'Spaced Repetition',
-    description:
-      'Puzzles you miss come back for review right when you’re about to forget them, so weak spots actually get fixed.',
-    href: '/puzzles',
-    cta: 'Open your review queue',
-  },
-  {
-    icon: Swords,
-    title: 'Play Stockfish',
-    description:
-      'An adjustable opponent from 800 to 2500 ELO, with on-demand hints — and a built-in fallback engine so the computer always replies.',
-    href: '/play',
-    cta: 'Start a game',
-  },
-  {
-    icon: Zap,
-    title: 'Game Review',
-    description:
-      'Move-by-move accuracy with blunders flagged, an eval graph, and “train your mistakes” puzzles built from your own games.',
-    href: '/games',
-    cta: 'Review your games',
-  },
-  {
-    icon: Library,
-    title: 'Famous Games',
-    description:
-      'Step through classics like Morphy’s Opera Game and Fischer’s Game of the Century, move by move.',
-    href: '/study',
-    cta: 'Replay the classics',
-  },
-  {
-    icon: Microscope,
-    title: 'Analysis Board',
-    description:
-      'Set up any position by hand or paste a FEN, then ask the engine for the best move, its evaluation, and the line that follows.',
-    href: '/analysis',
-    cta: 'Open the analysis board',
-  },
-  {
-    icon: Crosshair,
-    title: 'Coordinates Trainer',
-    description:
-      'A 30-second drill: find the called square on an empty board, from either side’s perspective. Your best score is kept.',
-    href: '/coordinates',
-    cta: 'Take the 30-second drill',
-  },
+const footerLinks = [
+  { href: '/lessons', label: 'Lessons' },
+  { href: '/puzzles', label: 'Puzzles' },
+  { href: '/play', label: 'Play' },
+  { href: '/analysis', label: 'Analysis' },
+  { href: '/study', label: 'Study' },
+  { href: '/dashboard', label: 'Progress' },
 ];
-
-// The real seeded curriculum — module titles per level, from prisma/seed.ts.
-const learningPath = [
-  {
-    level: 'Beginner',
-    piece: '♙',
-    tagline: 'Learn how the game works',
-    modules: [
-      'Piece Movement',
-      'Basic Tactics',
-      'Checkmate Patterns',
-      'Rules & Special Moves',
-      'Reading Chess Notation',
-    ],
-    dot: 'bg-green-500',
-    text: 'text-green-600 dark:text-green-400',
-    ring: 'ring-green-500/30',
-    bar: 'from-green-500/80 to-green-500/0',
-  },
-  {
-    level: 'Intermediate',
-    piece: '♘',
-    tagline: 'Turn rules into plans',
-    modules: [
-      'Opening Principles',
-      'Endgame Basics',
-      'Middlegame Strategy',
-      'Advanced Tactics',
-      'Strategic Thinking',
-    ],
-    dot: 'bg-yellow-500',
-    text: 'text-yellow-600 dark:text-yellow-400',
-    ring: 'ring-yellow-500/30',
-    bar: 'from-yellow-500/80 to-yellow-500/0',
-  },
-  {
-    level: 'Advanced',
-    piece: '♕',
-    tagline: 'Play like you mean it',
-    modules: ['Popular Openings', 'Attacking the King', 'Advanced Endgames'],
-    dot: 'bg-orange-500',
-    text: 'text-orange-600 dark:text-orange-400',
-    ring: 'ring-orange-500/30',
-    bar: 'from-orange-500/80 to-orange-500/0',
-  },
-];
-
-const heroStats = [
-  '65+ interactive lessons',
-  'Real Lichess puzzles',
-  'Stockfish · 800–2500 ELO',
-];
-
-const reveal = {
-  hidden: { opacity: 0, y: 18 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: 0.12 * i, duration: 0.6, ease: [0.22, 0.9, 0.3, 1] as const },
-  }),
-};
 
 export default function HomePage() {
+  const [solved, setSolved] = useState(false);
+
   return (
-    <div className="min-h-screen">
-      {/* ============ Hero — the tournament floor ============ */}
-      <section className="relative overflow-hidden bg-[#081209] text-white">
-        {/* Atmosphere: soft green light from above */}
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(70% 52% at 50% 0%, rgba(34,197,94,0.12) 0%, rgba(34,197,94,0.03) 50%, transparent 72%)',
-          }}
-        />
-        {/* Ghost grid, fading toward the floor */}
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)',
-            backgroundSize: '72px 72px',
-            maskImage: 'linear-gradient(black, transparent 55%)',
-            WebkitMaskImage: 'linear-gradient(black, transparent 55%)',
-          }}
-        />
-
-        {/* The 3D floor scene — board, fog, motes, caption */}
-        <HeroScene />
-
-        {/* Copy — centered, standing over the floor */}
-        <div className="container relative z-20 mx-auto px-4 pt-10 pb-[30vh] text-center sm:pt-20 sm:pb-[42vh]">
-          <motion.div variants={reveal} initial="hidden" animate="visible" custom={0}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-400/10 px-3 py-1.5 text-xs text-primary-300 sm:px-4 sm:text-sm">
-              <Zap className="h-3.5 w-3.5 shrink-0" />
-              Powered by Stockfish 18 — free, in your browser
-            </span>
-          </motion.div>
-
-          <motion.h1
-            variants={reveal}
-            initial="hidden"
-            animate="visible"
-            custom={1}
-            className="mx-auto mt-6 max-w-4xl text-5xl font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl [text-shadow:0_2px_24px_rgba(0,0,0,0.5)]"
-          >
-            Chess,{' '}
-            <span className="bg-gradient-to-r from-primary-300 via-primary-400 to-emerald-300 bg-clip-text text-transparent">
-              reinforced.
-            </span>
-          </motion.h1>
-
-          <motion.p
-            variants={reveal}
-            initial="hidden"
-            animate="visible"
-            custom={2}
-            className="mx-auto mt-4 max-w-xl text-sm text-white/70 sm:mt-6 sm:text-lg"
-          >
-            Interactive lessons, real Lichess puzzles with spaced repetition, an
-            adjustable Stockfish opponent, and move-by-move game reviews — no
-            account required.
-          </motion.p>
-
-          <motion.div
-            variants={reveal}
-            initial="hidden"
-            animate="visible"
-            custom={3}
-            className="mt-6 flex flex-row flex-wrap justify-center gap-3 sm:mt-8"
-          >
-            <Link href="/lessons">
-              <Button
-                size="lg"
-                className="px-4 sm:px-8 bg-primary-500 hover:bg-primary-400 text-primary-950 font-semibold shadow-[0_0_32px_rgba(34,197,94,0.35)]"
-              >
-                <BookOpen className="mr-2 h-5 w-5" />
-                Start Learning
+    <div>
+      {/* The hero is a move, not a pitch: a real position the visitor can finish. */}
+      <section className="relative isolate overflow-hidden bg-flood text-white">
+        <div className="container mx-auto grid items-center gap-10 px-4 pb-10 pt-10 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-10">
+          <div className="relative z-10">
+            <h1 className="hero-rise text-[clamp(4rem,11.5vw,10rem)] font-extrabold leading-[0.88] !tracking-[-0.038em]">
+              {solved ? (
+                <>
+                  Check
+                  <br />
+                  mate.
+                </>
+              ) : (
+                <>
+                  Your
+                  <br />
+                  move.
+                </>
+              )}
+            </h1>
+            <p className="hero-rise mt-7 max-w-[34ch] text-lg leading-relaxed text-white/90 [animation-delay:90ms] sm:text-xl">
+              Finish the game on this board, then learn how to reach it: lessons, puzzles and a
+              real engine to play. All of it free.
+            </p>
+            <div className="hero-rise mt-8 flex flex-wrap gap-3 [animation-delay:180ms]">
+              <Button asChild size="lg" className="bg-signal px-5 text-ink hover:bg-white sm:px-7">
+                <Link href="/lessons">Start learning</Link>
               </Button>
-            </Link>
-            <Link href="/play">
               <Button
+                asChild
                 size="lg"
                 variant="outline"
-                className="px-4 sm:px-8 border-white/20 bg-white/5 text-white backdrop-blur hover:bg-white/10 hover:text-white"
+                className="border-2 border-white bg-flood px-5 text-white sm:px-7 hover:bg-white hover:text-ink"
               >
-                <Swords className="mr-2 h-5 w-5" />
-                Play Now
+                <Link href="/play">Play the computer</Link>
               </Button>
-            </Link>
-          </motion.div>
-
-          <motion.ul
-            variants={reveal}
-            initial="hidden"
-            animate="visible"
-            custom={4}
-            className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-white/50 sm:mt-9 sm:gap-x-6 sm:text-sm"
-          >
-            {heroStats.map((stat) => (
-              <li key={stat} className="flex items-center gap-2">
-                <span className="h-1 w-1 rounded-full bg-primary-400" />
-                {stat}
-              </li>
-            ))}
-          </motion.ul>
-        </div>
-
-        {/* Bottom fade into the page background */}
-        <div className="absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-b from-transparent to-background" />
-      </section>
-
-      {/* ============ Features ============ */}
-      <section className="py-24 bg-muted/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-              Everything you need to improve
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Learn a concept, drill it with puzzles, test it against the engine, then
-              review the game to see what stuck.
-            </p>
-          </div>
-
-          {/* 8 cards: 1 / 2 / 4 across, so no breakpoint leaves a ragged row. */}
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-            {features.map((feature, index) => (
-              <FeatureCard key={feature.title} feature={feature} index={index} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ============ Learning Path — pawn to queen ============ */}
-      <section className="py-24 overflow-hidden">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-6">
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-              A structured path, start to finish
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Thirteen modules take you from your first pawn push to advanced strategy,
-              with progress tracked lesson by lesson.
-            </p>
-          </div>
-
-          <div className="relative max-w-5xl mx-auto pt-14">
-            {/* Connector line through the stage markers (desktop) */}
-            <div
-              aria-hidden
-              className="hidden lg:block absolute left-[16.66%] right-[16.66%] top-[3.5rem] h-px bg-gradient-to-r from-green-500/50 via-yellow-500/50 to-orange-500/50"
-            />
-
-            <div className="grid gap-12 lg:gap-6 lg:grid-cols-3">
-              {learningPath.map((level, index) => (
-                <motion.div
-                  key={level.level}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
-                  transition={{ delay: index * 0.12, duration: 0.55, ease: [0.22, 0.9, 0.3, 1] }}
-                  className="relative"
-                >
-                  {/* Stage marker — the piece you've "become" at this level */}
-                  <div className="absolute -top-14 left-1/2 -translate-x-1/2 z-10">
-                    <div
-                      className={`flex h-14 w-14 items-center justify-center rounded-full bg-background ring-2 ${level.ring} shadow-md`}
-                    >
-                      <span className={`text-3xl leading-none select-none ${level.text}`}>
-                        {level.piece}
-                      </span>
-                    </div>
-                  </div>
-
-                  <Link href="/lessons" className="group block h-full">
-                    <Card className="relative h-full overflow-hidden pt-8 transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg">
-                      {/* Level color accent */}
-                      <div
-                        className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${level.bar}`}
-                      />
-                      {/* Glyph watermark */}
-                      <span
-                        aria-hidden
-                        className="absolute -right-4 -bottom-8 text-[9rem] leading-none select-none opacity-[0.05] transition-opacity duration-300 group-hover:opacity-[0.09]"
-                      >
-                        {level.piece}
-                      </span>
-
-                      <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <CardTitle className="text-xl">{level.level}</CardTitle>
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground`}
-                          >
-                            <span className={`h-1.5 w-1.5 rounded-full ${level.dot}`} />
-                            {level.modules.length} modules
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{level.tagline}</p>
-                      </CardHeader>
-                      <CardContent>
-                        <ul className="space-y-2.5">
-                          {level.modules.map((title) => (
-                            <li
-                              key={title}
-                              className="flex items-center gap-2.5 text-sm text-muted-foreground"
-                            >
-                              <Check className={`h-4 w-4 shrink-0 ${level.text}`} />
-                              {title}
-                            </li>
-                          ))}
-                        </ul>
-                        <div
-                          className={`mt-5 flex items-center gap-1 text-sm font-medium ${level.text} opacity-0 -translate-x-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0`}
-                        >
-                          Explore lessons
-                          <ArrowRight className="h-4 w-4" />
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </Link>
-                </motion.div>
-              ))}
             </div>
           </div>
 
-          <div className="text-center mt-14">
-            <Link href="/lessons">
-              <Button size="lg">
-                Start Your Journey
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+          <div className="mx-auto w-full max-w-[min(34rem,calc(100svh-13rem))] min-w-0 max-lg:max-w-[30rem] lg:ml-auto lg:mr-0">
+            <HeroBoard onSolved={setSolved} />
           </div>
         </div>
       </section>
 
-      {/* ============ CTA ============ */}
-      <section className="py-24 bg-primary-600 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <Crown className="h-16 w-16 mx-auto mb-6 opacity-90" />
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-            Ready to improve your chess?
+      <section className="container mx-auto px-4 py-20 sm:py-28">
+        <h2 className="text-4xl font-extrabold sm:text-6xl">Every move has a reply.</h2>
+        <p className="mb-10 mt-4 max-w-[52ch] text-lg text-muted-foreground sm:mb-14">
+          Each thing you do here sets up the next one, so practice turns into better games.
+        </p>
+        <Scoresheet />
+      </section>
+
+      <section className="container mx-auto px-4 pb-20 sm:pb-28">
+        <h2 className="text-4xl font-extrabold sm:text-6xl">From pawn to queen.</h2>
+        <p className="mb-10 mt-4 max-w-[52ch] text-lg text-muted-foreground sm:mb-14">
+          Thirteen modules in three levels, with your progress marked lesson by lesson.
+        </p>
+        <PromotionPath />
+      </section>
+
+      <section className="bg-signal text-ink">
+        <div className="container mx-auto grid items-end gap-8 px-4 py-16 sm:py-24 lg:grid-cols-[1.4fr_1fr]">
+          <h2 className="text-5xl font-extrabold leading-[0.95] sm:text-7xl">
+            No account. No&nbsp;fee. Just&nbsp;chess.
           </h2>
-          <p className="text-lg opacity-90 mb-2 max-w-2xl mx-auto">
-            Free, with no sign-up required — your progress saves right in your browser.
-          </p>
-          <p className="text-sm opacity-75 mb-8 max-w-2xl mx-auto">
-            Create an account whenever you like to sync progress across devices.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/lessons">
-              <Button size="lg" variant="secondary" className="w-full sm:w-auto">
-                Start Free Lessons
+          <div>
+            <p className="max-w-[40ch] text-lg leading-relaxed">
+              Your progress saves in this browser. Sign up later if you want it on your other
+              devices too.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="bg-ink text-white hover:bg-flood">
+                <Link href="/puzzles">Solve today’s puzzle</Link>
               </Button>
-            </Link>
-            <Link href="/puzzles">
               <Button
+                asChild
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto bg-transparent border-white text-white hover:bg-white/10 hover:text-white"
+                className="border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white"
               >
-                Try the Daily Puzzle
+                <Link href="/lessons/piece-movement/pawn-movement">Start with the pawn</Link>
               </Button>
-            </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ============ Footer ============ */}
-      <footer className="border-t border-border py-12">
-        <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-2">
-              <Crown className="h-5 w-5 text-primary-600" />
-              <span className="font-bold">Chess Reinforced</span>
+      <footer className="bg-ink py-12 text-white">
+        <div className="container mx-auto flex flex-col gap-8 px-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <div className="flex items-center gap-2.5">
+              <LogoMark className="h-8 w-8" />
+              <span className="font-display text-lg font-extrabold tracking-[-0.04em]">
+                Chess Reinforced
+              </span>
             </div>
-            <div className="flex gap-6 text-sm text-muted-foreground">
-              <Link href="/lessons" className="hover:text-foreground">
-                Lessons
-              </Link>
-              <Link href="/puzzles" className="hover:text-foreground">
-                Puzzles
-              </Link>
-              <Link href="/play" className="hover:text-foreground">
-                Play
-              </Link>
-              <Link href="/study" className="hover:text-foreground">
-                Study
-              </Link>
-              <Link href="/dashboard" className="hover:text-foreground">
-                Dashboard
-              </Link>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Stockfish engine · puzzles from the Lichess open database · built with Next.js
+            <p className="mt-3 text-sm text-white/70">
+              Engine by Stockfish. Puzzles from the Lichess open database.
             </p>
           </div>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3 font-medium">
+            {footerLinks.map((link) => (
+              <Link key={link.href} href={link.href} className="hover:text-signal">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </footer>
     </div>

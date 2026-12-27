@@ -243,6 +243,20 @@ Achievements are computed client-side from real `user.stats`.
   notable events (blunder, big capture, check, undo, castle, promotion, game start/end, occasional
   lead nudge), never every move.
 
+### Visual design
+A printed tournament poster: ultramarine flood, marigold `signal` used like a last-move highlight,
+square corners, no card shadows.
+- **Tokens**: `app/globals.css` (CSS variables, light + dark) and `tailwind.config.ts` (`primary`,
+  `flood`, `signal`, `ink`). `primary-600/700` are variables that lift in dark mode. The charts read
+  `--primary`/`--border`/`--card` directly, so keep those defined. Green/red/yellow stay reserved for
+  correct/wrong/level meaning.
+- **Type**: Hepta Slab (`font-display`; every `h1`/`h2` and `CardTitle`), Schibsted Grotesk (body),
+  JetBrains Mono (moves).
+- **Boards**: colours come only from `lib/board-theme.ts`; spread `boardTheme` onto each `Chessboard`.
+- **Landing page** (`app/page.tsx`, `components/landing/`): `HeroBoard` is a playable mate in one (the
+  end of the Opera Game; logic in `lib/hero-puzzle.ts`, tested), `Scoresheet` lists features as move
+  and reply, `PromotionPath` walks a pawn to promotion on scroll.
+
 ### UI structure
 - `app/` — pages: `play` (vs Stockfish, with Hint + Game Review), `analysis` (position setup +
   engine best-move/PV advisor), `puzzles` (daily/practice/rush/review), `lessons`, `coordinates`
