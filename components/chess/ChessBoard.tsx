@@ -7,6 +7,7 @@ import { useGameStore } from '@/store/game-store';
 import { useUIStore } from '@/store/ui-store';
 import { useContainerWidth } from '@/hooks/useContainerWidth';
 import { cn } from '@/lib/utils';
+import { boardTheme } from '@/lib/board-theme';
 
 // react-chessboard uses promotion strings like "wQ" / "bR".
 type PromotionPiece = 'wQ' | 'wR' | 'wB' | 'wN' | 'bQ' | 'bR' | 'bB' | 'bN';
@@ -131,11 +132,11 @@ export function ChessBoard({
     if (highlightLastMove && effectiveLastMove) {
       styles[effectiveLastMove.from] = {
         ...styles[effectiveLastMove.from],
-        background: 'rgba(255, 255, 0, 0.4)',
+        background: 'rgba(255, 201, 60, 0.55)',
       };
       styles[effectiveLastMove.to] = {
         ...styles[effectiveLastMove.to],
-        background: 'rgba(255, 255, 0, 0.4)',
+        background: 'rgba(255, 201, 60, 0.55)',
       };
     }
 
@@ -160,7 +161,7 @@ export function ChessBoard({
     if (effectiveSelected) {
       styles[effectiveSelected] = {
         ...styles[effectiveSelected],
-        background: 'rgba(186, 202, 68, 0.6)',
+        background: 'rgba(255, 201, 60, 0.75)',
       };
     }
 
@@ -169,7 +170,7 @@ export function ChessBoard({
         styles[square] = {
           ...styles[square],
           background:
-            'radial-gradient(circle, rgba(130, 151, 105, 0.6) 25%, transparent 25%)',
+            'radial-gradient(circle, rgba(16, 22, 58, 0.38) 25%, transparent 25%)',
           borderRadius: '50%',
         };
       });
@@ -376,8 +377,7 @@ export function ChessBoard({
           borderRadius: '4px',
           boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
         }}
-        customDarkSquareStyle={{ backgroundColor: '#b58863' }}
-        customLightSquareStyle={{ backgroundColor: '#f0d9b5' }}
+        {...boardTheme}
       />
     </div>
   );

@@ -276,7 +276,7 @@ export function PuzzleBoard({
 
     const { from } = parseUciMove(expectedMove);
     return {
-      [from]: { background: 'rgba(255, 255, 0, 0.5)' },
+      [from]: { background: 'rgba(255, 201, 60, 0.65)' },
     };
   };
 
@@ -349,8 +349,8 @@ export function PuzzleBoard({
             ...getHintHighlight(),
             ...(lastMove
               ? {
-                  [lastMove.from]: { background: 'rgba(255, 255, 0, 0.4)' },
-                  [lastMove.to]: { background: 'rgba(255, 255, 0, 0.4)' },
+                  [lastMove.from]: { background: 'rgba(255, 201, 60, 0.55)' },
+                  [lastMove.to]: { background: 'rgba(255, 201, 60, 0.55)' },
                 }
               : {}),
           }}

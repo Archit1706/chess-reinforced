@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Hepta_Slab, JetBrains_Mono, Schibsted_Grotesk } from 'next/font/google';
 import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
@@ -16,9 +16,15 @@ const title = 'Chess Reinforced — Learn & Improve Your Chess';
 const description =
   'Improve your chess for free: play Stockfish at any level, train on real Lichess puzzles with spaced repetition, and get a move-by-move game review with accuracy.';
 
-const inter = Inter({
+// Slab feet for headings (they stand like pieces do), a plain grotesque for reading.
+const display = Hepta_Slab({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-display',
+});
+
+const body = Schibsted_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-body',
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -54,8 +60,7 @@ export const metadata: Metadata = {
     siteName: 'Chess Reinforced',
     title,
     description,
-    // PNG for social scrapers (X/Facebook/LinkedIn/Slack don't render SVG);
-    // og.svg is kept in the repo as the editable source.
+    // PNG because social scrapers (X/Facebook/LinkedIn/Slack) don't render SVG.
     images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Chess Reinforced' }],
   },
   twitter: {
@@ -78,8 +83,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#052e16' },
+    { media: '(prefers-color-scheme: light)', color: '#f7f8fd' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1023' },
   ],
 };
 
@@ -159,7 +164,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+      <body className={`${display.variable} ${body.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

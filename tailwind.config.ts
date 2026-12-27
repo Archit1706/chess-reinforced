@@ -12,25 +12,30 @@ const config: Config = {
     extend: {
       colors: {
         // Chess board colors
-        'board-light': '#f0d9b5',
-        'board-dark': '#b58863',
+        'board-light': '#eef1fb',
+        'board-dark': '#7d93d6',
         'board-highlight': '#829769',
         'board-selected': '#baca44',
         'board-hint': 'rgba(130, 151, 105, 0.5)',
         // Brand colors
         primary: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          200: '#bbf7d0',
-          300: '#86efac',
-          400: '#4ade80',
-          500: '#22c55e',
-          600: '#16a34a',
-          700: '#15803d',
-          800: '#166534',
-          900: '#14532d',
-          950: '#052e16',
+          50: '#eef2ff',
+          100: '#dfe6ff',
+          200: '#c3cfff',
+          300: '#9caefc',
+          400: '#7389f5',
+          500: '#4a63ea',
+          // 600/700 lift in dark mode so links and fills both stay readable.
+          600: 'rgb(var(--primary-600) / <alpha-value>)',
+          700: 'rgb(var(--primary-700) / <alpha-value>)',
+          800: '#1d2e8c',
+          900: '#1b2a6e',
+          950: '#111a47',
         },
+        // Poster colours: the flood, the last-move highlight, the ink.
+        flood: 'rgb(var(--flood) / <alpha-value>)',
+        signal: '#ffc93c',
+        ink: '#10163a',
         // UI colors
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
@@ -49,8 +54,16 @@ const config: Config = {
         border: 'hsl(var(--border))',
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-body)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
         mono: ['var(--font-mono)', 'monospace'],
+      },
+      // Board squares don't have soft corners; neither does the UI.
+      borderRadius: {
+        md: '3px',
+        lg: '4px',
+        xl: '6px',
+        '2xl': '8px',
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

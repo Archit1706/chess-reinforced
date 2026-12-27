@@ -35,7 +35,7 @@ export default function GlobalError({
             style={{
               marginTop: '1rem',
               padding: '0.5rem 1rem',
-              background: '#3b82f6',
+              background: '#2b45d4',
               color: 'white',
               border: 'none',
               borderRadius: 4,

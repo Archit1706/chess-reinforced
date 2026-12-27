@@ -300,7 +300,7 @@ export default function PuzzlesPage() {
         {/* Main content */}
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-bold">Chess Puzzles</h1>
+            <h1 className="text-3xl sm:text-4xl font-extrabold">Chess Puzzles</h1>
             <div className="flex items-center gap-2">
               {stats.puzzleStreak > 0 && (
                 <Badge variant="secondary" className="gap-1">

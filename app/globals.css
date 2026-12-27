@@ -4,48 +4,41 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 226 50% 98%;
+    --foreground: 231 57% 15%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 231 57% 15%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 142.1 76.2% 36.3%;
-    --primary-foreground: 355.7 100% 97.3%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 142.1 76.2% 36.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 231 57% 15%;
+    --muted: 226 45% 94%;
+    --muted-foreground: 229 20% 40%;
+    --accent: 226 60% 92%;
+    --accent-foreground: 231 57% 15%;
+    --border: 227 32% 85%;
+    --ring: 231 67% 50%;
+    --primary: 231 67% 50%; /* read directly by the charts */
+    --primary-600: 43 69 212;
+    --primary-700: 34 55 176;
+    --flood: 39 64 207;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 142.1 70.6% 45.3%;
-    --primary-foreground: 144.9 80.4% 10%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 142.4 71.8% 29.2%;
+    --background: 231 52% 9%;
+    --foreground: 226 60% 95%;
+    --card: 231 46% 13%;
+    --card-foreground: 226 60% 95%;
+    --popover: 231 46% 13%;
+    --popover-foreground: 226 60% 95%;
+    --muted: 230 38% 19%;
+    --muted-foreground: 227 28% 72%;
+    --accent: 230 40% 24%;
+    --accent-foreground: 226 60% 95%;
+    --border: 230 34% 25%;
+    --ring: 230 87% 72%;
+    --primary: 230 87% 72%;
+    --primary-600: 88 112 240;
+    --primary-700: 74 96 220;
+    --flood: 32 52 172;
   }
 }
 
@@ -57,6 +50,18 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  h1,
+  h2 {
+    @apply font-display;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: #ffc93c;
+    color: #10163a;
   }
 
   /* Custom scrollbar */
@@ -79,6 +84,43 @@
 }
 
 @layer components {
+  /* Landing hero. The board is 8 squares wide, so a layer five boards wide holds
+     40: a 2-square tile is exactly 5% and lines up with the real squares. */
+  .hero-ranks {
+    position: absolute;
+    left: -200%;
+    top: 0;
+    width: 500%;
+    aspect-ratio: 1;
+    transform: translateY(-40%);
+    background: conic-gradient(
+        rgb(255 255 255 / 0.055) 25%,
+        transparent 0 50%,
+        rgb(255 255 255 / 0.055) 0 75%,
+        transparent 0
+      )
+      0 0 / 5% 5%;
+    pointer-events: none;
+  }
+
+  /* Holds the board's place, already checkered, until the board code loads. */
+  .board-placeholder {
+    background: conic-gradient(#7d93d6 25%, #eef1fb 0 50%, #7d93d6 0 75%, #eef1fb 0) 0 0 / 25% 25%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-rise {
+      animation: hero-rise 0.6s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+    }
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+  }
+
   /* Chess board specific styles */
   .chess-board-container {
     @apply relative inline-block;

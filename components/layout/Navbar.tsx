@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import {
-  Crown,
   BookOpen,
   Puzzle,
   Swords,
@@ -28,6 +27,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useUserStore } from '@/store/user-store';
 import { AuthButtons } from '@/components/auth/AuthButtons';
+import { LogoMark } from '@/components/layout/Logo';
 import { cn } from '@/lib/utils';
 
 const navItems = [
@@ -53,32 +53,34 @@ export function Navbar() {
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl">
-            <Crown className="h-6 w-6 text-primary-600" />
-            <span className="hidden sm:inline">Chess Reinforced</span>
+          <Link href="/" aria-label="Chess Reinforced, home" className="flex items-center gap-2.5">
+            <LogoMark className="h-8 w-8" />
+            <span className="hidden font-display text-lg font-extrabold tracking-[-0.04em] sm:inline">
+              Chess Reinforced
+            </span>
           </Link>
 
           {/* Desktop Navigation — only at lg+, where all six labelled links fit.
               Between md and lg the bar used to overflow horizontally, so the
               fully-labelled mobile menu covers everything below lg instead. */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden h-full lg:flex items-stretch">
             {navItems.map((item) => {
               const isActive =
                 pathname === item.href || pathname?.startsWith(item.href + '/');
-              const Icon = item.icon;
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors',
+                    'relative flex items-center px-3.5 text-[0.95rem] font-medium transition-colors',
+                    'after:absolute after:inset-x-3.5 after:bottom-0 after:h-1 after:origin-left after:bg-signal after:transition-transform after:duration-200',
                     isActive
-                      ? 'bg-primary-600 text-white'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                      ? 'text-foreground after:scale-x-100'
+                      : 'text-muted-foreground after:scale-x-0 hover:text-foreground hover:after:scale-x-100'
                   )}
                 >
-                  <Icon className="h-4 w-4" />
                   {item.label}
                 </Link>
               );

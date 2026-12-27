@@ -21,10 +21,10 @@ import {
   Eye,
 } from 'lucide-react';
 import { framesFromMoves } from './lessonDemos';
+import { boardTheme } from '@/lib/board-theme';
 
 const BOARD_STYLE = {
-  customDarkSquareStyle: { backgroundColor: '#b58863' },
-  customLightSquareStyle: { backgroundColor: '#f0d9b5' },
+  ...boardTheme,
 } as const;
 
 interface LessonBoardProps {
@@ -270,7 +270,7 @@ function InteractiveBoard({
       const moves = game.moves({ square, verbose: true });
       if (moves.length === 0) return;
       const styles: Record<string, React.CSSProperties> = {
-        [square]: { backgroundColor: 'rgba(130, 151, 105, 0.5)' },
+        [square]: { backgroundColor: 'rgba(255, 201, 60, 0.75)' },
       };
       for (const m of moves) {
         styles[m.to] = {

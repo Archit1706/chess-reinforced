@@ -5,7 +5,6 @@ import { Chessboard } from 'react-chessboard';
 import { Chess, type Square } from 'chess.js';
 import {
   Sparkles,
-  Wand2,
   RotateCcw,
   FlipVertical,
   Undo2,
@@ -31,11 +30,11 @@ import {
 } from '@/lib/stockfish';
 import { getLocalBestMove } from '@/lib/local-engine';
 import { parseUciMove, uciToSan, formatEvaluation, toWhitePov, buildPv } from '@/lib/chess';
+import { boardTheme } from '@/lib/board-theme';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const BOARD_STYLE = {
-  customDarkSquareStyle: { backgroundColor: '#b58863' },
-  customLightSquareStyle: { backgroundColor: '#f0d9b5' },
+  ...boardTheme,
 } as const;
 
 // react-chessboard piece codes ("wP") <-> FEN chars ("P").
@@ -377,8 +376,7 @@ export default function AnalysisPage() {
   return (
     <div className="container mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6">
-        <h1 className="flex items-center gap-2 text-3xl font-bold">
-          <Wand2 className="h-7 w-7 text-primary-600" />
+        <h1 className="flex items-center gap-2 text-3xl sm:text-4xl font-extrabold">
           Analysis Board
         </h1>
         <p className="mt-1 text-muted-foreground">

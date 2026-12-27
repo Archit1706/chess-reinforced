@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useContainerWidth } from '@/hooks/useContainerWidth';
 import { ChevronLeft, ChevronRight, SkipBack, SkipForward, AlertTriangle } from 'lucide-react';
+import { boardTheme } from '@/lib/board-theme';
 
 interface GameViewerProps {
   pgn: string;
@@ -85,8 +86,7 @@ export function GameViewer({ pgn, orientation = 'white', boardWidth = 480, class
             boardWidth={resolvedWidth}
             boardOrientation={orientation}
             arePiecesDraggable={false}
-            customDarkSquareStyle={{ backgroundColor: '#b58863' }}
-            customLightSquareStyle={{ backgroundColor: '#f0d9b5' }}
+            {...boardTheme}
           />
         </div>
         <div className="flex items-center justify-center gap-2">

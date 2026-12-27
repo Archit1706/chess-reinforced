@@ -113,7 +113,7 @@ export default function DashboardPage() {
     <div className="container mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Dashboard</h1>
+        <h1 className="text-3xl sm:text-4xl font-extrabold mb-2">Dashboard</h1>
         <p className="text-muted-foreground">
           Track your progress and see how you&apos;re improving
         </p>

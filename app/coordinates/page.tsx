@@ -3,15 +3,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Chessboard } from 'react-chessboard';
-import { Compass, Timer, Trophy, ArrowLeft, RotateCcw } from 'lucide-react';
+import { Timer, Trophy, ArrowLeft, RotateCcw } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useContainerWidth } from '@/hooks/useContainerWidth';
+import { boardTheme } from '@/lib/board-theme';
 
 const BOARD_STYLE = {
-  customDarkSquareStyle: { backgroundColor: '#b58863' },
-  customLightSquareStyle: { backgroundColor: '#f0d9b5' },
+  ...boardTheme,
 } as const;
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
@@ -130,8 +130,7 @@ export default function CoordinatesTrainerPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to Learn
         </Link>
-        <h1 className="mt-3 flex items-center gap-2 text-3xl font-bold">
-          <Compass className="h-7 w-7 text-primary-600" />
+        <h1 className="mt-3 flex items-center gap-2 text-3xl sm:text-4xl font-extrabold">
           Coordinates Trainer
         </h1>
         <p className="mt-1 text-muted-foreground">

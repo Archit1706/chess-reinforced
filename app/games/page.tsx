@@ -56,7 +56,7 @@ export default function GamesPage() {
       <div className="flex items-center gap-3 mb-6">
         <Swords className="h-7 w-7 text-primary-600" />
         <div>
-          <h1 className="text-2xl font-bold">My Games</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold">My Games</h1>
           <p className="text-sm text-muted-foreground">
             Your games against the computer — replay and review any of them.
           </p>
