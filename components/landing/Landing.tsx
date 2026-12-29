@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { HeroBoard } from '@/components/landing/HeroBoard';
 import { Scoresheet } from '@/components/landing/Scoresheet';
+import { Today } from '@/components/landing/Today';
+import { useToday } from '@/hooks/useToday';
+import type { NextLesson } from '@/lib/today/types';
 import { PromotionPath } from '@/components/landing/PromotionPath';
 
 const questions = [
@@ -17,7 +20,8 @@ const questions = [
   { href: '/guides/chess-ratings', label: 'What is a good rating?' },
 ];
 
-export function Landing() {
+export function Landing({ firstLesson }: { firstLesson: NextLesson | null }) {
+  const plan = useToday(firstLesson);
   const [solved, setSolved] = useState(false);
 
   return (
@@ -47,7 +51,13 @@ export function Landing() {
             </p>
             <div className="hero-rise mt-8 flex flex-wrap gap-3 [animation-delay:180ms]">
               <Button asChild size="lg" className="bg-signal px-5 text-ink hover:bg-white sm:px-7">
-                <Link href="/lessons">Start learning</Link>
+                {plan.returning ? (
+                  <a href="#today">
+                    Today: {plan.done} of {plan.total} done
+                  </a>
+                ) : (
+                  <Link href="/lessons">Start learning</Link>
+                )}
               </Button>
               <Button
                 asChild
@@ -65,6 +75,8 @@ export function Landing() {
           </div>
         </div>
       </section>
+
+      <Today plan={plan} />
 
       <section className="container mx-auto px-4 py-20 sm:py-28">
         <h2 className="text-4xl font-extrabold sm:text-6xl">Every move has a reply.</h2>

@@ -1,0 +1,89 @@
+/** Turns what we know about a player's day into the short list on the home page. */
+
+import type { Loaded } from '@/lib/load';
+import type { NextLesson, TodayDTO } from './types';
+
+export interface PlanItem {
+  id: 'game' | 'puzzle' | 'review' | 'lesson';
+  title: string;
+  detail: string;
+  /** `idle` has nothing to do, so it doesn't count towards the day. */
+  state: 'todo' | 'done' | 'idle';
+  href?: string;
+}
+
+export interface PlanInput {
+  server: Loaded<TodayDTO> | { status: 'loading' };
+  firstLesson: NextLesson | null;
+  /** Has played, solved or learned something here before. */
+  returning: boolean;
+  dailyDone: boolean;
+  unfinishedGame: { move: number; color: 'w' | 'b' } | null;
+  now: Date;
+}
+
+const REVIEW_HREF = '/puzzles?tab=review';
+
+function reviewItem(server: PlanInput['server'], returning: boolean): PlanItem {
+  const base = { id: 'review', title: 'Review' } as const;
+  if (server.status === 'ok' && server.data.reviewsDue > 0) {
+    const n = server.data.reviewsDue;
+    return {
+      ...base,
+      detail: n === 1 ? '1 puzzle is due again' : `${n} puzzles are due again`,
+      state: 'todo',
+      href: REVIEW_HREF,
+    };
+  }
+  if (server.status === 'ok' || !returning) {
+    return { ...base, detail: 'Nothing due. Puzzles you miss come back here.', state: 'idle' };
+  }
+  return server.status === 'loading'
+    ? { ...base, detail: 'Checking what’s due…', state: 'idle' }
+    : { ...base, detail: 'Couldn’t check what’s due. Open it to see.', state: 'idle', href: REVIEW_HREF };
+}
+
+function lessonItem({ server, firstLesson, returning, now }: PlanInput): PlanItem {
+  const base = { id: 'lesson', title: 'Next lesson' } as const;
+  if (server.status !== 'ok' && returning) {
+    const detail = server.status === 'loading' ? 'Finding your place…' : 'Carry on where you stopped';
+    return { ...base, detail, state: 'todo', href: '/lessons' };
+  }
+
+  const lesson = server.status === 'ok' ? server.data.nextLesson : firstLesson;
+  if (!lesson) {
+    return { ...base, title: 'Lessons', detail: 'You’ve finished every one', state: 'done', href: '/lessons' };
+  }
+  const last = server.status === 'ok' ? server.data.lastLessonAt : null;
+  if (last && new Date(last).toDateString() === now.toDateString()) {
+    return { ...base, title: 'Lesson', detail: `Done. Next up: ${lesson.title}`, state: 'done', href: lesson.path };
+  }
+  return { ...base, detail: `${lesson.title}, about ${lesson.minutes} min`, state: 'todo', href: lesson.path };
+}
+
+export function buildPlan(input: PlanInput): { items: PlanItem[]; done: number; total: number } {
+  const { server, returning, dailyDone, unfinishedGame } = input;
+  const items: PlanItem[] = [
+    {
+      id: 'puzzle',
+      title: 'Today’s puzzle',
+      detail: dailyDone ? 'Solved. A new one comes tomorrow.' : 'One position, the same for everyone',
+      state: dailyDone ? 'done' : 'todo',
+      href: '/puzzles',
+    },
+    reviewItem(server, returning),
+    lessonItem(input),
+  ];
+  if (unfinishedGame) {
+    const { move, color } = unfinishedGame;
+    items.unshift({
+      id: 'game',
+      title: 'Finish your game',
+      detail: `Move ${move}, you’re ${color === 'w' ? 'White' : 'Black'}`,
+      state: 'todo',
+      href: '/play',
+    });
+  }
+  const counted = items.filter((i) => i.state !== 'idle');
+  return { items, done: counted.filter((i) => i.state === 'done').length, total: counted.length };
+}

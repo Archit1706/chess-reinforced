@@ -14,6 +14,7 @@ import {
   recordPuzzleAttempt,
 } from '@/lib/puzzles/client';
 import { formatTheme } from '@/lib/puzzles/lichess';
+import { isDailyDone, markDailyDone } from '@/lib/puzzles/daily-done';
 import { fetchRushBest, submitRushScore } from '@/lib/puzzle-rush/client';
 import type { NormalizedPuzzle } from '@/lib/puzzles/types';
 import { Calendar, Play, RotateCcw, Target, Zap } from 'lucide-react';
@@ -23,9 +24,7 @@ const PRACTICE_BAND = 250;
 // Puzzle Rush duration (seconds) and its persistence key/mode.
 const RUSH_DURATION = 300;
 const RUSH_MODE = '5min' as const;
-// Persist daily-puzzle completion per UTC day so it can't be re-counted on reload.
-const DAILY_DONE_KEY = 'chess-daily-completed';
-const utcDayKey = () => new Date().toISOString().slice(0, 10);
+const TABS = ['daily', 'practice', 'rush', 'review'];
 
 export function PuzzleTrainer() {
   const { user, recordPuzzleSolved, recordPuzzleRushScore, startSession } = useUserStore();
@@ -108,11 +107,11 @@ export function PuzzleTrainer() {
   useEffect(() => {
     startSession();
     // Restore "daily done" if today's puzzle was already solved (persists across reloads).
-    try {
-      if (localStorage.getItem(DAILY_DONE_KEY) === utcDayKey()) setDailyCompleted(true);
-    } catch {
-      /* ignore storage errors */
-    }
+    if (isDailyDone()) setDailyCompleted(true);
+    // Links such as /puzzles?tab=review open a tab. Read here, not with
+    // useSearchParams, so the page stays static.
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab && TABS.includes(tab)) setCurrentTab(tab);
     fetchDailyPuzzle().then(setDailyPuzzle);
     fetchThemes().then(setThemes);
     loadPractice(null);
@@ -171,11 +170,7 @@ export function PuzzleTrainer() {
     logAttempt(dailyPuzzle, true);
     setDailyOnBoard(true);
     setDailyCompleted(true);
-    try {
-      localStorage.setItem(DAILY_DONE_KEY, utcDayKey());
-    } catch {
-      /* ignore storage errors */
-    }
+    markDailyDone();
   }, [dailyPuzzle, logAttempt, dailyCompleted]);
 
   const handleDailyFailed = useCallback(() => {

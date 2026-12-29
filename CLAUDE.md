@@ -139,6 +139,8 @@ locally before any keys exist.
   any new per-user table there. The old shared `guest` row is unused.
 - **`lib/api-write.ts`** — send every client POST through `postJson`, which makes sure the guest cookie
   exists first, so two saves sent together can't start two guests.
+- **`lib/auth-settled.ts`** — `loadJson` and other per-user reads await `authSettled()`, because a returning
+  player's session cookie has usually expired when a page opens. Guests never wait.
 - **`lib/user/repository.ts`** — maps DB rows to the client `User` DTO (deriving
   `winRate`/`puzzleSuccessRate`) and writes whitelisted stat columns.
 - **`app/api/user` (GET)** and **`app/api/user/progress` (POST)** — back the
@@ -285,6 +287,10 @@ square corners, no card shadows.
 - **Landing page** (`app/page.tsx`, `components/landing/`): `HeroBoard` is a playable mate in one (the
   end of the Opera Game; logic in `lib/hero-puzzle.ts`, tested), `Scoresheet` lists features as move
   and reply, `PromotionPath` walks a pawn to promotion on scroll.
+
+- **Today plan** (home page): `lib/today/plan.ts` (pure, tested) builds the list from `/api/today` plus what
+  only the browser knows (daily puzzle, unfinished game) via `hooks/useToday.ts`. A new visitor's request
+  runs no database query. `/puzzles?tab=review` opens a tab directly.
 
 - **Board pages** (play, puzzles) share `.board-stage` (`app/globals.css`): `.stage-head` (a
   `StatusPlate` saying what is happening), `.stage-board`, `.stage-foot` (controls). It stacks on phones;
