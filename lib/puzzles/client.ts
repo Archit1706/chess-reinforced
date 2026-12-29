@@ -7,6 +7,7 @@
  * real, pre-normalized Lichess puzzles spanning a range of ratings.
  */
 
+import { authSettled } from '@/lib/auth-settled';
 import { postJson } from '@/lib/api-write';
 import type { NormalizedPuzzle, PuzzleQuery } from './types';
 
@@ -86,6 +87,7 @@ export interface ReviewQueue {
 /** Due spaced-repetition puzzles for the current user. Empty on error. */
 export async function fetchReviewPuzzles(count = 20): Promise<ReviewQueue> {
   try {
+    await authSettled();
     const res = await fetch(`/api/puzzles/review?count=${count}`);
     if (!res.ok) throw new Error(`status ${res.status}`);
     return (await res.json()) as ReviewQueue;

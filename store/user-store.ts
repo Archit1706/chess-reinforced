@@ -12,6 +12,8 @@ interface UserState {
   // User data
   user: User | null;
   isLoading: boolean;
+  /** The server has answered who this is since the page opened. */
+  authChecked: boolean;
 
   // Current session
   sessionStartTime: Date | null;
@@ -79,6 +81,7 @@ export const useUserStore = create<UserState & UserActions>()(
     (set, get) => ({
       user: null,
       isLoading: false,
+      authChecked: false,
       sessionStartTime: null,
       puzzlesSolvedToday: 0,
       lessonsCompletedToday: 0,
@@ -259,7 +262,7 @@ export const useUserStore = create<UserState & UserActions>()(
           // Offline: keep what this browser already has.
           console.error('Failed to fetch user:', error);
         } finally {
-          set({ isLoading: false });
+          set({ isLoading: false, authChecked: true });
         }
       },
 

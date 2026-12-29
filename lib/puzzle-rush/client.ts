@@ -4,6 +4,7 @@
  * UI falls back to its localStorage best.
  */
 
+import { authSettled } from '@/lib/auth-settled';
 import { postJson } from '@/lib/api-write';
 import type { RushMode } from './repository';
 
@@ -13,6 +14,7 @@ const EMPTY: Record<RushMode, number> = { '3min': 0, '5min': 0, survival: 0 };
 
 export async function fetchRushBest(): Promise<Record<RushMode, number>> {
   try {
+    await authSettled();
     const res = await fetch('/api/puzzle-rush');
     if (!res.ok) throw new Error(`status ${res.status}`);
     return (await res.json()) as Record<RushMode, number>;

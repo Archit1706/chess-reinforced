@@ -1,3 +1,5 @@
+import { authSettled } from '@/lib/auth-settled';
+
 /**
  * The outcome of loading a resource. Keeps "the request failed" apart from "it
  * doesn't exist", so pages never present a network error as missing data.
@@ -10,6 +12,7 @@ export type Loaded<T> =
 /** GET `url` as JSON. Never throws. */
 export async function loadJson<T>(url: string): Promise<Loaded<T>> {
   try {
+    await authSettled();
     const res = await fetch(url);
     if (res.status === 404) return { status: 'not-found' };
     if (!res.ok) throw new Error(`status ${res.status}`);
