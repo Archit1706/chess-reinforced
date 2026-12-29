@@ -8,10 +8,9 @@ const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 export default clerkEnabled ? clerkMiddleware() : () => NextResponse.next();
 
 export const config = {
-  matcher: [
-    // Skip Next.js internals and static files, run on everything else.
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Always run on API routes.
-    '/(api|trpc)(.*)',
-  ],
+  // API routes only: they are the only place the session is read on the server.
+  // On pages, Clerk answers cookieless HTML requests with a redirect to its own
+  // domain (its "handshake"), which sent search engines and AI crawlers away
+  // from every page. The browser SDK handles sign-in on pages by itself.
+  matcher: ['/(api|trpc)(.*)'],
 };
