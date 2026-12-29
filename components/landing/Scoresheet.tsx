@@ -34,21 +34,21 @@ const rows: [Entry, Entry][] = [
   ],
   [
     {
+      title: 'Drill an opening',
+      text: '11 openings: see why each move is played, then play it from memory.',
+      href: '/openings',
+    },
+    {
       title: 'Replay a famous game',
       text: 'Morphy, Fischer and Anderssen, one move at a time.',
       href: '/study',
     },
+  ],
+  [
     {
       title: 'Question the engine',
       text: 'Set up any position and see the best move and the line behind it.',
       href: '/analysis',
-    },
-  ],
-  [
-    {
-      title: 'Learn the squares',
-      text: 'A 30-second drill: find e4 before the clock does.',
-      href: '/coordinates',
     },
     {
       title: 'Meet your misses again',

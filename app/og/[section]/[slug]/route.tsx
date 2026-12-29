@@ -9,6 +9,7 @@ import { catalog, findLesson } from '@/lib/lessons/catalog';
 import { parseChessBlock } from '@/lib/lessons/blocks';
 import { framesFromMoves } from '@/components/lessons/lessonDemos';
 import { PIECE_IMAGES } from '@/lib/og-pieces';
+import { openingLines, openings } from '@/lib/openings/lines';
 import { puzzlesForTheme } from '@/lib/puzzles/collections';
 import { puzzleThemes } from '@/prisma/content/puzzle-themes';
 
@@ -44,6 +45,12 @@ const cards: Record<string, Record<string, () => Card>> = {
         () => ({ title: l.title, kicker: 'Free chess lesson', fen: boardFrom(findLesson(l.slug)?.content ?? '') }),
       ])
     )
+  ),
+  openings: Object.fromEntries(
+    openings.map((o) => [
+      o.slug,
+      () => ({ title: o.name, kicker: 'Opening trainer', fen: openingLines(o)[0].moves.at(-1)?.fen ?? new Chess().fen() }),
+    ])
   ),
   study: Object.fromEntries(
     studyGames.map((g) => [

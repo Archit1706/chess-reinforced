@@ -1,0 +1,24 @@
+/** Shared with the browser, so this file must not import the opening texts. */
+import type { Square } from 'chess.js';
+
+export interface TrainerMove {
+  san: string;
+  from: Square;
+  to: Square;
+  /** Position after the move. */
+  fen: string;
+  /** Why it is played; only on the reader's moves. */
+  note?: string;
+}
+
+export interface TrainerLine {
+  /** Unique across openings; progress is stored under it. */
+  id: string;
+  name: string;
+  plan: string;
+  moves: TrainerMove[];
+}
+
+/** Moves with numbers: "1.e4", "e5", "2.Nf3". */
+export const numbered = (moves: { san: string }[]) =>
+  moves.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m.san}` : m.san));

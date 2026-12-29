@@ -416,7 +416,7 @@ moves: e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3
 caption: The Italian Game. Knight and bishop come out, then White prepares to castle.
 `)}
 
-White takes the center, develops quickly and points a bishop at f7, the weakest square in Black's camp. The games teach you attacking chess. [Full Italian Game lesson](/lessons/popular-openings/italian-game).
+White takes the center, develops quickly and points a bishop at f7, the weakest square in Black's camp. The games teach you attacking chess. [Full Italian Game lesson](/lessons/popular-openings/italian-game) or [drill the moves](/openings/italian-game).
 
 ## 2. London System: one setup for everything
 
@@ -425,7 +425,7 @@ moves: d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nd2 e6 Ngf3
 caption: The London System. The dark-squared bishop comes out before e3 shuts it in.
 `)}
 
-You can play nearly the same moves against anything, so there is little to memorize. The games are slower and more strategic. [Full London System lesson](/lessons/popular-openings/london-system).
+You can play nearly the same moves against anything, so there is little to memorize. The games are slower and more strategic. [Full London System lesson](/lessons/popular-openings/london-system) or [drill the moves](/openings/london-system).
 
 ## 3. Vienna Game: sharp but simple
 
@@ -452,7 +452,7 @@ moves: d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3
 caption: The Queen's Gambit Declined. White presses on d5.
 `)}
 
-It isn't really a gambit, since Black can't hold the extra pawn comfortably. [Full Queen's Gambit lesson](/lessons/popular-openings/queens-gambit).
+It isn't really a gambit, since Black can't hold the extra pawn comfortably. [Full Queen's Gambit lesson](/lessons/popular-openings/queens-gambit) or [drill the moves](/openings/queens-gambit).
 
 ## Four rules that matter more than any opening
 
@@ -493,7 +493,7 @@ moves: e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6
 caption: Black challenges the center and gets the light-squared bishop out.
 `)}
 
-Black's structure stays healthy and the king is rarely in danger. [Full Caro-Kann lesson](/lessons/popular-openings/caro-kann).
+Black's structure stays healthy and the king is rarely in danger. [Full Caro-Kann lesson](/lessons/popular-openings/caro-kann) or [drill the moves](/openings/caro-kann).
 
 ### 1...e5: the natural reply
 
@@ -513,7 +513,7 @@ moves: e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6
 caption: Black lets White advance, then attacks the d4-pawn from every side.
 `)}
 
-The plan is always clear: hit the base of White's pawn chain with ...c5. The price is a passive bishop on c8. [Full French Defense lesson](/lessons/popular-openings/french-defense).
+The plan is always clear: hit the base of White's pawn chain with ...c5. The price is a passive bishop on c8. [Full French Defense lesson](/lessons/popular-openings/french-defense) or [drill the moves](/openings/french-defense).
 
 ### Sicilian Defense: play for a win
 
@@ -523,7 +523,7 @@ moves: e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6
 caption: The Najdorf, one of the sharpest lines of the Sicilian.
 `)}
 
-It is the most popular reply among strong players, and also the one with the most to learn. [Full Sicilian lesson](/lessons/popular-openings/sicilian-defense).
+It is the most popular reply among strong players, and also the one with the most to learn. [Full Sicilian lesson](/lessons/popular-openings/sicilian-defense) or [drill the moves](/openings/sicilian-defense).
 
 ## Against 1.d4
 
@@ -553,7 +553,7 @@ moves: d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O
 caption: Black gives White the center for now and plans ...e5.
 `)}
 
-[Full King's Indian lesson](/lessons/popular-openings/kings-indian-defense).
+[Full King's Indian lesson](/lessons/popular-openings/kings-indian-defense) or [drill the moves](/openings/kings-indian-defense).
 
 Now learn a matching [opening for White](/guides/best-chess-openings-for-beginners).
 `,

@@ -286,6 +286,13 @@ Every page's text must be in the server HTML, because crawlers and most AI agent
   without a cookie, crawlers included, to clerk.accounts.dev, which keeps the site out of search.
 - `tests/seo.test.ts` checks title and description lengths, internal links, sets and text versions.
 
+### Opening trainer (`/openings`, `/openings/<slug>`)
+- Lines live in `prisma/content/openings.ts` as SAN with `{notes}`; `lib/openings/lines.ts` replays them at build time.
+  Lines of one opening may split only on the opponent's move, so each position has one answer (`npm test` checks).
+- `LineDrill` is one pass through a line, `OpeningTrainer` picks lines and phases (learn, then from memory).
+- Progress and repeat dates (`lib/openings/progress.ts`) are in this browser only, not the account.
+- Client files import `lib/openings/types.ts`, never `lines.ts`, which would bundle every opening's text.
+
 ### Visual design
 A printed tournament poster: ultramarine flood, marigold `signal` used like a last-move highlight,
 square corners, no card shadows.

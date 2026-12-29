@@ -1,0 +1,129 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Check, ChevronRight, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import type { TrainerLine } from '@/lib/openings/types';
+import { lineState, nextLine, readProgress, saveRun, type OpeningProgress } from '@/lib/openings/progress';
+import { cn } from '@/lib/utils';
+import { useUserStore } from '@/store/user-store';
+import { LineDrill, type Phase } from './LineDrill';
+
+const LABEL = { new: 'New', learned: 'Learned', due: 'Repeat' } as const;
+
+/** See each move with its reason, then play the line from memory. */
+export function OpeningTrainer({ lines, side }: { lines: TrainerLine[]; side: 'w' | 'b' }) {
+  const startSession = useUserStore((s) => s.startSession);
+  const [progress, setProgress] = useState<OpeningProgress>({});
+  const [now, setNow] = useState(0);
+  const [run, setRun] = useState<{ index: number; phase: Phase; n: number }>({ index: 0, phase: 'learn', n: 0 });
+  const [clean, setClean] = useState(true);
+  const line = lines[run.index];
+
+  /** Known lines go straight to the test. */
+  const open = (index: number, saved = progress, phase?: Phase) => {
+    const known = lineState(saved[lines[index].id], Date.now()) !== 'new';
+    setRun((r) => ({ index, phase: phase ?? (known ? 'test' : 'learn'), n: r.n + 1 }));
+  };
+
+  // Progress is only in this browser, so it arrives after the first render.
+  useEffect(() => {
+    startSession();
+    const saved = readProgress();
+    setProgress(saved);
+    setNow(Date.now());
+    const index = nextLine(lines.map((l) => l.id), saved, Date.now());
+    const known = lineState(saved[lines[index].id], Date.now()) !== 'new';
+    if (index > 0 || known) setRun({ index, phase: known ? 'test' : 'learn', n: 1 });
+  }, [lines, startSession]);
+
+  const finished = (wasClean: boolean) => {
+    setClean(wasClean);
+    if (run.phase === 'learn') return;
+    setProgress(saveRun(line.id, wasClean));
+    setNow(Date.now());
+  };
+
+  const upNext = nextLine(lines.map((l) => l.id), progress, now);
+  const allDone = lines.every((l) => lineState(progress[l.id], now) === 'learned');
+
+  const primary = 'h-11 flex-1 px-3';
+  const next =
+    run.phase === 'learn' ? (
+      <Button className={primary} onClick={() => open(run.index, progress, 'test')}>
+        Test me
+        <ChevronRight className="ml-1 h-4 w-4" />
+      </Button>
+    ) : !clean ? (
+      <>
+        <Button className={primary} onClick={() => open(run.index, progress, 'test')}>
+          Try again
+        </Button>
+        <Button variant="outline" className={primary} onClick={() => open(run.index, progress, 'learn')}>
+          Show me the moves
+        </Button>
+      </>
+    ) : (
+      <>
+        {!allDone && (
+          <Button className={primary} onClick={() => open(upNext)}>
+            Next: {lines[upNext].name}
+          </Button>
+        )}
+        <Button variant="outline" className={primary} onClick={() => open(run.index, progress, 'test')}>
+          <RotateCcw className="mr-2 h-4 w-4" />
+          Play it again
+        </Button>
+      </>
+    );
+
+  return (
+    <LineDrill
+      key={run.n}
+      line={line}
+      side={side}
+      phase={run.phase}
+      onFinished={finished}
+      onRestart={() => open(run.index, progress, run.phase)}
+      next={next}
+    >
+      <div>
+        <h2 className="text-lg font-bold">Lines</h2>
+        <ul className="mt-2 border-t-2 border-foreground">
+          {lines.map((l, i) => {
+            const state = lineState(progress[l.id], now);
+            return (
+              <li key={l.id} className="border-b border-border">
+                <button
+                  type="button"
+                  aria-current={i === run.index ? 'true' : undefined}
+                  onClick={() => open(i)}
+                  className={cn(
+                    'flex min-h-11 w-full items-center justify-between gap-3 px-2 py-2 text-left transition-colors hover:bg-muted',
+                    i === run.index && 'bg-primary-600/10 font-semibold'
+                  )}
+                >
+                  {l.name}
+                  <span
+                    className={cn(
+                      'flex shrink-0 items-center gap-1 text-sm font-normal text-muted-foreground',
+                      state === 'due' && 'bg-signal px-1.5 font-semibold text-ink'
+                    )}
+                  >
+                    {state === 'learned' && <Check aria-hidden className="h-4 w-4" />}
+                    {LABEL[state]}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {allDone && (
+          <p className="mt-3 text-sm text-muted-foreground">
+            All learned. Each line comes back for a repeat in a few days, then less and less often.
+          </p>
+        )}
+      </div>
+    </LineDrill>
+  );
+}

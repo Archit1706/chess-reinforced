@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { guidePath, guides } from '@/lib/guides';
 import { catalog, lessonPath } from '@/lib/lessons/catalog';
 import { studyGames } from '@/lib/famous-games/catalog';
+import { openingPath, openings } from '@/lib/openings/lines';
 import { absoluteUrl } from '@/lib/site';
 import { puzzleThemes } from '@/prisma/content/puzzle-themes';
 
@@ -12,9 +13,10 @@ import { puzzleThemes } from '@/prisma/content/puzzle-themes';
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
-    '/', '/lessons', '/guides', '/puzzles', '/play', '/study', '/analysis', '/coordinates',
+    '/', '/lessons', '/guides', '/puzzles', '/play', '/openings', '/study', '/analysis', '/coordinates',
     ...catalog.flatMap((m) => m.lessons.map((l) => lessonPath(m.slug, l.slug))),
     ...puzzleThemes.map((t) => `/puzzles/${t.slug}`),
+    ...openings.map((o) => openingPath(o.slug)),
     ...studyGames.map((g) => `/study/${g.id}`),
   ];
   return [

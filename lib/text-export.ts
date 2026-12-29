@@ -9,9 +9,12 @@ import { catalog, findLesson, lessonPath, lessonSeoFor } from '@/lib/lessons/cat
 import { parseChessBlock, parseQuizBlock } from '@/lib/lessons/blocks';
 import { numberedLine } from '@/lib/lessons/line';
 import { resultLabel, studyGames, type StudyGame } from '@/lib/famous-games/catalog';
+import { openingLines, openingPath, openings } from '@/lib/openings/lines';
+import { numbered } from '@/lib/openings/types';
 import { puzzlesForTheme, puzzleThemePath } from '@/lib/puzzles/collections';
 import { puzzleThemes, type PuzzleTheme } from '@/prisma/content/puzzle-themes';
 import { absoluteUrl } from '@/lib/site';
+import type { Opening } from '@/prisma/content/openings';
 
 function boardAsText(body: string): string {
   const b = parseChessBlock(body);
@@ -91,6 +94,24 @@ const puzzleText = (t: PuzzleTheme) =>
     'Puzzles from the Lichess open database (CC0).',
   ].join('\n\n') + '\n';
 
+const openingText = (o: Opening) =>
+  [
+    `# ${o.name}`,
+    `${source(openingPath(o.slug))}  \nPlayed by: ${o.side === 'w' ? 'White' : 'Black'}  \nStarts: ${o.first}`,
+    o.intro,
+    '## Main ideas',
+    o.ideas.map((idea) => `- ${idea}`).join('\n'),
+    ...openingLines(o).flatMap((l) => {
+      const names = numbered(l.moves);
+      return [
+        `## ${l.name}`,
+        `Moves: ${names.join(' ')}`,
+        l.moves.flatMap((m, i) => (m.note ? [`- **${i % 2 ? `${(i + 1) / 2}...${m.san}` : names[i]}**: ${m.note}`] : [])).join('\n'),
+        `Plan: ${l.plan}`,
+      ];
+    }),
+  ].join('\n\n') + '\n';
+
 export interface TextPage {
   /** Page path without the .md ending. */
   path: string;
@@ -116,6 +137,12 @@ export const textPages: { section: string; pages: TextPage[] }[] = [
     })),
   })),
   {
+    section: 'Opening trainer',
+    pages: openings.map((o) => ({
+      path: openingPath(o.slug), title: o.title, description: o.description, text: () => openingText(o),
+    })),
+  },
+  {
     section: 'Famous games',
     pages: studyGames.map((g) => ({
       path: `/study/${g.id}`, title: g.title, description: g.description, text: () => gameText(g),
@@ -134,6 +161,7 @@ export const allTextPages = textPages.flatMap((s) => s.pages);
 const tools = [
   { path: '/play', title: 'Play the computer', description: 'Play chess against an engine from about 800 to 2500, with hints and a full review afterwards.' },
   { path: '/puzzles', title: 'Puzzle trainer', description: 'Daily puzzle, practice at your rating, timed Puzzle Rush and spaced review.' },
+  { path: '/openings', title: 'Opening trainer', description: 'Learn 11 common openings move by move, then play each line from memory.' },
   { path: '/analysis', title: 'Analysis board', description: 'Set up any position or paste a FEN and get the best move from Stockfish.' },
   { path: '/coordinates', title: 'Coordinates trainer', description: 'A 30-second drill for learning square names.' },
 ];

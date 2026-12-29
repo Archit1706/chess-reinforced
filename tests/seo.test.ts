@@ -15,6 +15,7 @@ import { withProgress } from '@/lib/lessons/progress';
 import { puzzlesForTheme } from '@/lib/puzzles/collections';
 import { SITE_URL } from '@/lib/site';
 import { allTextPages, llmsFull, llmsIndex, toPlainMarkdown } from '@/lib/text-export';
+import { openings } from '@/prisma/content/openings';
 import { puzzleThemes } from '@/prisma/content/puzzle-themes';
 
 const paths = sitemap().map((p) => p.url.slice(SITE_URL.length) || '/');
@@ -23,6 +24,7 @@ const lessons = catalog.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m.s
 const entries = [
   ...lessons.map((l) => ({ path: lessonPath(l.module, l.slug), ...lessonSeoFor(l.slug) })),
   ...guides.map((g) => ({ path: `/guides/${g.slug}`, title: g.seoTitle, description: g.description })),
+  ...openings.map((o) => ({ path: `/openings/${o.slug}`, title: o.title, description: o.description })),
   ...studyGames.map((g) => ({ path: `/study/${g.id}`, title: g.title, description: g.description })),
   ...puzzleThemes.map((t) => ({ path: `/puzzles/${t.slug}`, title: t.title, description: t.description })),
 ];
@@ -48,7 +50,8 @@ describe('internal links', () => {
   const linked = [
     ...guides.flatMap((g) => Array.from(g.content.matchAll(/\]\((\/[^)]*)\)/g), (m) => m[1])),
     ...puzzleThemes.map((t) => t.learn.href),
-    ...['components/layout/SiteFooter.tsx', 'components/landing/Landing.tsx', 'app/play/layout.tsx',
+    ...openings.map((o) => o.learn.href),
+    ...['components/layout/SiteFooter.tsx', 'components/landing/Landing.tsx', 'components/landing/Scoresheet.tsx', 'app/play/layout.tsx',
       'app/analysis/layout.tsx', 'app/coordinates/layout.tsx',
     ].flatMap((f) => Array.from(readFileSync(f, 'utf8').matchAll(/href(?:=|: )["'](\/[^"']*)["']/g), (m) => m[1])),
   ];

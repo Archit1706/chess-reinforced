@@ -20,6 +20,7 @@ const columns = [
       { href: '/puzzles/mate-in-1', label: 'Mate in 1 puzzles' },
       { href: '/puzzles/mate-in-2', label: 'Mate in 2 puzzles' },
       { href: '/puzzles/fork', label: 'Fork puzzles' },
+      { href: '/openings', label: 'Opening trainer' },
       { href: '/coordinates', label: 'Coordinates trainer' },
     ],
   },
