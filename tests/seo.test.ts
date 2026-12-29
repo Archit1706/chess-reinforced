@@ -124,9 +124,7 @@ describe('helpers', () => {
   });
 
   it('adds completion marks without touching the catalog', () => {
-    const slug = lessons[0].slug;
-    const api = catalog.map((m) => ({ ...m, lessons: m.lessons.map((l) => ({ ...l, completed: l.slug === slug })) }));
-    const merged = withProgress(catalog, api);
+    const merged = withProgress(catalog, [lessons[0].slug]);
     expect(merged[0].completedCount).toBe(1);
     expect(catalog[0].completedCount).toBe(0);
     expect(withProgress(catalog, null)).toBe(catalog);

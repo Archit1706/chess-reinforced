@@ -30,7 +30,7 @@ import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
 import { useUserStore } from '@/store/user-store';
-import { fetchModules } from '@/lib/lessons/client';
+import { fetchDoneLessons } from '@/lib/lessons/client';
 import { useLoad } from '@/hooks/useLoad';
 import { withProgress } from '@/lib/lessons/progress';
 import type { ModuleDTO, LessonSummary } from '@/lib/lessons/types';
@@ -232,7 +232,7 @@ function ResumeHero({
 /** The curriculum comes with the page; only the reader's progress is fetched. */
 export function LessonsIndex({ catalog }: { catalog: ModuleDTO[] }) {
   const { startSession } = useUserStore();
-  const { state, retry } = useLoad(fetchModules);
+  const { state, retry } = useLoad(fetchDoneLessons);
 
   useEffect(() => {
     startSession();

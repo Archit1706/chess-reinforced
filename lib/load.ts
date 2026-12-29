@@ -1,4 +1,5 @@
 import { authSettled } from '@/lib/auth-settled';
+import { flushOutbox } from '@/lib/outbox';
 
 /**
  * The outcome of loading a resource. Keeps "the request failed" apart from "it
@@ -9,10 +10,15 @@ export type Loaded<T> =
   | { status: 'not-found' }
   | { status: 'error' };
 
+/** So a page never shows data from before a save this device still held. */
+export const sendPendingSaves = () =>
+  Promise.race([flushOutbox(), new Promise<void>((resolve) => setTimeout(resolve, 4000))]);
+
 /** GET `url` as JSON. Never throws. */
 export async function loadJson<T>(url: string): Promise<Loaded<T>> {
   try {
     await authSettled();
+    await sendPendingSaves();
     const res = await fetch(url);
     if (res.status === 404) return { status: 'not-found' };
     if (!res.ok) throw new Error(`status ${res.status}`);

@@ -6,6 +6,7 @@
  * browser's guest (see lib/viewer.ts). A per-user cap keeps storage bounded on the free tier.
  */
 
+import { randomUUID } from 'node:crypto';
 import { prisma } from '@/lib/db';
 import {
   deriveOutcome,
@@ -44,9 +45,16 @@ function toSummary(row: {
 }
 
 /** Persist a finished game. Returns the new row's id. */
-export async function saveGame(userId: string, input: SaveGameInput): Promise<string> {
-  const created = await prisma.gameHistory.create({
+export async function saveGame(
+  userId: string,
+  input: SaveGameInput & { id?: string; createdAt?: Date }
+): Promise<string> {
+  const id = input.id ?? randomUUID();
+  // A game sent twice (the first answer never arrived) is stored once.
+  await prisma.gameHistory.createMany({
     data: {
+      id,
+      createdAt: input.createdAt,
       userId,
       pgn: input.pgn,
       result: input.result,
@@ -56,7 +64,7 @@ export async function saveGame(userId: string, input: SaveGameInput): Promise<st
       openingName: input.openingName ?? null,
       openingEco: input.openingEco ?? null,
     },
-    select: { id: true },
+    skipDuplicates: true,
   });
 
   // Trim history beyond the cap (oldest first) so storage stays bounded.
@@ -75,7 +83,7 @@ export async function saveGame(userId: string, input: SaveGameInput): Promise<st
     }
   }
 
-  return created.id;
+  return id;
 }
 
 /** Most recent games for a user (no PGN payload). */

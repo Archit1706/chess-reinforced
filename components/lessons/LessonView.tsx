@@ -10,7 +10,7 @@ import { Markdown } from '@/components/lessons/Markdown';
 import { LessonBoard } from '@/components/lessons/LessonBoard';
 import { LESSON_DEMOS, framesFromMoves } from '@/components/lessons/lessonDemos';
 import { useUserStore } from '@/store/user-store';
-import { setLessonComplete, fetchModules } from '@/lib/lessons/client';
+import { setLessonComplete, fetchDoneLessons } from '@/lib/lessons/client';
 import { withProgress } from '@/lib/lessons/progress';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import type { LessonDetail, ModuleDTO } from '@/lib/lessons/types';
@@ -63,7 +63,7 @@ export function LessonView({
 
   // null until the reader's progress is known.
   const [completed, setCompleted] = useState<boolean | null>(null);
-  const [progress, setProgress] = useState<ModuleDTO[] | null>(null);
+  const [progress, setProgress] = useState<string[] | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [justFinishedModule, setJustFinishedModule] = useState(false);
@@ -73,12 +73,11 @@ export function LessonView({
 
   useEffect(() => {
     let active = true;
-    fetchModules().then((result) => {
+    fetchDoneLessons().then((result) => {
       if (!active || result.status !== 'ok') return;
       setProgress(result.data);
-      const mine = result.data.flatMap((m) => m.lessons).find((l) => l.slug === source.slug);
       // Don't overwrite a completion the reader has just saved.
-      setCompleted((current) => current ?? mine?.completed ?? false);
+      setCompleted((current) => current ?? result.data.includes(source.slug));
     });
     return () => {
       active = false;
@@ -89,24 +88,24 @@ export function LessonView({
   const markComplete = async (): Promise<void> => {
     if (lesson.completed) return;
     setSaving(true);
-    const result = await setLessonComplete(lesson.slug, true);
+    const saved = await setLessonComplete(lesson.slug, true);
     setSaving(false);
-    setSaveFailed(result === null);
-    if (result === null) return; // leave the lesson's state unchanged
-    setCompleted(result);
-    if (result) recordLessonCompleted();
+    setSaveFailed(!saved);
+    if (!saved) return; // leave the lesson's state unchanged
+    setCompleted(true);
+    recordLessonCompleted();
   };
 
   const toggleComplete = async () => {
     const next = !lesson.completed;
     setSaving(true);
-    const result = await setLessonComplete(lesson.slug, next);
+    const saved = await setLessonComplete(lesson.slug, next);
     setSaving(false);
-    setSaveFailed(result === null);
-    if (result === null) return; // leave the lesson's state unchanged
-    setCompleted(result);
+    setSaveFailed(!saved);
+    if (!saved) return; // leave the lesson's state unchanged
+    setCompleted(next);
     // Count toward streak/daily stats only when newly completed.
-    if (result) recordLessonCompleted();
+    if (next) recordLessonCompleted();
   };
 
   // Curriculum position: prev/next across the whole sequence, and this lesson's

@@ -5,7 +5,7 @@
  */
 
 import { authSettled } from '@/lib/auth-settled';
-import { postJson } from '@/lib/api-write';
+import { saveJson } from '@/lib/outbox';
 import type { RushMode } from './repository';
 
 export type { RushMode };
@@ -26,13 +26,6 @@ export async function fetchRushBest(): Promise<Record<RushMode, number>> {
 
 /** Submit a finished run; returns the server-side best for that mode (or null). */
 export async function submitRushScore(mode: RushMode, score: number): Promise<number | null> {
-  try {
-    const res = await postJson('/api/puzzle-rush', { mode, score });
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    const data = (await res.json()) as { best: number };
-    return data.best;
-  } catch (error) {
-    console.warn('Failed to submit Puzzle Rush score:', error);
-    return null;
-  }
+  const result = await saveJson<{ best: number }>('/api/puzzle-rush', { mode, score });
+  return result.status === 'saved' ? result.data.best : null;
 }

@@ -16,6 +16,8 @@ export type StatColumns = Pick<
   | 'lastActiveAt'
 >;
 
+type StreakColumns = Pick<StatColumns, 'currentStreak' | 'lastActiveAt'>;
+
 /** Rating every player starts from; matches the `estimatedElo` default. */
 const STARTING_ELO = 800;
 
@@ -25,13 +27,13 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * A streak is a run of days ending on the last active day. Runs that touch or
  * overlap become one; otherwise the more recent run is the current streak.
  */
-function mergeStreaks(account: StatColumns, guest: StatColumns) {
+export function mergeStreaks(account: StreakColumns, guest: StreakColumns): StreakColumns {
   if (guest.currentStreak === 0) return account;
   if (account.currentStreak === 0) return guest;
 
   const [earlier, later] =
     account.lastActiveAt <= guest.lastActiveAt ? [account, guest] : [guest, account];
-  const run = (s: StatColumns) => {
+  const run = (s: StreakColumns) => {
     const end = Math.floor(s.lastActiveAt.getTime() / DAY_MS);
     return { start: end - s.currentStreak + 1, end };
   };

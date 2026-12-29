@@ -122,20 +122,25 @@ export async function recordAttempt(params: {
   solved: boolean;
   timeSpent?: number;
   hintsUsed?: number;
+  /** Set by the client so an attempt sent twice counts once. */
+  id?: string;
+  at?: Date;
   userId: string;
 }): Promise<{ recorded: boolean }> {
-  const { userId, puzzleId, solved, timeSpent = 0, hintsUsed = 0 } = params;
+  const { userId, puzzleId, solved, timeSpent = 0, hintsUsed = 0, id, at = new Date() } = params;
 
   const puzzle = await prisma.puzzle.findUnique({ where: { id: puzzleId }, select: { id: true } });
   if (!puzzle) return { recorded: false };
 
-  await prisma.puzzleAttempt.create({
-    data: { userId, puzzleId, solved, timeSpent, hintsUsed },
+  const { count } = await prisma.puzzleAttempt.createMany({
+    data: { id, createdAt: at, userId, puzzleId, solved, timeSpent, hintsUsed },
+    skipDuplicates: true,
   });
+  if (count === 0) return { recorded: true };
 
   // Update the spaced-repetition schedule. Never let this break attempt logging.
   try {
-    await scheduleReview(userId, puzzleId, solved);
+    await scheduleReview(userId, puzzleId, solved, at);
   } catch (error) {
     console.error('Failed to schedule review:', error);
   }
@@ -166,7 +171,8 @@ function dueDateForBox(box: number, from: Date = new Date()): Date {
 export async function scheduleReview(
   userId: string,
   puzzleId: string,
-  solved: boolean
+  solved: boolean,
+  at = new Date()
 ): Promise<void> {
   const existing = await prisma.puzzleReview.findUnique({
     where: { userId_puzzleId: { userId, puzzleId } },
@@ -174,7 +180,7 @@ export async function scheduleReview(
   });
 
   const box = nextBox(existing?.box ?? 0, solved);
-  const dueAt = dueDateForBox(box);
+  const dueAt = dueDateForBox(box, at);
 
   await prisma.puzzleReview.upsert({
     where: { userId_puzzleId: { userId, puzzleId } },

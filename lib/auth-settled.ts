@@ -13,7 +13,8 @@ export function authSettled(): Promise<void> {
     const { user, authChecked } = useUserStore.getState();
     return authChecked || !user || user.id === 'guest';
   };
-  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || settled()) return Promise.resolve();
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || offline || settled()) return Promise.resolve();
 
   return new Promise((resolve) => {
     const finish = () => {

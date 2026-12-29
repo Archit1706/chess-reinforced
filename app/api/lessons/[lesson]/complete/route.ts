@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { setLessonCompleted } from '@/lib/lessons/repository';
+import { savedAt } from '@/lib/input';
 import { ensureViewerId } from '@/lib/viewer';
 
 export const runtime = 'nodejs';
@@ -10,13 +11,16 @@ export async function POST(
   { params }: { params: Promise<{ lesson: string }> }
 ) {
   try {
-    const body = ((await request.json().catch(() => null)) ?? {}) as { completed?: unknown };
+    const body = ((await request.json().catch(() => null)) ?? {}) as {
+      completed?: unknown;
+      at?: unknown;
+    };
     // Default to marking complete; pass { completed: false } to undo.
     const completed = body.completed !== false;
 
     const userId = await ensureViewerId();
 
-    const ok = await setLessonCompleted(userId, (await params).lesson, completed);
+    const ok = await setLessonCompleted(userId, (await params).lesson, completed, savedAt(body.at));
     if (!ok) {
       return NextResponse.json({ error: 'Lesson not found' }, { status: 404 });
     }

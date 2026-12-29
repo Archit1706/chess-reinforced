@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { postJson } from '@/lib/api-write';
 import type { User, UserStats, DailyActivity } from '@/types/user';
+import { rebaseStats, sameActivity } from '@/lib/user/rebase-stats';
 import { liveStreak, streakAfterActivity } from '@/lib/streak';
 
 /**
@@ -14,6 +15,15 @@ interface UserState {
   isLoading: boolean;
   /** The server has answered who this is since the page opened. */
   authChecked: boolean;
+  /** It said whose session this is, so an account's data can be sent. */
+  sessionKnown: boolean;
+
+  /** Stats changed since the server last confirmed them (offline, or mid-save). */
+  unsavedStats: boolean;
+  /** The last stats the server and this browser agreed on. */
+  syncedStats: UserStats | null;
+  /** The last stats sent, in case they arrived but the answer didn't. */
+  sentStats: UserStats | null;
 
   // Current session
   sessionStartTime: Date | null;
@@ -46,7 +56,8 @@ interface UserActions {
   updateStreak: () => void;
 
   // Utility
-  fetchUser: () => Promise<void>;
+  /** `signedIn` is what Clerk says; without it a 401 means signed out. */
+  fetchUser: (signedIn?: boolean) => Promise<void>;
   saveProgress: () => Promise<void>;
 }
 
@@ -82,6 +93,10 @@ export const useUserStore = create<UserState & UserActions>()(
       user: null,
       isLoading: false,
       authChecked: false,
+      sessionKnown: false,
+      unsavedStats: false,
+      syncedStats: null,
+      sentStats: null,
       sessionStartTime: null,
       puzzlesSolvedToday: 0,
       lessonsCompletedToday: 0,
@@ -248,15 +263,31 @@ export const useUserStore = create<UserState & UserActions>()(
         });
       },
 
-      fetchUser: async () => {
+      fetchUser: async (signedIn = false) => {
         set({ isLoading: true });
         try {
           const response = await fetch('/api/user');
           if (response.ok) {
-            set({ user: await response.json() });
-          } else if (response.status === 401 && get().user?.id !== 'guest') {
+            const server = (await response.json()) as User;
+            const { user, unsavedStats, syncedStats, sentStats } = get();
+            const unsaved = unsavedStats && syncedStats !== null && user?.id === server.id;
+            const base = sentStats && sameActivity(server.stats, sentStats) ? sentStats : syncedStats;
+            const stats =
+              unsaved && base ? rebaseStats(server.stats, base, user.stats) : server.stats;
+            set({
+              user: { ...server, stats },
+              syncedStats: server.stats,
+              unsavedStats: unsaved,
+              sessionKnown: true,
+            });
+            if (unsaved) void get().saveProgress();
+          } else if (response.status === 401 && !signedIn) {
             // Signed out: start a new guest. An existing guest keeps their stats.
-            set({ user: createGuestUser() });
+            if (get().user?.id !== 'guest') {
+              set({ user: createGuestUser(), unsavedStats: false, syncedStats: null, sentStats: null });
+            }
+            set({ sessionKnown: true });
+            if (get().unsavedStats) void get().saveProgress();
           }
         } catch (error) {
           // Offline: keep what this browser already has.
@@ -270,8 +301,17 @@ export const useUserStore = create<UserState & UserActions>()(
         const { user } = get();
         if (!user) return;
 
+        const guest = user.id === 'guest';
+        set({ unsavedStats: true });
+        // Until the session is confirmed, `fetchUser` does this when it is.
+        if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && !guest && !get().sessionKnown) return;
+
+        const sent = user.stats;
+        set({ sentStats: sent });
         try {
-          await postJson('/api/user/progress', { ...user.stats, guest: user.id === 'guest' });
+          const res = await postJson('/api/user/progress', { ...sent, guest });
+          if (!res.ok || get().user?.id !== user.id) return;
+          set({ syncedStats: sent, unsavedStats: get().user?.stats !== sent });
         } catch (error) {
           console.error('Failed to save progress:', error);
         }
@@ -285,6 +325,9 @@ export const useUserStore = create<UserState & UserActions>()(
         lessonsCompletedToday: state.lessonsCompletedToday,
         gamesPlayedToday: state.gamesPlayedToday,
         puzzleRushBest: state.puzzleRushBest,
+        unsavedStats: state.unsavedStats,
+        syncedStats: state.syncedStats,
+        sentStats: state.sentStats,
       }),
     }
   )

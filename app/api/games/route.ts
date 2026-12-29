@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getGames, saveGame } from '@/lib/games/repository';
+import { saveId, savedAt } from '@/lib/input';
 import { ensureViewerId, getViewerId } from '@/lib/viewer';
 import type { SaveGameInput } from '@/lib/games/types';
 
@@ -35,7 +36,7 @@ export async function GET() {
 /** Persist a finished game. Validated to bound payload size and whitelist enums. */
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json().catch(() => null)) as Partial<SaveGameInput> | null;
+    const body = (await req.json().catch(() => null)) as (Partial<SaveGameInput> & { id?: unknown; at?: unknown }) | null;
     if (!body) {
       return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
     }
@@ -68,6 +69,8 @@ export async function POST(req: NextRequest) {
     const userId = await ensureViewerId();
 
     const id = await saveGame(userId, {
+      id: saveId(body.id),
+      createdAt: savedAt(body.at),
       pgn,
       result,
       playerColor,

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { recordAttempt } from '@/lib/puzzles/repository';
 import { ensureViewerId } from '@/lib/viewer';
-import { boundedInt } from '@/lib/input';
+import { boundedInt, saveId, savedAt } from '@/lib/input';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,6 +11,8 @@ interface AttemptBody {
   solved?: unknown;
   timeSpent?: unknown;
   hintsUsed?: unknown;
+  id?: unknown;
+  at?: unknown;
 }
 
 export async function POST(request: Request) {
@@ -30,6 +32,8 @@ export async function POST(request: Request) {
       solved: body.solved,
       timeSpent: boundedInt(body.timeSpent, 24 * 60 * 60),
       hintsUsed: boundedInt(body.hintsUsed, 100),
+      id: saveId(body.id),
+      at: savedAt(body.at),
       userId: await ensureViewerId(),
     });
 

@@ -82,7 +82,8 @@ export async function getLessonBySlug(
 export async function setLessonCompleted(
   userId: string,
   lessonSlug: string,
-  completed: boolean
+  completed: boolean,
+  at = new Date()
 ): Promise<boolean> {
   const lesson = await prisma.lesson.findUnique({
     where: { slug: lessonSlug },
@@ -90,7 +91,7 @@ export async function setLessonCompleted(
   });
   if (!lesson) return false;
 
-  const completedAt = completed ? new Date() : null;
+  const completedAt = completed ? at : null;
   await prisma.lessonProgress.upsert({
     where: { userId_lessonId: { userId, lessonId: lesson.id } },
     create: { userId, lessonId: lesson.id, started: true, completed, completedAt },
