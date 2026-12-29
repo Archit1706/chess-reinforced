@@ -42,11 +42,12 @@ dashboard and settings are client pages.
 - **`game-store.ts`** — the chess game. Holds a live `chess.js` `Chess` instance (NOT persisted)
   plus derived flags (`fen`, `turn`, `isCheck`, history, etc.). All mutations go through actions
   that call `lib/chess.ts` helpers and then `set()` the recomputed state. Only board *config*,
-  `computerElo`, and `playerColor` are persisted; the game itself resets on reload.
+  `computerElo`, and `playerColor` are in the persisted slice. The unfinished vs-computer game has its
+  own key (`lib/saved-game.ts`), written when the moves change and picked up by `resumeSavedGame()`
+  when the play page mounts. `resultRecorded` keeps a finished game from counting twice.
 - **`user-store.ts`** — stats, streaks, daily counters. Persists everything to `localStorage`.
   Defaults to a synthetic `'guest'` user. `fetchUser`/`saveProgress` call `/api/user` and
-  `/api/user/progress`, but **those API routes do not exist** — calls fail gracefully and fall
-  back to guest. ELO is adjusted by a naive ±10 per game.
+  `/api/user/progress`; a 401 means signed out, and an existing guest keeps their stats. ELO is adjusted by a naive ±10 per game.
 - **`ui-store.ts`** — UI preferences, persisted to `chess-ui-storage`: board display
   (`showCoordinates`/`showLegalMoves`/`highlightLastMove`, all default **on** — beginner-friendly),
   `animationSpeed`, sound (`soundEnabled`/`volume`), analysis (`autoAnalyze`/`showEvaluation`/
@@ -103,7 +104,7 @@ The puzzle feature is the one end-to-end vertical slice through the backend:
   resulting FEN + remaining moves. Everything downstream (DB, API, `PuzzleBoard`) assumes
   solver-first, so don't re-introduce the offset. `repository.ts` holds the Prisma queries
   (deterministic daily via FNV hash of the date, count+offset random with rating/theme filters,
-  tolerant attempt logging that auto-provisions a `guest` user). `client.ts` wraps the API with a
+  tolerant attempt logging). `client.ts` wraps the API with a
   bundled `FALLBACK_PUZZLES` set so the page still works if the DB/API is down.
 - **`app/api/puzzles/{daily,random,attempt,themes,review}/route.ts`** — Node-runtime, `force-dynamic`
   handlers that delegate to the repository. These are the first real API routes in the app.
@@ -131,11 +132,18 @@ locally before any keys exist.
 - **`lib/auth.ts`** — server helpers: `isClerkConfigured`, `getClerkUserId`, and
   `getOrCreateCurrentUser` (lazily provisions a Prisma `User` row keyed on
   `clerkId` from the Clerk profile on first sign-in).
+- **`lib/viewer.ts`** — who a request belongs to. Use `getViewerId()` for reads and `ensureViewerId()`
+  for writes in every per-user route. Each browser is its own guest: a random HttpOnly cookie, stored
+  only as a hash in `User.username` (`guest:<sha256>`), with a row created on the first save. On
+  sign-in `lib/user/claim-guest.ts` moves the guest's data into the account in one transaction; add
+  any new per-user table there. The old shared `guest` row is unused.
+- **`lib/api-write.ts`** — send every client POST through `postJson`, which makes sure the guest cookie
+  exists first, so two saves sent together can't start two guests.
 - **`lib/user/repository.ts`** — maps DB rows to the client `User` DTO (deriving
   `winRate`/`puzzleSuccessRate`) and writes whitelisted stat columns.
 - **`app/api/user` (GET)** and **`app/api/user/progress` (POST)** — back the
-  `user-store` calls that previously had no route; return 401 when signed out so
-  the store falls back to guest. `user-store` auto-saves after each game/puzzle/
+  `user-store` calls. Signed out, GET returns 401 and sets the guest cookie; progress is saved to the
+  guest's row, with `guest: true` so guest stats never overwrite an account. `user-store` auto-saves after each game/puzzle/
   lesson via `saveProgress()`. Puzzle attempts are attributed to the signed-in
   user when available, else the guest.
 

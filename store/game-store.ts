@@ -4,6 +4,7 @@ import { Chess, Square, Move } from 'chess.js';
 import type { ChessColor, BoardConfig, GameResult } from '@/types/chess';
 import { createGame, getGameState, makeMove, undoMove, detectOpening } from '@/lib/chess';
 import { playSound } from '@/lib/sound';
+import { clearSavedGame, loadSavedGame, saveGame } from '@/lib/saved-game';
 import { LIVE_INDEX, indexForPly, viewedPly } from '@/lib/history-nav';
 
 /**
@@ -32,6 +33,8 @@ interface GameState {
   isStalemate: boolean;
   isDraw: boolean;
   result: GameResult | null;
+  /** Whether this finished game already counts in the player's stats. */
+  resultRecorded: boolean;
 
   // Move history
   history: Move[];
@@ -59,6 +62,9 @@ interface GameState {
 interface GameActions {
   // Game setup
   newGame: (fen?: string) => void;
+  /** Pick up the unfinished game this browser saved. False if there is none. */
+  resumeSavedGame: () => boolean;
+  markResultRecorded: () => void;
   setMode: (mode: GameMode) => void;
   setPlayerColor: (color: ChessColor) => void;
   setComputerElo: (elo: number) => void;
@@ -113,6 +119,7 @@ const createInitialState = (): Omit<GameState, 'game'> => ({
   isStalemate: false,
   isDraw: false,
   result: null,
+  resultRecorded: false,
   history: [],
   historyIndex: -1,
   selectedSquare: null,
@@ -149,6 +156,7 @@ export const useGameStore = create<GameState & GameActions>()(
           isStalemate: false,
           isDraw: false,
           result: null,
+          resultRecorded: false,
           history: [],
           historyIndex: -1,
           selectedSquare: null,
@@ -161,6 +169,43 @@ export const useGameStore = create<GameState & GameActions>()(
           openingEco: null,
         });
       },
+
+      resumeSavedGame: () => {
+        const saved = loadSavedGame();
+        if (!saved) return false;
+
+        const { game, playerColor } = saved;
+        const state = getGameState(game);
+        const last = state.history[state.history.length - 1];
+        const opening = detectOpening(game);
+        set({
+          game,
+          mode: 'vsComputer',
+          playerColor,
+          fen: state.fen,
+          turn: state.turn,
+          history: state.history,
+          historyIndex: LIVE_INDEX,
+          isGameOver: false,
+          isCheck: state.isCheck,
+          isCheckmate: false,
+          isStalemate: false,
+          isDraw: false,
+          result: null,
+          resultRecorded: false,
+          selectedSquare: null,
+          legalMoves: [],
+          lastMove: { from: last.from, to: last.to },
+          premove: null,
+          evaluation: null,
+          bestMove: null,
+          openingName: opening?.name ?? null,
+          openingEco: opening?.eco ?? null,
+        });
+        return true;
+      },
+
+      markResultRecorded: () => set({ resultRecorded: true }),
 
       setMode: (mode) => set({ mode }),
 
@@ -349,6 +394,7 @@ export const useGameStore = create<GameState & GameActions>()(
           isStalemate: state.isStalemate,
           isDraw: state.isDraw,
           result: state.result || null,
+          resultRecorded: false,
           lastMove:
             state.history.length > 0
               ? {
@@ -477,3 +523,11 @@ export const useGameStore = create<GameState & GameActions>()(
     }
   )
 );
+
+// Keep the unfinished game in localStorage. It has its own key, written only when
+// the moves change, so another tab changing a setting can't overwrite it.
+useGameStore.subscribe((state, previous) => {
+  if (state.history === previous.history || state.mode !== 'vsComputer') return;
+  if (state.history.length === 0 || state.isGameOver) clearSavedGame();
+  else saveGame(state.history, state.playerColor);
+});

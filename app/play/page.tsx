@@ -126,6 +126,9 @@ export default function PlayPage() {
     evaluation,
     openingName,
     openingEco,
+    resultRecorded,
+    markResultRecorded,
+    resumeSavedGame,
     setMode,
     setPlayerColor,
     setComputerElo,
@@ -177,8 +180,8 @@ export default function PlayPage() {
       /* ignore */
     }
   }, []);
-  // Guard so a finished game is persisted to history exactly once.
-  const savedGameRef = useRef(false);
+  // Length of the game when it was picked up again after a reload.
+  const [resumedAt, setResumedAt] = useState<number | null>(null);
   // Track the FEN the computer last attempted to move from, so a failed engine
   // reply (illegal move / dead worker) can't loop the move-trigger effect.
   const computerLastFenRef = useRef<string | null>(null);
@@ -201,8 +204,12 @@ export default function PlayPage() {
   useEffect(() => {
     startSession();
     if (mode === 'free') {
-      setMode('vsComputer');
-      newGame();
+      if (resumeSavedGame()) {
+        setResumedAt(useGameStore.getState().history.length);
+      } else {
+        setMode('vsComputer');
+        newGame();
+      }
     }
     initEngine().then(setEngineReady);
     // Run once on mount.
@@ -259,18 +266,15 @@ export default function PlayPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fen, liveAnalysis, engineReady, isThinking, turn, playerColor, isGameOver]);
 
-  // Reset the save guard whenever a fresh game is in progress.
   useEffect(() => {
-    if (!isGameOver) {
-      savedGameRef.current = false;
-      setGameOverDismissed(false);
-    }
+    if (!isGameOver) setGameOverDismissed(false);
   }, [isGameOver]);
 
-  // Record game result (stats) and persist the game to history — once.
+  // Record game result (stats) and persist the game to history, once. The flag is
+  // in the store because coming back to this page mounts it again.
   useEffect(() => {
-    if (!isGameOver || mode !== 'vsComputer' || savedGameRef.current) return;
-    savedGameRef.current = true;
+    if (!isGameOver || mode !== 'vsComputer' || resultRecorded) return;
+    markResultRecorded();
 
     let gameResult: 'win' | 'loss' | 'draw' = 'draw';
     if (isCheckmate) {
@@ -291,6 +295,8 @@ export default function PlayPage() {
       });
     }
   }, [
+    resultRecorded,
+    markResultRecorded,
     isGameOver,
     isCheckmate,
     turn,
@@ -458,6 +464,7 @@ export default function PlayPage() {
     setPlayerColor(finalColor);
     setMode('vsComputer');
     newGame();
+    setResumedAt(null);
     setEvaluation(null);
     setAnalysisResult(null);
     setShowNewGameDialog(false);
@@ -510,6 +517,9 @@ export default function PlayPage() {
       return { title: 'Thinking…', detail: `${botName(computerElo)} is choosing a move`, tone: 'neutral' };
     }
     if (isCheck) return { title: 'You’re in check', detail: 'Get your king to safety', tone: 'active' };
+    if (resumedAt === history.length) {
+      return { title: 'Your move', detail: 'Right where you left off', tone: 'active' };
+    }
     return { title: 'Your move', detail: `You’re playing ${sideName(playerColor)}`, tone: 'active' };
   };
   const plate = status();
