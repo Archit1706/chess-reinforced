@@ -1,92 +1,71 @@
-'use client';
-
-import React from 'react';
 import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Loader2, ChevronRight, Crown } from 'lucide-react';
-import { fetchFamousGames } from '@/lib/famous-games/client';
-import { useLoad } from '@/hooks/useLoad';
-import { LoadError } from '@/components/ui/load-error';
-import { formatTheme } from '@/lib/puzzles/lichess';
-import type { FamousGameSummary } from '@/lib/famous-games/types';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { studyGames, resultLabel } from '@/lib/famous-games/catalog';
+import { breadcrumbLd, pageMetadata } from '@/lib/seo';
+import { absoluteUrl } from '@/lib/site';
 
-function resultLabel(result: string): string {
-  if (result === '1-0') return 'White won';
-  if (result === '0-1') return 'Black won';
-  if (result === '1/2-1/2') return 'Draw';
-  return result;
-}
+export const metadata = pageMetadata({
+  title: 'Famous Chess Games to Study and Replay',
+  description:
+    'Replay the most famous chess games move by move: the Opera Game, the Immortal Game, Fischer’s Game of the Century and more, with the key moments explained.',
+  path: '/study',
+});
 
 export default function StudyPage() {
-  const { state, retry } = useLoad(fetchFamousGames);
-
-  if (state.status === 'error') return <LoadError what="the study games" onRetry={retry} />;
-  const games = state.status === 'loading' ? null : state.status === 'ok' ? state.data : [];
-
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl sm:text-4xl font-extrabold mb-2 flex items-center gap-2">
-          Study Famous Games
-        </h1>
-        <p className="text-muted-foreground">
-          Replay legendary games move by move and learn from the masters
+    <>
+      <JsonLd
+        graph={[
+          breadcrumbLd([
+            { name: 'Home', path: '/' },
+            { name: 'Famous games', path: '/study' },
+          ]),
+          {
+            '@type': 'ItemList',
+            itemListElement: studyGames.map((g, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: g.name,
+              url: absoluteUrl(`/study/${g.id}`),
+            })),
+          },
+        ]}
+      />
+      <div className="container mx-auto max-w-5xl px-4 py-8 sm:py-12">
+        <h1 className="text-4xl font-extrabold sm:text-6xl">Famous chess games</h1>
+        <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
+          Replay them one move at a time and stop at the moments that made them famous. Easiest to
+          follow first.
         </p>
-      </div>
 
-      {games === null ? (
-        <div className="py-24 flex items-center justify-center text-muted-foreground">
-          <Loader2 className="h-8 w-8 animate-spin" />
-          <span className="ml-3">Loading games…</span>
-        </div>
-      ) : games.length === 0 ? (
-        <div className="py-24 text-center text-muted-foreground">
-          No famous games available yet. Seed the database to add some.
-        </div>
-      ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {games.map((game) => (
-            <Link key={game.id} href={`/study/${game.id}`}>
-              <Card className="card-hover h-full">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="h-12 w-12 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
-                      <Crown className="h-6 w-6 text-primary-600" />
-                    </div>
-                    <Badge variant="outline">Difficulty {game.difficulty}/5</Badge>
-                  </div>
-                  <CardTitle className="text-lg mt-4">
-                    {game.white} vs {game.black}
-                  </CardTitle>
-                  <CardDescription>
-                    {[game.event, game.year].filter(Boolean).join(' · ') || 'Classic game'} ·{' '}
-                    {resultLabel(game.result)}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    {game.themes.slice(0, 3).map((t) => (
-                      <Badge key={t} variant="secondary" className="text-xs">
-                        {formatTheme(t)}
-                      </Badge>
-                    ))}
-                    {game.eco && (
-                      <Badge variant="outline" className="text-xs font-mono">
-                        {game.eco}
-                      </Badge>
-                    )}
-                  </div>
-                  <div className="flex items-center text-sm text-primary-600 font-medium">
-                    Replay game
-                    <ChevronRight className="h-4 w-4 ml-1" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+        <ol className="mt-10 border-t-2 border-foreground">
+          {studyGames.map((g) => (
+            <li key={g.id} className="border-b border-border">
+              <Link
+                href={`/study/${g.id}`}
+                className="group grid gap-x-8 gap-y-2 py-6 sm:grid-cols-[5rem_1fr]"
+              >
+                <span className="font-display text-xl font-bold text-primary-600 dark:text-primary-300">
+                  {g.year}
+                </span>
+                <span>
+                  <span className="block font-display text-2xl font-bold tracking-[-0.03em] decoration-signal decoration-4 underline-offset-8 group-hover:underline">
+                    {g.name}
+                  </span>
+                  <span className="mt-1 block text-sm font-medium">
+                    {g.white} vs {g.black}, {g.event}. {resultLabel(g.result)}.
+                  </span>
+                  <span className="mt-2 block max-w-[65ch] text-muted-foreground">
+                    {g.description}
+                  </span>
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
-      )}
-    </div>
+        </ol>
+      </div>
+      <SiteFooter />
+    </>
   );
 }

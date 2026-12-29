@@ -21,6 +21,7 @@ import {
   Eye,
 } from 'lucide-react';
 import { framesFromMoves } from './lessonDemos';
+import { numberedLine } from '@/lib/lessons/line';
 import { boardTheme } from '@/lib/board-theme';
 
 const BOARD_STYLE = {
@@ -116,6 +117,7 @@ export function LessonBoard({
   return (
     <AnimatedBoard
       frames={resolvedFrames}
+      line={moves && !frames?.length ? numberedLine(fen, moves) : []}
       orientation={orientation}
       autoPlay={autoPlay}
       caption={caption}
@@ -127,6 +129,7 @@ export function LessonBoard({
 
 function AnimatedBoard({
   frames,
+  line,
   orientation,
   autoPlay,
   caption,
@@ -134,6 +137,8 @@ function AnimatedBoard({
   className,
 }: {
   frames: string[];
+  /** The moves as text, one entry per frame after the first. */
+  line: string[];
   orientation: 'white' | 'black';
   autoPlay: boolean;
   caption?: string;
@@ -194,6 +199,24 @@ function AnimatedBoard({
             {index + 1}/{frames.length}
           </span>
         </div>
+      )}
+      {line.length > 0 && (
+        <p className="mt-2 flex flex-wrap justify-center gap-x-1.5 gap-y-0.5 font-mono text-sm">
+          {line.map((move, i) => (
+            <button
+              key={i}
+              type="button"
+              onClick={() => { setPlaying(false); setIndex(i + 1); }}
+              aria-current={index === i + 1 ? 'step' : undefined}
+              className={cn(
+                'px-1 hover:bg-muted',
+                index === i + 1 && 'bg-signal text-ink hover:bg-signal'
+              )}
+            >
+              {move}
+            </button>
+          ))}
+        </p>
       )}
       {caption && (
         <figcaption className="mt-2 text-center text-sm text-muted-foreground max-w-[420px]">

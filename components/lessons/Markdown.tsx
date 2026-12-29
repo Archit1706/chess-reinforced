@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { LessonBoard } from './LessonBoard';
 import { QuizBlock } from './QuizBlock';
@@ -9,7 +10,7 @@ import { parseChessBlock, parseQuizBlock } from '@/lib/lessons/blocks';
  *
  * Supports the subset the lessons use — h1/h2/h3 headings, unordered AND
  * ordered lists, pipe tables, paragraphs, **bold**, *italic*, `inline code`,
- * and a ```chess fenced block that embeds an interactive/animated board.
+ * [internal links](/path), and a ```chess fenced block that embeds an interactive/animated board.
  * Renders to React elements (no dangerouslySetInnerHTML), so there's no XSS
  * surface.
  *
@@ -31,7 +32,7 @@ import { parseChessBlock, parseQuizBlock } from '@/lib/lessons/blocks';
 
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   // Bold must precede italic in the alternation so ** isn't eaten as two *.
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g).filter(Boolean);
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\(\/[^)\s]*\))/g).filter(Boolean);
   return parts.map((part, i) => {
     const key = `${keyPrefix}-${i}`;
     if (/^\*\*[^*]+\*\*$/.test(part)) {
@@ -45,6 +46,18 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
         <code key={key} className="rounded bg-muted px-1 py-0.5 font-mono text-sm">
           {part.slice(1, -1)}
         </code>
+      );
+    }
+    const link = part.match(/^\[([^\]]+)\]\((\/[^)\s]*)\)$/);
+    if (link) {
+      return (
+        <Link
+          key={key}
+          href={link[2]}
+          className="font-medium text-primary-600 underline decoration-1 underline-offset-4 hover:decoration-2 dark:text-primary-300"
+        >
+          {link[1]}
+        </Link>
       );
     }
     return <React.Fragment key={key}>{part}</React.Fragment>;

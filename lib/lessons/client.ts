@@ -3,12 +3,9 @@
  */
 
 import { loadJson } from '@/lib/load';
-import type { LessonDetail, ModuleDTO } from './types';
+import type { ModuleDTO } from './types';
 
 export const fetchModules = () => loadJson<ModuleDTO[]>('/api/lessons');
-
-export const fetchLesson = (slug: string) =>
-  loadJson<LessonDetail>(`/api/lessons/${encodeURIComponent(slug)}`);
 
 /** Persist completion; returns the new completed state, or null on failure. */
 export async function setLessonComplete(
