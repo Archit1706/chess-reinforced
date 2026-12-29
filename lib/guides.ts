@@ -3,7 +3,7 @@ import { guides, type Guide } from '@/prisma/content/guides';
 export { guides };
 export type { Guide };
 
-export const GUIDE_GROUPS: Guide['group'][] = ['Start here', 'Rules', 'Openings', 'Get better'];
+export const GUIDE_GROUPS: Guide['group'][] = ['Start here', 'Rules', 'Openings', 'Get better', 'About chess'];
 
 export const guidePath = (slug: string) => `/guides/${slug}`;
 
