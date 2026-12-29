@@ -33,9 +33,10 @@ chess.js, so run `npm test` after editing content (in `prisma/content/`).
 ## Architecture
 
 Next.js 15 (React 19) **App Router**, TypeScript, Tailwind. The app is effectively a **client-side
-single-player application**: every page under `app/` is a `'use client'` component, and all
-real state lives in browser-side Zustand stores persisted to `localStorage`. Understand this
-before assuming server/DB involvement.
+single-player application**: all real state lives in browser-side Zustand stores persisted to `localStorage`. The reading pages
+(lessons, guides, study, puzzle sets) are **server components built from content files**, wrapping
+client parts for boards and progress; see "Search engines and AI readers". Play, analysis, games,
+dashboard and settings are client pages.
 
 ### State: Zustand is the runtime source of truth (`store/`)
 - **`game-store.ts`** — the chess game. Holds a live `chess.js` `Chess` instance (NOT persisted)
@@ -139,7 +140,7 @@ locally before any keys exist.
   user when available, else the guest.
 
 ### Lessons — wired (DB → API → client)
-`Module`/`Lesson` content (`prisma/content/lessons.ts`) is seeded by `prisma/seed.ts` and served from the DB:
+`Module`/`Lesson` content (`prisma/content/lessons.ts`) is rendered from the files and also seeded by `prisma/seed.ts`, which progress rows refer to:
 - **`lib/lessons/repository.ts`** — `getModulesWithProgress`, `getLessonBySlug`, and
   `setLessonCompleted` (upserts a `LessonProgress` row per (user, lesson), joining completion
   state into the module/lesson DTOs).
@@ -168,16 +169,16 @@ locally before any keys exist.
   before committing (illegal moves silently break the board). `npm test` does this: it replays every
   move list and challenge solution, and rejects interactive boards that load already over or in an
   illegal position.
-- Pages: `app/lessons/page.tsx` (real modules + progress) and
-  `app/lessons/[module]/[lesson]/page.tsx` (markdown + a persistent "mark complete" toggle that
+- Pages: `app/lessons/page.tsx` (→ `LessonsIndex`) and
+  `app/lessons/[module]/[lesson]/page.tsx` (→ `LessonView`: markdown + a persistent "mark complete" toggle that
   also feeds the streak via `recordLessonCompleted`).
 
-### Famous games — wired (DB → API → client)
-Seeded `FamousGame` rows power a study mode (currently 5: Immortal Game, Game of the Century, Opera
+### Famous games
+A study mode for annotated games (currently 5: Immortal Game, Game of the Century, Opera
 Game, Evergreen Game, Réti–Tartakower). To add more, append to
-`prisma/content/famous-games.ts`; `npm test` validates each PGN.
+`prisma/content/famous-games.ts` and its story to `famous-game-notes.ts`; `npm test` validates each PGN.
 - **`lib/famous-games/repository.ts`** + **`app/api/famous-games`** (list) and
-  **`app/api/famous-games/[id]`** (detail with PGN).
+  **`app/api/famous-games/[id]`** (detail with PGN); the pages read the content files instead.
 - **`components/chess/GameViewer.tsx`** — a self-contained PGN replay board (parses with chess.js,
   precomputes per-ply FENs; button/keyboard/click navigation), decoupled from the game store.
 - Pages `app/study/page.tsx` (browse) and `app/study/[id]/page.tsx` (replay); reachable via the
@@ -242,6 +243,26 @@ Achievements are computed client-side from real `user.stats`.
   is a material-swing heuristic (an even trade is deliberately NOT flagged). It only speaks on
   notable events (blunder, big capture, check, undo, castle, promotion, game start/end, occasional
   lead nudge), never every move.
+
+### Search engines and AI readers
+Every page's text must be in the server HTML, because crawlers and most AI agents don't run JavaScript.
+- **Content comes from files, not the DB**: `lib/lessons/catalog.ts`, `lib/famous-games/catalog.ts` and
+  `lib/guides.ts` read `prisma/content/`; pages are static (`dynamicParams = false`). The database only
+  adds lesson progress, fetched in the browser and merged with `withProgress`.
+- **Guides** (`prisma/content/guides.ts` → `/guides/<slug>`): answers to commonly searched questions, in
+  lesson Markdown plus `[text](/path)` links, with FAQs. Bump `updated` when you change one.
+- **Puzzle sets** (`prisma/content/puzzle-themes.ts` → `/puzzles/<slug>`): picked from the bundled CSV at
+  build time by `lib/puzzles/collections.ts`.
+- **Metadata**: use `pageMetadata()` (`lib/seo.ts`) on every public page. Next.js replaces `openGraph`
+  whole instead of merging, and a canonical in the root layout would mark every page as the home page.
+  Every lesson needs an entry in `prisma/content/lesson-seo.ts`. JSON-LD goes through `<JsonLd>`.
+- **Text versions**: `lib/text-export.ts` writes boards out as FEN, moves and answers for `<page>.md`
+  (rewritten to `app/md`), `/llms.txt` and `/llms-full.txt`.
+- **Share images**: `app/og/[section]/[slug]`, drawn at build time. `public/og.png` is for the rest.
+- **Icons**: edit the crown in `scripts/build-icons.mjs`, run it, and match `app/icon.svg` and `Logo.tsx`.
+- **`middleware.ts` runs on `/api` only.** On pages, Clerk's development keys redirect every visitor
+  without a cookie, crawlers included, to clerk.accounts.dev, which keeps the site out of search.
+- `tests/seo.test.ts` checks title and description lengths, internal links, sets and text versions.
 
 ### Visual design
 A printed tournament poster: ultramarine flood, marigold `signal` used like a last-move highlight,

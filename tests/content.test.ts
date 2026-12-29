@@ -9,10 +9,13 @@ import { describe, expect, it } from 'vitest';
 import { LESSON_DEMOS } from '@/components/lessons/lessonDemos';
 import { parseChessBlock, parseQuizBlock } from '@/lib/lessons/blocks';
 import { parseLichessCsvRow } from '@/lib/puzzles/lichess';
+import { guides } from '@/prisma/content/guides';
 import { famousGames } from '@/prisma/content/famous-games';
 import { modules } from '@/prisma/content/lessons';
 
 const lessons = modules.flatMap((m) => m.lessons);
+// Guides use the same boards and quizzes, so they get the same checks.
+const documents = [...lessons, ...guides];
 
 function fencedBlocks(markdown: string, lang: string): string[] {
   const pattern = new RegExp('^```' + lang + '\\n([\\s\\S]*?)^```', 'gm');
@@ -48,7 +51,7 @@ describe('lesson curriculum', () => {
 
   it('accepts every mating move in a find-the-mate challenge', () => {
     const rejected: string[] = [];
-    for (const lesson of lessons) {
+    for (const lesson of documents) {
       for (const block of fencedBlocks(lesson.content, 'chess').map(parseChessBlock)) {
         if (!block.solution?.some((m) => m.endsWith('#'))) continue;
         const game = block.fen ? new Chess(block.fen) : new Chess();
@@ -64,7 +67,7 @@ describe('lesson curriculum', () => {
     expect(rejected).toEqual([]);
   });
 
-  describe.each(lessons.map((l) => [l.slug, l.content] as const))('%s', (_slug, content) => {
+  describe.each(documents.map((l) => [l.slug, l.content] as const))('%s', (_slug, content) => {
     it('has playable chess blocks', () => {
       for (const body of fencedBlocks(content, 'chess')) {
         const block = parseChessBlock(body);
