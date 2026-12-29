@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { TrainerLine } from '@/lib/openings/types';
-import { lineState, nextLine, readProgress, saveRun, type OpeningProgress } from '@/lib/openings/progress';
+import { lineState, nextLine } from '@/lib/openings/progress';
 import { cn } from '@/lib/utils';
+import { useOpeningStore } from '@/store/opening-store';
 import { useUserStore } from '@/store/user-store';
 import { LineDrill, type Phase } from './LineDrill';
 
@@ -14,34 +15,39 @@ const LABEL = { new: 'New', learned: 'Learned', due: 'Repeat' } as const;
 /** See each move with its reason, then play the line from memory. */
 export function OpeningTrainer({ lines, side }: { lines: TrainerLine[]; side: 'w' | 'b' }) {
   const startSession = useUserStore((s) => s.startSession);
-  const [progress, setProgress] = useState<OpeningProgress>({});
+  const { progress, refresh, record } = useOpeningStore();
   const [now, setNow] = useState(0);
   const [run, setRun] = useState<{ index: number; phase: Phase; n: number }>({ index: 0, phase: 'learn', n: 0 });
   const [clean, setClean] = useState(true);
+  /** Once the reader is under way, progress arriving from the account mustn't switch lines. */
+  const started = useRef(false);
   const line = lines[run.index];
 
   /** Known lines go straight to the test. */
-  const open = (index: number, saved = progress, phase?: Phase) => {
-    const known = lineState(saved[lines[index].id], Date.now()) !== 'new';
+  const open = (index: number, phase?: Phase) => {
+    started.current = true;
+    const known = lineState(progress[lines[index].id], Date.now()) !== 'new';
     setRun((r) => ({ index, phase: phase ?? (known ? 'test' : 'learn'), n: r.n + 1 }));
   };
 
-  // Progress is only in this browser, so it arrives after the first render.
   useEffect(() => {
     startSession();
-    const saved = readProgress();
-    setProgress(saved);
+    refresh();
+  }, [startSession, refresh]);
+
+  // Progress comes after the first render: from this browser, then from the account.
+  useEffect(() => {
     setNow(Date.now());
-    const index = nextLine(lines.map((l) => l.id), saved, Date.now());
-    const known = lineState(saved[lines[index].id], Date.now()) !== 'new';
-    if (index > 0 || known) setRun({ index, phase: known ? 'test' : 'learn', n: 1 });
-  }, [lines, startSession]);
+    if (started.current) return;
+    const index = nextLine(lines.map((l) => l.id), progress, Date.now());
+    const phase = lineState(progress[lines[index].id], Date.now()) === 'new' ? 'learn' : 'test';
+    setRun((r) => (r.index === index && r.phase === phase ? r : { index, phase, n: r.n + 1 }));
+  }, [lines, progress]);
 
   const finished = (wasClean: boolean) => {
     setClean(wasClean);
     if (run.phase === 'learn') return;
-    setProgress(saveRun(line.id, wasClean));
-    setNow(Date.now());
+    record(line.id, wasClean);
   };
 
   const upNext = nextLine(lines.map((l) => l.id), progress, now);
@@ -50,16 +56,16 @@ export function OpeningTrainer({ lines, side }: { lines: TrainerLine[]; side: 'w
   const primary = 'h-11 flex-1 px-3';
   const next =
     run.phase === 'learn' ? (
-      <Button className={primary} onClick={() => open(run.index, progress, 'test')}>
+      <Button className={primary} onClick={() => open(run.index, 'test')}>
         Test me
         <ChevronRight className="ml-1 h-4 w-4" />
       </Button>
     ) : !clean ? (
       <>
-        <Button className={primary} onClick={() => open(run.index, progress, 'test')}>
+        <Button className={primary} onClick={() => open(run.index, 'test')}>
           Try again
         </Button>
-        <Button variant="outline" className={primary} onClick={() => open(run.index, progress, 'learn')}>
+        <Button variant="outline" className={primary} onClick={() => open(run.index, 'learn')}>
           Show me the moves
         </Button>
       </>
@@ -70,7 +76,7 @@ export function OpeningTrainer({ lines, side }: { lines: TrainerLine[]; side: 'w
             Next: {lines[upNext].name}
           </Button>
         )}
-        <Button variant="outline" className={primary} onClick={() => open(run.index, progress, 'test')}>
+        <Button variant="outline" className={primary} onClick={() => open(run.index, 'test')}>
           <RotateCcw className="mr-2 h-4 w-4" />
           Play it again
         </Button>
@@ -83,8 +89,11 @@ export function OpeningTrainer({ lines, side }: { lines: TrainerLine[]; side: 'w
       line={line}
       side={side}
       phase={run.phase}
+      onStarted={() => {
+        started.current = true;
+      }}
       onFinished={finished}
-      onRestart={() => open(run.index, progress, run.phase)}
+      onRestart={() => open(run.index, run.phase)}
       next={next}
     >
       <div>

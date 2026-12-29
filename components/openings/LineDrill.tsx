@@ -21,6 +21,8 @@ interface Props {
   line: TrainerLine;
   side: 'w' | 'b';
   phase: Phase;
+  /** The reader has tried a move. */
+  onStarted: () => void;
   /** Called once when the last move is played. `clean` means no slip and no hint. */
   onFinished: (clean: boolean) => void;
   onRestart: () => void;
@@ -30,7 +32,7 @@ interface Props {
 }
 
 /** One pass through one line. The parent remounts it (by `key`) to start again. */
-export function LineDrill({ line, side, phase, onFinished, onRestart, next, children }: Props) {
+export function LineDrill({ line, side, phase, onStarted, onFinished, onRestart, next, children }: Props) {
   const [ply, setPly] = useState(0);
   const [missed, setMissed] = useState<string | null>(null);
   const [misses, setMisses] = useState(0);
@@ -60,6 +62,7 @@ export function LineDrill({ line, side, phase, onFinished, onRestart, next, chil
 
   const onMove = (from: Square, to: Square, promotion?: PieceSymbol): boolean => {
     if (!wanted) return false;
+    onStarted();
     if (from === wanted.from && to === wanted.to) {
       play();
       if (ply === moves.length - 1) {

@@ -1,7 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openingLines, openings } from '@/lib/openings/lines';
-import { afterRun, lineState, nextLine, readProgress, saveRun } from '@/lib/openings/progress';
+import { afterRun, lineState, mergeServer, nextLine, readProgress, unsentLines, writeProgress, type SyncedLine } from '@/lib/openings/progress';
+import { parseLines } from '@/lib/openings/repository';
 import { numbered } from '@/lib/openings/types';
+import { useOpeningStore } from '@/store/opening-store';
+import { useUserStore } from '@/store/user-store';
+
+vi.mock('@/lib/db', () => ({ prisma: {} }));
 
 const DAY = 86_400_000;
 
@@ -41,9 +46,9 @@ describe('opening progress', () => {
 
   it('waits longer after each clean run and starts again after a slip', () => {
     let p = afterRun(undefined, true, 0);
-    expect(p).toEqual({ level: 1, due: DAY });
+    expect(p).toMatchObject({ level: 1, due: DAY });
     p = afterRun(p, true, DAY);
-    expect(p).toEqual({ level: 2, due: 4 * DAY });
+    expect(p).toMatchObject({ level: 2, due: 4 * DAY });
     expect(afterRun(p, true, 2 * DAY)).toEqual(p); // early repeat
     expect(lineState(p, 2 * DAY)).toBe('learned');
     expect(lineState(p, 4 * DAY)).toBe('due');
@@ -60,8 +65,96 @@ describe('opening progress', () => {
 
   it('survives damaged storage', () => {
     localStorage.setItem('chess-openings', '{"a":5,"b":{"level":1,"due":2}}');
-    expect(Object.keys(readProgress())).toEqual(['b']);
+    expect(Object.keys(readProgress('guest'))).toEqual(['b']);
     localStorage.setItem('chess-openings', '{oops');
-    expect(saveRun('a', true).a.level).toBe(1);
+    expect(readProgress('guest')).toEqual({});
+  });
+});
+
+describe('account sync', () => {
+  const run = (level: number, at: number, unsent = true) => ({ level, due: at + DAY, at, ...(unsent && { unsent }) });
+  const wire = (id: string, level: number, at: number): SyncedLine => ({ id, level, due: at + DAY, at });
+
+  beforeEach(() => localStorage.clear());
+
+  it('moves lines learned before signing in into the account, once', () => {
+    localStorage.setItem('chess-openings', JSON.stringify({ a: { level: 2, due: 9 }, b: run(1, 50) }));
+    writeProgress('anna', { b: run(3, 99, false) });
+    const own = readProgress('anna');
+    expect(own.a).toEqual({ level: 2, due: 9, at: 0, unsent: true });
+    expect(own.b.level).toBe(3);
+    expect(readProgress('guest')).toEqual({});
+    expect(readProgress('ben')).toEqual({});
+  });
+
+  it('lets the latest run win and keeps one finished meanwhile', () => {
+    const local = { a: run(1, 10), b: run(1, 30), gone: run(1, 5), mine: run(1, 70) };
+    const sent = [wire('a', 1, 10), wire('b', 1, 20), wire('gone', 1, 5)];
+    const merged = mergeServer(local, [wire('a', 4, 40), wire('b', 1, 20), wire('c', 2, 1)], sent);
+    expect(merged.a).toEqual({ level: 4, due: 40 + DAY, at: 40 });
+    expect(merged.c.level).toBe(2);
+    expect(unsentLines(merged).map((l) => l.id)).toEqual(['b', 'mine']);
+  });
+
+  it('accepts only known lines and believable times', () => {
+    const now = 1000 * DAY;
+    const ok = { id: 'caro-kann/advance', level: 2, due: now, at: now };
+    expect(parseLines([ok, ok, { ...ok, id: 'x/y' }, { ...ok, level: 'a' }, null, 5], now)).toEqual([ok]);
+    expect(parseLines([{ ...ok, at: now * 9, due: now * 9 }], now)[0]).toMatchObject({ at: now, due: now + 61 * DAY });
+    expect(parseLines('x', now)).toEqual([]);
+  });
+
+  describe('store', () => {
+    let status = 200;
+    let bodies: { owner: string; lines: SyncedLine[] }[];
+    const account = new Map<string, SyncedLine>();
+    const store = () => useOpeningStore.getState();
+
+    beforeEach(() => {
+      status = 200;
+      bodies = [];
+      account.clear();
+      vi.stubGlobal('fetch', async (_: string, init?: RequestInit) => {
+        if (!init?.method) return new Response('{}', { status: 401 });
+        const body = JSON.parse(String(init.body));
+        bodies.push(body);
+        if (status !== 200) return new Response('{}', { status });
+        for (const l of body.lines) account.set(l.id, l);
+        return new Response(JSON.stringify({ lines: [...account.values()] }));
+      });
+      useUserStore.setState({ user: { id: 'anna' } as never, sessionKnown: true });
+      useOpeningStore.setState({ progress: {} });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('keeps a run until the account has it', async () => {
+      status = 503; // the table isn't there yet
+      store().record('a', true);
+      await store().sync();
+      expect(unsentLines(readProgress('anna'))).toHaveLength(1);
+      status = 200;
+      await store().sync({ onlyUnsent: true });
+      expect(unsentLines(readProgress('anna'))).toHaveLength(0);
+      const calls = bodies.length;
+      await store().sync({ onlyUnsent: true });
+      expect(bodies).toHaveLength(calls);
+    });
+
+    it('shows what another browser learned', async () => {
+      account.set('b', wire('b', 2, 5));
+      await store().sync();
+      expect(store().progress.b.level).toBe(2);
+    });
+
+    it('never sends a guest’s lines, or anyone’s before the session is known', async () => {
+      useUserStore.setState({ user: { id: 'guest' } as never });
+      store().record('a', true);
+      await store().sync();
+      vi.stubEnv('NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY', 'pk');
+      useUserStore.setState({ user: { id: 'anna' } as never, sessionKnown: false });
+      await store().sync();
+      vi.unstubAllEnvs();
+      expect(bodies).toHaveLength(0);
+    });
   });
 });

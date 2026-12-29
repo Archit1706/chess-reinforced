@@ -48,6 +48,7 @@ model User {
   puzzleReviews  PuzzleReview[]
   dailyActivity  DailyActivity[]
   puzzleRushScores PuzzleRushScore[]
+  openingProgress OpeningProgress[]
 
   @@index([username])
 }
@@ -265,6 +266,19 @@ model PuzzleRushScore {
   score     Int
 
   @@index([userId, mode, score])
+}
+
+// Opening trainer: how well an account knows a line. Guests keep theirs in the browser.
+model OpeningProgress {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  lineId    String   // "<opening slug>/<line id>" from prisma/content/openings.ts
+
+  level     Int      // Clean runs in a row, 0 after a slip
+  dueAt     DateTime // When to repeat it
+  playedAt  DateTime // The latest run wins when two browsers disagree
+
+  @@id([userId, lineId])
 }
 
 // Famous games for study mode
