@@ -3,8 +3,8 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Chess, Square, PieceSymbol } from 'chess.js';
 import { ChessBoard } from './ChessBoard';
+import { StatusPlate, type PlateTone } from './StatusPlate';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { parseUciMove } from '@/lib/chess';
 import { playSound } from '@/lib/sound';
@@ -14,7 +14,6 @@ import {
   X,
   RotateCcw,
   ChevronRight,
-  Zap,
 } from 'lucide-react';
 
 interface PuzzleBoardProps {
@@ -27,8 +26,15 @@ interface PuzzleBoardProps {
   onSkip?: () => void;
   showRating?: boolean;
   showHintButton?: boolean;
+  showRetryButton?: boolean;
+  /** Small line on the status plate, e.g. the name of the puzzle mode. */
+  label?: React.ReactNode;
+  /** Readout on the right of the status plate, e.g. the rush clock. */
+  readout?: React.ReactNode;
+  /** Extra content under the controls. */
+  children?: React.ReactNode;
   /**
-   * When true (default), the solved banner auto-advances via `onSkip` after
+   * When true (default), the solved message auto-advances via `onSkip` after
    * AUTO_ADVANCE_MS. Set to `false` for slow-review modes (spaced repetition,
    * daily) where you want the user to sit with the final position and click
    * Next manually.
@@ -40,9 +46,9 @@ interface PuzzleBoardProps {
 type PuzzleState = 'playing' | 'correct' | 'incorrect' | 'solved';
 
 // How long the winning move stays on the board (green flash) before the
-// "Solved!" panel appears — so the move is visible, not snapped away instantly.
+// next step is offered — so the move is visible, not snapped away instantly.
 const SOLVE_REVEAL_MS = 700;
-// How long the solved banner stays visible before auto-advancing (only when
+// How long the solved message stays visible before auto-advancing (only when
 // `onSkip` is supplied — i.e. there's somewhere to advance to).
 const AUTO_ADVANCE_MS = 1800;
 // How long the opponent's in-between reply waits, so the user can follow it.
@@ -62,6 +68,10 @@ export function PuzzleBoard({
   onSkip,
   showRating = true,
   showHintButton = true,
+  showRetryButton = true,
+  label,
+  readout,
+  children,
   autoAdvance = true,
   className,
 }: PuzzleBoardProps) {
@@ -120,7 +130,7 @@ export function PuzzleBoard({
   // puzzle.
   const [playerColor] = useState<'w' | 'b'>(() => game.turn());
 
-  // Auto-advance once the solved banner has been visible for AUTO_ADVANCE_MS —
+  // Auto-advance once the solved message has been visible for AUTO_ADVANCE_MS —
   // but only when there's a "next" to advance to (`onSkip` provided) AND the
   // caller opted into auto-advance (`autoAdvance`). Review-style modes turn
   // this off so the user studies the final position and clicks Next manually.
@@ -135,15 +145,6 @@ export function PuzzleBoard({
       timers.delete(id);
     };
   }, [puzzleState, onSkip, autoAdvance, safeTimeout]);
-
-  // Make the first move (opponent's move) to set up the puzzle
-  useEffect(() => {
-    if (moves.length > 0 && moveIndex === 0) {
-      // In puzzles, the first position already includes the opponent's last move
-      // The player needs to find the best response
-      // Sometimes puzzles start with the opponent's move that we need to show first
-    }
-  }, [moves, moveIndex]);
 
   // Handle user move
   const handleMove = useCallback(
@@ -280,63 +281,44 @@ export function PuzzleBoard({
     };
   };
 
-  // Get feedback colors
-  const getFeedbackStyles = () => {
-    if (puzzleState === 'correct') {
-      return { backgroundColor: 'rgba(34, 197, 94, 0.3)' };
+  const side = playerColor === 'w' ? 'White' : 'Black';
+  const finished = puzzleState === 'solved' || (puzzleState === 'correct' && moveIndex >= moves.length - 1);
+
+  const plate = (): { title: string; detail: string; tone: PlateTone } => {
+    if (finished) {
+      const slips = [
+        hintsUsed > 0 && `${hintsUsed} hint${hintsUsed === 1 ? '' : 's'}`,
+        wrongAttempts > 0 && `${wrongAttempts} wrong ${wrongAttempts === 1 ? 'try' : 'tries'}`,
+      ].filter(Boolean);
+      return {
+        title: 'Solved!',
+        detail: slips.length > 0 ? `With ${slips.join(' and ')}` : 'First try, no hints',
+        tone: 'right',
+      };
     }
-    if (puzzleState === 'incorrect') {
-      return { backgroundColor: 'rgba(239, 68, 68, 0.3)' };
-    }
-    return {};
+    if (puzzleState === 'correct') return { title: 'Correct!', detail: 'Now watch the reply', tone: 'right' };
+    if (puzzleState === 'incorrect') return { title: 'Not that one', detail: 'Have another look', tone: 'wrong' };
+    return {
+      title: `${side} to move`,
+      detail:
+        moveIndex > 0
+          ? 'Keep going, find the next move'
+          : moves.length > 2
+            ? 'Find the best moves'
+            : 'Find the best move',
+      tone: 'active',
+    };
   };
 
+  const feedback = finished || puzzleState === 'correct' ? 'right' : puzzleState === 'incorrect' ? 'wrong' : null;
+
   return (
-    <div className={cn('space-y-4', className)}>
-      {/* Puzzle info */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {showRating && rating && (
-            <Badge variant="outline" className="font-mono">
-              <Zap className="h-3 w-3 mr-1" />
-              {rating}
-            </Badge>
-          )}
-          {themes && themes.length > 0 && (
-            <div className="flex gap-1">
-              {themes.slice(0, 2).map((theme) => (
-                <Badge key={theme} variant="secondary" className="text-xs">
-                  {theme}
-                </Badge>
-              ))}
-            </div>
-          )}
-        </div>
+    <div className={cn('board-stage', className)}>
+      <StatusPlate className="stage-head" label={label} action={readout} {...plate()} />
 
-        <Badge
-          variant={
-            puzzleState === 'solved'
-              ? 'success'
-              : puzzleState === 'incorrect'
-              ? 'destructive'
-              : 'secondary'
-          }
-        >
-          {playerColor === 'w' ? 'White' : 'Black'} to play
-        </Badge>
-      </div>
-
-      {/* Explicit instruction so the goal is always clear */}
-      {puzzleState === 'playing' && (
-        <p className="text-sm text-muted-foreground -mt-2">
-          Find the best move for {playerColor === 'w' ? 'White' : 'Black'}
-          {moves.length > 2 ? ' — there’s more than one move to find.' : '.'}
-        </p>
-      )}
-
-      {/* Chess board with feedback overlay */}
-      <div className="relative">
+      <div className="stage-board relative">
         <ChessBoard
+          boardWidth={800}
           customFen={currentFen}
           interactive={puzzleState === 'playing'}
           onMove={handleMove}
@@ -356,116 +338,69 @@ export function PuzzleBoard({
           }}
         />
 
-        {/* Feedback overlay */}
-        {(puzzleState === 'correct' || puzzleState === 'incorrect') && (
+        {/* Right/wrong frame: leaves the pieces visible so the move can be seen. */}
+        {feedback && (
           <div
+            aria-hidden
             className={cn(
-              'absolute inset-0 flex items-center justify-center pointer-events-none',
-              'animate-in fade-in zoom-in-95 duration-200'
-            )}
-            style={getFeedbackStyles()}
-          >
-            {puzzleState === 'correct' && (
-              <div className="flex items-center gap-2 bg-green-500 text-white px-5 py-3 rounded-full shadow-lg">
-                <Check className="h-7 w-7" />
-                <span className="text-lg font-bold">Correct!</span>
-              </div>
-            )}
-            {puzzleState === 'incorrect' && (
-              <div className="flex items-center gap-2 bg-red-500 text-white px-5 py-3 rounded-full shadow-lg">
-                <X className="h-7 w-7" />
-                <span className="text-lg font-bold">Try again</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Solved banner — translucent, keeps the board visible so the user
-            sees the winning move land. Auto-advances if onSkip is provided. */}
-        {puzzleState === 'solved' && (
-          <div
-            className={cn(
-              'absolute top-2 left-2 right-2 z-10 rounded-lg p-3 shadow-xl backdrop-blur',
-              'flex items-center justify-between gap-3 flex-wrap',
-              'bg-green-500/90 text-white',
-              'animate-in slide-in-from-top-2 fade-in duration-300'
+              'pointer-events-none absolute inset-0 border-[6px] animate-in fade-in duration-150',
+              feedback === 'right' ? 'border-green-600' : 'border-red-600'
             )}
           >
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="rounded-full bg-white/20 p-1 shrink-0">
-                <Check className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <div className="font-bold leading-tight">
-                  {hintsUsed === 0 && wrongAttempts === 0
-                    ? 'Puzzle solved — first try!'
-                    : 'Puzzle solved!'}
-                </div>
-                {(hintsUsed > 0 || wrongAttempts > 0) && (
-                  <div className="text-xs opacity-90 leading-tight">
-                    {[
-                      hintsUsed > 0 &&
-                        `${hintsUsed} hint${hintsUsed === 1 ? '' : 's'}`,
-                      wrongAttempts > 0 &&
-                        `${wrongAttempts} wrong attempt${wrongAttempts === 1 ? '' : 's'}`,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="flex gap-2 shrink-0">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleRetry}
-                className="text-white hover:bg-white/20 hover:text-white"
-              >
-                <RotateCcw className="h-4 w-4 sm:mr-1" />
-                <span className="hidden sm:inline">Retry</span>
-              </Button>
-              {onSkip && (
-                <Button
-                  size="sm"
-                  onClick={onSkip}
-                  className="bg-white text-green-700 hover:bg-white/90"
-                >
-                  Next
-                  <ChevronRight className="h-4 w-4 ml-1" />
-                </Button>
+            <span
+              className={cn(
+                'absolute right-0 top-0 flex h-10 w-10 items-center justify-center text-white',
+                feedback === 'right' ? 'bg-green-600' : 'bg-red-600'
               )}
-            </div>
+            >
+              {feedback === 'right' ? <Check className="h-6 w-6" /> : <X className="h-6 w-6" />}
+            </span>
           </div>
         )}
       </div>
 
-      {/* Controls */}
-      <div className="flex items-center justify-between">
-        {showHintButton && puzzleState === 'playing' && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleShowHint}
-            disabled={showHint}
-          >
-            <Lightbulb className="h-4 w-4 mr-2" />
-            {showHint ? 'Hint shown' : 'Show hint'}
-          </Button>
+      <div className="stage-foot flex flex-col gap-4">
+        {(showHintButton || showRetryButton || onSkip) && (
+          <div className="flex gap-2">
+            {showHintButton && puzzleState !== 'solved' && (
+              <Button
+                onClick={handleShowHint}
+                disabled={showHint || puzzleState !== 'playing'}
+                className="h-11 flex-1 bg-signal text-ink hover:bg-signal/85"
+              >
+                <Lightbulb className="mr-2 h-4 w-4" />
+                {showHint ? 'Hint shown' : 'Show hint'}
+              </Button>
+            )}
+            {showRetryButton && (
+              <Button variant="outline" onClick={handleRetry} className="h-11 flex-1">
+                <RotateCcw className="mr-2 h-4 w-4" />
+                {puzzleState === 'solved' ? 'Replay' : 'Restart'}
+              </Button>
+            )}
+            {onSkip && (
+              <Button
+                variant={puzzleState === 'solved' ? 'default' : 'outline'}
+                onClick={onSkip}
+                className="h-11 flex-1"
+              >
+                {puzzleState === 'solved' ? 'Next' : 'Skip'}
+                <ChevronRight className="ml-1 h-4 w-4" />
+              </Button>
+            )}
+          </div>
         )}
 
-        <div className="flex gap-2">
-          <Button variant="ghost" size="sm" onClick={handleRetry}>
-            <RotateCcw className="h-4 w-4 mr-2" />
-            Retry
-          </Button>
-          {onSkip && (
-            <Button variant="ghost" size="sm" onClick={onSkip}>
-              Skip
-              <ChevronRight className="h-4 w-4 ml-2" />
-            </Button>
-          )}
-        </div>
+        {((showRating && rating) || (themes && themes.length > 0)) && (
+          <p className="text-sm text-muted-foreground">
+            {showRating && rating && (
+              <span className="mr-2 font-mono font-semibold text-foreground">{rating}</span>
+            )}
+            {themes?.slice(0, 3).join(', ')}
+          </p>
+        )}
+
+        {children}
       </div>
     </div>
   );

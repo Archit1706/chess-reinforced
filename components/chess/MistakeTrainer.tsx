@@ -124,12 +124,9 @@ export function MistakeTrainer({ analysis, playerColor, startFen, className }: M
         </div>
       </div>
 
-      <p className="text-sm text-muted-foreground">
-        Find the move you should have played. {isSolved && '✓ Solved!'}
-      </p>
-
       <PuzzleBoard
         key={`mistake-${current.ply}`}
+        label="Find the move you should have played"
         fen={current.fen}
         moves={current.solution}
         showRating={false}
@@ -137,16 +134,17 @@ export function MistakeTrainer({ analysis, playerColor, startFen, className }: M
         onSolved={() => {
           setSolved((prev) => new Set(prev).add(current.ply));
         }}
-      />
-
-      {isSolved && index < puzzles.length - 1 && (
-        <div className="text-center">
-          <Button onClick={() => setIndex((i) => Math.min(puzzles.length - 1, i + 1))}>
+      >
+        {isSolved && index < puzzles.length - 1 && (
+          <Button
+            className="h-11"
+            onClick={() => setIndex((i) => Math.min(puzzles.length - 1, i + 1))}
+          >
             Next mistake
             <ChevronRight className="h-4 w-4 ml-1" />
           </Button>
-        </div>
-      )}
+        )}
+      </PuzzleBoard>
     </div>
   );
 }

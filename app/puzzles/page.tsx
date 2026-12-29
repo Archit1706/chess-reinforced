@@ -1,10 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { PuzzleBoard } from '@/components/chess';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PuzzleBoard, StatusPlate } from '@/components/chess';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useUserStore } from '@/store/user-store';
 import { cn } from '@/lib/utils';
@@ -18,21 +16,7 @@ import {
 import { formatTheme } from '@/lib/puzzles/lichess';
 import { fetchRushBest, submitRushScore } from '@/lib/puzzle-rush/client';
 import type { NormalizedPuzzle } from '@/lib/puzzles/types';
-import {
-  Flame,
-  Trophy,
-  Clock,
-  Target,
-  Zap,
-  ChevronRight,
-  Calendar,
-  BarChart3,
-  Star,
-  Loader2,
-  Play,
-  RotateCcw,
-  CheckCircle2,
-} from 'lucide-react';
+import { Calendar, Play, RotateCcw, Target, Zap } from 'lucide-react';
 
 // Rating bands so practice puzzles roughly track the user's level.
 const PRACTICE_BAND = 250;
@@ -53,6 +37,8 @@ export default function PuzzlesPage() {
   const [rushPuzzle, setRushPuzzle] = useState<NormalizedPuzzle | null>(null);
   const [loadingPractice, setLoadingPractice] = useState(false);
   const [dailyCompleted, setDailyCompleted] = useState(false);
+  // Keeps the solved daily board on screen until the user leaves the tab.
+  const [dailyOnBoard, setDailyOnBoard] = useState(false);
 
   // Theme filter for practice and the available theme list.
   const [practiceTheme, setPracticeTheme] = useState<string | null>(null);
@@ -70,6 +56,7 @@ export default function PuzzlesPage() {
   const [rushScore, setRushScore] = useState(0);
   const [rushBestScore, setRushBestScore] = useState(0);
   const [rushNewBest, setRushNewBest] = useState(false);
+  const [rushFinished, setRushFinished] = useState(false);
 
   // Per-puzzle timing for attempt logging.
   const puzzleStartRef = useRef<number>(Date.now());
@@ -143,6 +130,7 @@ export default function PuzzlesPage() {
   const endRush = useCallback(
     (finalScore: number) => {
       setRushActive(false);
+      setRushFinished(true);
       const localBest = recordPuzzleRushScore(RUSH_MODE, finalScore);
       setRushNewBest(finalScore > 0 && finalScore >= localBest && finalScore > rushBestScore);
       setRushBestScore((prev) => Math.max(prev, localBest));
@@ -181,6 +169,7 @@ export default function PuzzlesPage() {
     // Count the daily only once per UTC day — guard against re-farming via reload/retry.
     if (dailyCompleted) return;
     logAttempt(dailyPuzzle, true);
+    setDailyOnBoard(true);
     setDailyCompleted(true);
     try {
       localStorage.setItem(DAILY_DONE_KEY, utcDayKey());
@@ -190,8 +179,15 @@ export default function PuzzlesPage() {
   }, [dailyPuzzle, logAttempt, dailyCompleted]);
 
   const handleDailyFailed = useCallback(() => {
+    // Replaying the solved daily is just for fun; don't count slips.
+    if (dailyCompleted) return;
     logAttempt(dailyPuzzle, false);
-  }, [dailyPuzzle, logAttempt]);
+  }, [dailyPuzzle, logAttempt, dailyCompleted]);
+
+  const changeTab = useCallback((tab: string) => {
+    setCurrentTab(tab);
+    setDailyOnBoard(false);
+  }, []);
 
   // === Practice ===
   const handlePracticeSolved = useCallback(() => {
@@ -209,10 +205,10 @@ export default function PuzzlesPage() {
   const selectTheme = useCallback(
     (theme: string | null) => {
       setPracticeTheme(theme);
-      setCurrentTab('practice');
+      changeTab('practice');
       loadPractice(theme);
     },
-    [loadPractice]
+    [loadPractice, changeTab]
   );
 
   // === Rush ===
@@ -294,432 +290,286 @@ export default function PuzzlesPage() {
     puzzleSuccessRate: 0,
   };
 
-  return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="grid lg:grid-cols-[1fr_350px] gap-8">
-        {/* Main content */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h1 className="text-3xl sm:text-4xl font-extrabold">Chess Puzzles</h1>
-            <div className="flex items-center gap-2">
-              {stats.puzzleStreak > 0 && (
-                <Badge variant="secondary" className="gap-1">
-                  <Flame className="h-4 w-4 text-orange-500" />
-                  {stats.puzzleStreak} streak
-                </Badge>
+  const modes = [
+    { id: 'daily', name: 'Daily', note: dailyCompleted ? 'Done for today' : 'One a day', Icon: Calendar },
+    { id: 'practice', name: 'Practice', note: 'At your level', Icon: Target },
+    { id: 'rush', name: 'Rush', note: rushBestScore > 0 ? `Best: ${rushBestScore}` : 'Five minutes', Icon: Zap },
+    { id: 'review', name: 'Review', note: reviewDue > 0 ? `${reviewDue} due` : 'Nothing due', Icon: RotateCcw },
+  ];
+
+  const statLine = [
+    { label: 'solved', value: stats.puzzlesSolved },
+    { label: 'success', value: `${stats.puzzleSuccessRate}%` },
+    { label: 'in a row', value: stats.puzzleStreak },
+    { label: 'best run', value: stats.bestPuzzleStreak },
+  ];
+
+  const themePicker = themes.length > 0 && (
+    <section aria-label="Practice a theme" className="border-t border-border pt-4">
+      <h2 className="text-lg font-bold">Practice a theme</h2>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {[{ theme: null, count: 0 }, ...themes.slice(0, 12)].map(({ theme, count }) => {
+          const selected = currentTab === 'practice' && practiceTheme === theme;
+          return (
+            <button
+              key={theme ?? 'any'}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => selectTheme(theme)}
+              title={theme ? `${count} puzzles` : 'Puzzles of every kind'}
+              className={cn(
+                'h-9 rounded-md border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                selected
+                  ? 'border-flood bg-flood text-white'
+                  : 'border-border bg-card hover:bg-accent'
               )}
+            >
+              {theme ? formatTheme(theme) : 'Any'}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  const tips = (
+    <section aria-label="How to look" className="border-t border-border pt-4">
+      <h2 className="text-lg font-bold">Stuck? Look in this order</h2>
+      <ol className="mt-2 list-inside list-decimal space-y-1 text-sm text-muted-foreground marker:font-mono marker:text-foreground">
+        <li>Checks, then captures, then threats</li>
+        <li>Pieces that nothing defends</li>
+        <li>What the reply will be, before you move</li>
+      </ol>
+    </section>
+  );
+
+  return (
+    <div className="container mx-auto px-4 py-4 lg:py-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+        <h1 className="text-3xl font-extrabold sm:text-4xl">Puzzles</h1>
+        <dl className="flex gap-5 text-sm sm:gap-7">
+          {statLine.map(({ label, value }) => (
+            <div key={label} className="flex flex-col-reverse sm:flex-row-reverse sm:items-baseline sm:gap-1.5">
+              <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
+              <dd className="font-display text-lg font-bold tabular-nums">{value}</dd>
             </div>
-          </div>
+          ))}
+        </dl>
+      </div>
 
-          <Tabs value={currentTab} onValueChange={setCurrentTab}>
-            <TabsList className="grid w-full grid-cols-4 max-w-xl text-xs sm:text-sm">
-              <TabsTrigger value="daily">
-                <Calendar className="h-4 w-4 mr-2" />
-                Daily
-              </TabsTrigger>
-              <TabsTrigger value="practice">
-                <Target className="h-4 w-4 mr-2" />
-                Practice
-              </TabsTrigger>
-              <TabsTrigger value="rush">
-                <Zap className="h-4 w-4 mr-2" />
-                Rush
-              </TabsTrigger>
-              <TabsTrigger value="review">
-                <RotateCcw className="h-4 w-4 mr-2" />
-                Review
-                {reviewDue > 0 && (
-                  <span className="ml-1.5 rounded-full bg-primary-600 text-white text-xs px-1.5 py-0.5 leading-none">
-                    {reviewDue}
-                  </span>
-                )}
-              </TabsTrigger>
-            </TabsList>
+      <Tabs value={currentTab} onValueChange={changeTab}>
+        <TabsList className="mt-3 grid h-auto w-full grid-cols-4 gap-0 rounded-md border border-border bg-card p-0 lg:mt-4">
+          {modes.map(({ id, name, note, Icon }) => (
+            <TabsTrigger
+              key={id}
+              value={id}
+              className="group relative h-14 flex-col gap-0 rounded-none border-r border-border px-1 text-foreground last:border-r-0 hover:bg-accent data-[state=active]:bg-flood data-[state=active]:text-white data-[state=active]:shadow-none sm:flex-row sm:gap-3"
+            >
+              <Icon aria-hidden className="hidden h-5 w-5 sm:block" />
+              <span className="flex flex-col items-center sm:items-start">
+                <span className="font-semibold leading-tight">{name}</span>
+                <span className="text-[11px] font-normal leading-tight text-muted-foreground group-data-[state=active]:text-white/90 sm:text-xs">
+                  {note}
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className="absolute inset-x-0 bottom-0 hidden h-1 bg-signal group-data-[state=active]:block"
+              />
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-            {/* Daily Puzzle */}
-            <TabsContent value="daily" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="flex items-center gap-2">
-                        <Calendar className="h-5 w-5 text-primary-600" />
-                        Daily Puzzle
-                      </CardTitle>
-                      <CardDescription>
-                        Solve today&apos;s puzzle to maintain your streak
-                      </CardDescription>
-                    </div>
-                    {dailyPuzzle && (
-                      <Badge variant="outline" className="font-mono">
-                        Rating: {dailyPuzzle.rating}
-                      </Badge>
-                    )}
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  {dailyCompleted ? (
-                    <div className="text-center py-12 space-y-4">
-                      <Trophy className="h-16 w-16 mx-auto text-yellow-500" />
-                      <h2 className="text-2xl font-bold">Daily Complete!</h2>
-                      <p className="text-muted-foreground">
-                        Come back tomorrow for a new puzzle
-                      </p>
-                      <Button variant="outline" onClick={() => setCurrentTab('practice')}>
-                        Practice More Puzzles
-                      </Button>
-                    </div>
-                  ) : dailyPuzzle ? (
-                    <PuzzleBoard
-                      key={dailyPuzzle.id}
-                      fen={dailyPuzzle.fen}
-                      moves={dailyPuzzle.moves}
-                      rating={dailyPuzzle.rating}
-                      themes={dailyPuzzle.themes.map(formatTheme)}
-                      onSolved={handleDailySolved}
-                      onFailed={handleDailyFailed}
-                    />
-                  ) : (
-                    <BoardLoading />
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Practice Puzzles */}
-            <TabsContent value="practice" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="flex items-center gap-2">
-                        <Target className="h-5 w-5 text-primary-600" />
-                        Practice Puzzles
-                      </CardTitle>
-                      <CardDescription>
-                        {practiceTheme
-                          ? `Theme: ${formatTheme(practiceTheme)}`
-                          : 'Unlimited puzzles, matched to your rating'}
-                      </CardDescription>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {practiceTheme && (
-                        <Button variant="ghost" size="sm" onClick={() => selectTheme(null)}>
-                          Clear theme
-                        </Button>
-                      )}
-                      {practicePuzzle && (
-                        <Badge variant="outline" className="font-mono">
-                          Rating: {practicePuzzle.rating}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  {practicePuzzle && !loadingPractice ? (
-                    <PuzzleBoard
-                      key={practicePuzzle.id}
-                      fen={practicePuzzle.fen}
-                      moves={practicePuzzle.moves}
-                      rating={practicePuzzle.rating}
-                      themes={practicePuzzle.themes.map(formatTheme)}
-                      onSolved={handlePracticeSolved}
-                      onFailed={handlePracticeFailed}
-                      onSkip={handleNextPractice}
-                    />
-                  ) : (
-                    <BoardLoading />
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Puzzle Rush */}
-            <TabsContent value="rush" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="flex items-center gap-2">
-                        <Zap className="h-5 w-5 text-yellow-500" />
-                        Puzzle Rush
-                      </CardTitle>
-                      <CardDescription>
-                        Solve as many puzzles as possible in 5 minutes
-                      </CardDescription>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      {rushActive && (
-                        <Badge
-                          variant="outline"
-                          className={cn(
-                            'font-mono text-lg px-4 py-2',
-                            rushTime < 30 && 'text-red-500 animate-pulse'
-                          )}
-                        >
-                          <Clock className="h-4 w-4 mr-2" />
-                          {formatTime(rushTime)}
-                        </Badge>
-                      )}
-                      <Badge className="font-mono text-lg px-4 py-2">Score: {rushScore}</Badge>
-                    </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  {!rushActive ? (
-                    <div className="text-center py-12 space-y-6">
-                      {rushScore > 0 ? (
-                        <>
-                          {/* End-of-round summary */}
-                          <Trophy
-                            className={cn(
-                              'h-16 w-16 mx-auto',
-                              rushNewBest ? 'text-yellow-500' : 'text-muted-foreground'
-                            )}
-                          />
-                          <div>
-                            {rushNewBest && (
-                              <Badge className="mb-3 bg-yellow-500 text-white hover:bg-yellow-500">
-                                New best!
-                              </Badge>
-                            )}
-                            <h2 className="text-2xl font-bold mb-1">
-                              {rushTime === 0 ? "Time's up!" : 'Game over'}
-                            </h2>
-                            <p className="text-muted-foreground">
-                              You solved <span className="font-bold text-foreground">{rushScore}</span>{' '}
-                              {rushScore === 1 ? 'puzzle' : 'puzzles'}.
-                            </p>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <Zap className="h-16 w-16 mx-auto text-yellow-500" />
-                          <div>
-                            <h2 className="text-2xl font-bold mb-2">Puzzle Rush</h2>
-                            <p className="text-muted-foreground max-w-md mx-auto">
-                              You have 5 minutes to solve as many puzzles as possible. One wrong
-                              move and the game is over!
-                            </p>
-                          </div>
-                        </>
-                      )}
-
-                      {rushBestScore > 0 && (
-                        <div className="flex items-center justify-center gap-2">
-                          <Trophy className="h-5 w-5 text-yellow-500" />
-                          <span className="text-lg">Best Score: {rushBestScore}</span>
-                        </div>
-                      )}
-
-                      <Button size="lg" onClick={startRush}>
-                        <Play className="h-5 w-5 mr-2" />
-                        {rushScore > 0 ? 'Play again' : 'Start Rush'}
-                      </Button>
-                    </div>
-                  ) : rushPuzzle ? (
-                    <PuzzleBoard
-                      key={`rush-${rushPuzzle.id}`}
-                      fen={rushPuzzle.fen}
-                      moves={rushPuzzle.moves}
-                      rating={rushPuzzle.rating}
-                      themes={rushPuzzle.themes.map(formatTheme)}
-                      onSolved={handleRushSolved}
-                      onFailed={handleRushFailed}
-                      showRating={false}
-                      showHintButton={false}
-                    />
-                  ) : (
-                    <BoardLoading />
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Review (spaced repetition) */}
-            <TabsContent value="review" className="mt-6">
-              <Card>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="flex items-center gap-2">
-                        <RotateCcw className="h-5 w-5 text-primary-600" />
-                        Review
-                      </CardTitle>
-                      <CardDescription>
-                        Re-solve puzzles you previously missed, scheduled by spaced repetition
-                      </CardDescription>
-                    </div>
-                    {reviewPuzzle && (
-                      <Badge variant="outline" className="font-mono">
-                        {reviewDue} due
-                      </Badge>
-                    )}
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  {loadingReview ? (
-                    <BoardLoading />
-                  ) : reviewPuzzle ? (
-                    <PuzzleBoard
-                      key={`review-${reviewPuzzle.id}`}
-                      fen={reviewPuzzle.fen}
-                      moves={reviewPuzzle.moves}
-                      rating={reviewPuzzle.rating}
-                      themes={reviewPuzzle.themes.map(formatTheme)}
-                      onSolved={handleReviewSolved}
-                      onFailed={handleReviewFailed}
-                      onSkip={handleSkipReview}
-                      // Review is deliberate — user studies the final position
-                      // and clicks Next when ready, no timer-driven advance.
-                      autoAdvance={false}
-                    />
-                  ) : (
-                    <div className="text-center py-12 space-y-4">
-                      <CheckCircle2 className="h-16 w-16 mx-auto text-green-500" />
-                      <h2 className="text-2xl font-bold">All caught up!</h2>
-                      <p className="text-muted-foreground max-w-md mx-auto">
-                        No puzzles are due for review right now. Missed puzzles from Daily,
-                        Practice, and Rush will show up here to reinforce your weak spots.
-                      </p>
-                      <Button variant="outline" onClick={() => setCurrentTab('practice')}>
-                        Practice Puzzles
-                      </Button>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        {/* Sidebar with stats */}
-        <div className="space-y-4">
-          {/* Stats Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <BarChart3 className="h-5 w-5" />
-                Your Stats
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="text-center p-3 bg-muted rounded-lg">
-                  <div className="text-2xl font-bold text-primary-600">
-                    {stats.puzzlesSolved}
-                  </div>
-                  <div className="text-xs text-muted-foreground">Puzzles Solved</div>
-                </div>
-                <div className="text-center p-3 bg-muted rounded-lg">
-                  <div className="text-2xl font-bold text-primary-600">
-                    {stats.puzzleSuccessRate}%
-                  </div>
-                  <div className="text-xs text-muted-foreground">Success Rate</div>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2">
-                    <Flame className="h-4 w-4 text-orange-500" />
-                    Current Streak
-                  </span>
-                  <span className="font-bold">{stats.puzzleStreak}</span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="flex items-center gap-2">
-                    <Trophy className="h-4 w-4 text-yellow-500" />
-                    Best Streak
-                  </span>
-                  <span className="font-bold">{stats.bestPuzzleStreak}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Puzzle Rush Best Score */}
-          {rushBestScore > 0 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Zap className="h-5 w-5 text-yellow-500" />
-                  Rush Record
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-yellow-500">{rushBestScore}</div>
-                  <div className="text-sm text-muted-foreground">Puzzles in 5 minutes</div>
-                </div>
-              </CardContent>
-            </Card>
+        <TabsContent value="daily" className="mt-4">
+          {dailyCompleted && !dailyOnBoard ? (
+            <Poster title="Today’s puzzle is done." text="A new one arrives tomorrow. Until then, there are plenty more.">
+              <Button size="lg" onClick={() => changeTab('practice')} className={POSTER_BUTTON}>
+                Practice more puzzles
+              </Button>
+            </Poster>
+          ) : dailyPuzzle ? (
+            <PuzzleBoard
+              key={dailyPuzzle.id}
+              label="Puzzle of the day"
+              fen={dailyPuzzle.fen}
+              moves={dailyPuzzle.moves}
+              rating={dailyPuzzle.rating}
+              themes={dailyPuzzle.themes.map(formatTheme)}
+              onSolved={handleDailySolved}
+              onFailed={handleDailyFailed}
+            >
+              {dailyCompleted && (
+                <Button className="h-11" onClick={() => changeTab('practice')}>
+                  Practice more puzzles
+                </Button>
+              )}
+              {tips}
+              {themePicker}
+            </PuzzleBoard>
+          ) : (
+            <BoardLoading />
           )}
+        </TabsContent>
 
-          {/* Theme Categories — click to practice that theme */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Puzzle Themes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                {(themes.length ? themes.slice(0, 12) : []).map(({ theme, count }) => (
-                  <Badge
-                    key={theme}
-                    variant={practiceTheme === theme ? 'default' : 'outline'}
-                    className="cursor-pointer hover:bg-muted"
-                    onClick={() => selectTheme(theme)}
-                    title={`${count} puzzles`}
-                  >
-                    {formatTheme(theme)}
-                  </Badge>
-                ))}
-                {themes.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
-                    Seed the database to browse themes.
-                  </p>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+        <TabsContent value="practice" className="mt-4">
+          {practicePuzzle && !loadingPractice ? (
+            <PuzzleBoard
+              key={practicePuzzle.id}
+              label={practiceTheme ? `Practice: ${formatTheme(practiceTheme)}` : 'Practice at your level'}
+              fen={practicePuzzle.fen}
+              moves={practicePuzzle.moves}
+              rating={practicePuzzle.rating}
+              themes={practicePuzzle.themes.map(formatTheme)}
+              onSolved={handlePracticeSolved}
+              onFailed={handlePracticeFailed}
+              onSkip={handleNextPractice}
+            >
+              {themePicker}
+            </PuzzleBoard>
+          ) : (
+            <BoardLoading>{themePicker}</BoardLoading>
+          )}
+        </TabsContent>
 
-          {/* Tips */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Star className="h-5 w-5 text-yellow-500" />
-                Tips
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <ChevronRight className="h-4 w-4 mt-0.5 text-primary-600" />
-                  Look for checks, captures, and threats first
-                </li>
-                <li className="flex items-start gap-2">
-                  <ChevronRight className="h-4 w-4 mt-0.5 text-primary-600" />
-                  Take your time - accuracy is more important than speed
-                </li>
-                <li className="flex items-start gap-2">
-                  <ChevronRight className="h-4 w-4 mt-0.5 text-primary-600" />
-                  If you&apos;re stuck, look for undefended pieces
-                </li>
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
+        <TabsContent value="rush" className="mt-4">
+          {!rushActive ? (
+            <Poster
+              title={
+                !rushFinished
+                  ? 'Five minutes. One mistake.'
+                  : rushNewBest
+                    ? `${rushScore} solved. New best!`
+                    : `${rushScore} solved.`
+              }
+              text={
+                !rushFinished
+                  ? 'Solve as many puzzles as you can. The first wrong move ends the run.'
+                  : `${rushTime === 0 ? 'Time ran out.' : 'A wrong move ended the run.'}${
+                      rushBestScore > 0 && !rushNewBest ? ` Your best is ${rushBestScore}.` : ''
+                    }`
+              }
+            >
+              <Button size="lg" onClick={startRush} className={POSTER_BUTTON}>
+                <Play className="mr-2 h-5 w-5" />
+                {rushFinished ? 'Play again' : 'Start Rush'}
+              </Button>
+            </Poster>
+          ) : rushPuzzle ? (
+            <PuzzleBoard
+              key={`rush-${rushPuzzle.id}`}
+              label={
+                <>
+                  Rush, <span className="font-semibold tabular-nums">{rushScore} solved</span>
+                </>
+              }
+              readout={
+                <span
+                  role="timer"
+                  aria-label={`${formatTime(rushTime)} left`}
+                  className={cn(
+                    'block rounded-md px-3 py-1.5 font-mono text-2xl font-semibold tabular-nums lg:text-3xl',
+                    rushTime < 30 ? 'bg-signal text-ink' : 'bg-ink/30'
+                  )}
+                >
+                  {formatTime(rushTime)}
+                </span>
+              }
+              fen={rushPuzzle.fen}
+              moves={rushPuzzle.moves}
+              rating={rushPuzzle.rating}
+              onSolved={handleRushSolved}
+              onFailed={handleRushFailed}
+              themes={rushPuzzle.themes.map(formatTheme)}
+              showRating={false}
+              showHintButton={false}
+              showRetryButton={false}
+            >
+              <p className="text-sm text-muted-foreground">
+                One wrong move ends the run.
+                {rushBestScore > 0 && ` Your best is ${rushBestScore}.`}
+              </p>
+            </PuzzleBoard>
+          ) : (
+            <BoardLoading />
+          )}
+        </TabsContent>
+
+        <TabsContent value="review" className="mt-4">
+          {loadingReview ? (
+            <BoardLoading />
+          ) : reviewPuzzle ? (
+            <PuzzleBoard
+              key={`review-${reviewPuzzle.id}`}
+              label={`Review, ${reviewDue} due`}
+              fen={reviewPuzzle.fen}
+              moves={reviewPuzzle.moves}
+              rating={reviewPuzzle.rating}
+              themes={reviewPuzzle.themes.map(formatTheme)}
+              onSolved={handleReviewSolved}
+              onFailed={handleReviewFailed}
+              onSkip={handleSkipReview}
+              // Review is deliberate — user studies the final position
+              // and clicks Next when ready, no timer-driven advance.
+              autoAdvance={false}
+            >
+              <p className="text-sm text-muted-foreground">
+                You missed this one before. Each time you solve it, it waits longer before coming
+                back.
+              </p>
+              {tips}
+            </PuzzleBoard>
+          ) : (
+            <Poster
+              title="Nothing to review."
+              text="Puzzles you miss come back here a little later, so they stick."
+            >
+              <Button size="lg" onClick={() => changeTab('practice')} className={POSTER_BUTTON}>
+                Practice puzzles
+              </Button>
+            </Poster>
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
+
+const POSTER_BUTTON = 'bg-signal text-ink hover:bg-signal/85 focus-visible:ring-offset-flood';
+
+/** Full-width panel for the moments without a board: start, finish, all done. */
+function Poster({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="relative flex min-h-[24rem] items-center overflow-hidden rounded-md bg-flood px-6 py-12 text-white sm:px-12 lg:min-h-[calc(100dvh-16rem)]">
+      <div aria-hidden className="poster-squares" />
+      <div className="relative max-w-2xl">
+        <h2 className="text-4xl font-extrabold leading-[1.05] sm:text-6xl">{title}</h2>
+        <p className="mb-8 mt-4 max-w-md text-lg text-white/90">{text}</p>
+        {children}
       </div>
     </div>
   );
 }
 
-function BoardLoading() {
+/** Holds the page's shape while a puzzle loads, so nothing jumps. */
+function BoardLoading({ children }: { children?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-center py-24 text-muted-foreground">
-      <Loader2 className="h-8 w-8 animate-spin" />
-      <span className="ml-3">Loading puzzle…</span>
+    <div className="board-stage">
+      <StatusPlate className="stage-head" title="Setting up…" detail="Finding a puzzle for you" />
+      <div className="stage-board">
+        <div className="board-placeholder aspect-square w-full opacity-60" />
+      </div>
+      <div className="stage-foot flex flex-col gap-4">
+        <div className="h-11" />
+        {children}
+      </div>
     </div>
   );
 }

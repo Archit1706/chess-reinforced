@@ -215,9 +215,9 @@ over the last 17 weeks — rather than the `DailyActivity` table (which remains 
 Achievements are computed client-side from real `user.stats`.
 
 ### Puzzle UX & in-game hints
-- **`PuzzleBoard`** flashes a correct move green (`SOLVE_REVEAL_MS`) before the "Solved!" panel, so
-  the winning move is visible instead of the board snapping away; feedback overlays show explicit
-  "Correct!" / "Try again" labels and an instruction line.
+- **`PuzzleBoard`** reports through its `StatusPlate` ("White to move", "Not that one", "Solved!") and a
+  green/red frame around the board, never over the pieces. The winning move stays visible for
+  `SOLVE_REVEAL_MS` before `onSolved` fires.
 - The **play page** has a **Hint** button: it computes the player's best move (full-strength
   Stockfish when ready, else `getLocalBestMove`) and shows it as a green arrow via `ChessBoard`'s
   `customArrows`; the hint clears on the next move and is disabled when it isn't the player's turn.
@@ -257,6 +257,11 @@ square corners, no card shadows.
   end of the Opera Game; logic in `lib/hero-puzzle.ts`, tested), `Scoresheet` lists features as move
   and reply, `PromotionPath` walks a pawn to promotion on scroll.
 
+- **Board pages** (play, puzzles) share `.board-stage` (`app/globals.css`): `.stage-head` (a
+  `StatusPlate` saying what is happening), `.stage-board`, `.stage-foot` (controls). It stacks on phones;
+  from `lg` the board fills the height left after `--stage-chrome`, so set that to the page's other height.
+  `PuzzleBoard` lays itself out this way.
+
 ### UI structure
 - `app/` — pages: `play` (vs Stockfish, with Hint + Game Review), `analysis` (position setup +
   engine best-move/PV advisor), `puzzles` (daily/practice/rush/review), `lessons`, `coordinates`
@@ -266,8 +271,8 @@ square corners, no card shadows.
 - **`Navbar`** (client) shows the labelled links only at `lg+`; below that it collapses to a
   hamburger with the full labels (the labelled bar overflowed in the `md`–`lg` band).
 - `components/chess/` — board and game UI (`ChessBoard`, `PuzzleBoard`, `MoveHistory`,
-  `EvaluationBar`, `GameControls`, `GameInfo`, `GameReview`, `GameViewer`, `MistakeTrainer`,
-  `OpponentBanter`); barrel-exported via `index.ts`.
+  `EvaluationBar`, `GameControls`, `StatusPlate`, `PlayerStrip`, `GameReview`, `GameViewer`,
+  `MistakeTrainer`, `OpponentBanter`); barrel-exported via `index.ts`.
 - `components/ui/` — shadcn/ui-style primitives over Radix.
 - `types/` — domain types (`chess`, `lesson`, `user`); import via the `@/*` path alias (→ repo root).
 - `hooks/useKeyboardShortcuts.ts` — global board/navigation shortcuts (arrows, F flip, N new, etc.).
