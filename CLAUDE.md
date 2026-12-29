@@ -327,6 +327,8 @@ square corners, no card shadows.
   engine-facing UI in a real browser too: a fake worker can't tell you the engine starts.
 - **Loading data**: client fetchers return `Loaded<T>` (`lib/load.ts`); pages use `useLoad` and
   `LoadError`, so a failed request is never shown as empty or missing data.
+- **Keep `<PageSlot>` around `children` in `app/layout.tsx`**: without it, a page whose `app/error` chunk loads last
+  sometimes throws hydration error #418 and redraws itself.
 - **Move history**: `historyIndex` has two sentinels (live and start). Use `lib/history-nav.ts`.
 - Do **not** run `npm run build` while `npm run dev` is running — the production build overwrites
   the dev server's `.next` and corrupts it; stop dev first, or restart dev afterward.

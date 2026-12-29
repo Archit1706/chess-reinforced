@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { Navbar } from '@/components/layout/Navbar';
+import { PageSlot } from '@/components/layout/PageSlot';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { UserSync } from '@/components/auth/UserSync';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -130,7 +131,7 @@ export default function RootLayout({
           </a>
           <Navbar />
           <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-            {children}
+            <PageSlot>{children}</PageSlot>
           </main>
         </div>
         {clerkEnabled && <UserSync />}
