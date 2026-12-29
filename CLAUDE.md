@@ -160,25 +160,21 @@ locally before any keys exist.
   unordered + ordered lists, GitHub-style pipe **tables**, **bold**, *italics*, inline code) for the
   lessons' markdown `content`. It renders to React elements, so it does **not** decode HTML entities
   — never write `&nbsp;`/`&amp;` etc. in lesson content (they show up verbatim); use plain text.
-- **`components/lessons/LessonBoard.tsx`** + **`lessonDemos.ts`** — interactive learning aids: an
-  `animate` board (steps through legal FEN frames) and an `interactive` sandbox (drag legal moves,
-  chess.js-validated). Interactive boards also accept **`respond: true`**, which answers each reader
-  move with a light `getLocalBestMove` reply so a drill plays out like a mini-opponent. Two gotchas:
-  (1) `onDrop` hardcodes `promotion: 'q'`, so you **cannot** build an interactive underpromotion
-  drill — use `animate` for those; (2) the "Game over" badge fires only on `isCheckmate()`/
-  `isStalemate()`, deliberately **not** `isGameOver()`, so bare teaching positions (K+N vs K, K vs K
-  opposition) that are draws by insufficient material still invite the reader to move. `LESSON_DEMOS`
-  keys topic-matched demos by lesson slug at the UI layer (no DB/seed dependency); the lesson page
-  also always renders a free practice sandbox.
-- **Lesson content style**: lessons are written to be *interactive, not book-like*. Each lesson's
-  markdown interleaves short prose with embedded **` ```chess `** blocks — `mode: animate` (a
-  worked example that auto-plays a move list) and `mode: interactive` (a "your move" sandbox). The
-  Markdown renderer parses these fenced blocks into live boards (an interactive block may also set
-  `respond: true`, `flip: true`, `autoplay: true`, `caption:`). There are 13 modules / 65+ lessons;
-  **every FEN and move sequence in `prisma/content/lessons.ts` and `lessonDemos.ts` must be validated with chess.js**
-  before committing (illegal moves silently break the board). `npm test` does this: it replays every
-  move list and challenge solution, and rejects interactive boards that load already over or in an
-  illegal position.
+- **`components/lessons/LessonBoard.tsx`** — the boards inside lessons and guides: `AnimatedBoard` (steps through a
+  move list, with a comment per move) and `InteractiveBoard` (drag or tap to move). Judge a move against the answers
+  accepted *before* it was made: `accepted()` reads the live game.
+- **Lesson shape**: watch an example → try it → a different or opposite case → play it out → quiz, then real-game
+  positions. Boards are fenced ` ```chess ` blocks, parsed by `lib/lessons/blocks.ts`:
+  - `mode: animate` with `moves:`; a comment goes in braces after its move: `Nf3 {Attacks e5.}`.
+  - `mode: interactive` with `solution:` (any one of these moves) **or** `line:` (several moves; the board plays the
+    replies, and the line ends on the reader's move), plus `goal`, `hint`, `success`.
+  - `wrong: SAN | why` explains a tempting mistake; repeat the key for more.
+  - `respond: true` makes the board play back, and `target: mate | promote | clear | hold N` says when it is won
+    (`lib/lessons/playout.ts`). `choose: true` asks which piece to promote to. Also `flip`, `autoplay`, `caption`.
+- **Practice sets**: `prisma/content/lesson-practice.ts` maps a lesson to puzzle themes, and `lib/lessons/practice.ts`
+  picks them from the bundled CSV at build time. Exclude a puzzle whose position the lesson already uses.
+- `npm test` checks that moves are legal, mates are mates and practice sets exist. It can't tell whether a move is
+  *good*: check new positions with Stockfish, because plausible-looking ones are often wrong.
 - Pages: `app/lessons/page.tsx` (→ `LessonsIndex`) and
   `app/lessons/[module]/[lesson]/page.tsx` (→ `LessonView`: markdown + a persistent "mark complete" toggle that
   also feeds the streak via `recordLessonCompleted`).

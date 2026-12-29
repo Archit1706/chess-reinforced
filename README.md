@@ -134,7 +134,7 @@ chess-reinforced/
 │   ├── chess/             # ChessBoard, MoveHistory, EvaluationBar, GameControls,
 │   │                      #   PuzzleBoard, GameReview, GameViewer, MistakeTrainer,
 │   │                      #   OpponentBanter
-│   ├── lessons/           # Markdown renderer, LessonBoard, lessonDemos
+│   ├── lessons/           # Markdown renderer, LessonBoard, LessonPractice
 │   ├── dashboard/         # ActivityHeatmap
 │   ├── auth/              # AuthButtons, UserSync (Clerk, gated)
 │   ├── ui/                # Reusable UI primitives (Radix / shadcn-style)
