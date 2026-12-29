@@ -1,45 +1,24 @@
 import type { MetadataRoute } from 'next';
+import { guidePath, guides } from '@/lib/guides';
+import { catalog, lessonPath } from '@/lib/lessons/catalog';
+import { studyGames } from '@/lib/famous-games/catalog';
 import { absoluteUrl } from '@/lib/site';
+import { puzzleThemes } from '@/prisma/content/puzzle-themes';
 
 /**
- * Served at /sitemap.xml. Lists the primary indexable pages plus the seeded
- * famous-game study pages (stable ids). Individual lesson pages are reached via
- * internal links from /lessons and are intentionally omitted here to keep the
- * sitemap decoupled from DB content and always correct.
+ * Served at /sitemap.xml: every page worth finding, taken from the content files so
+ * new ones appear by themselves. `lastModified` is given only where a real date is
+ * kept, since search engines stop trusting dates that change on every build.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
-  const primary: Array<{ path: string; priority: number; freq: MetadataRoute.Sitemap[number]['changeFrequency'] }> = [
-    { path: '/', priority: 1.0, freq: 'weekly' },
-    { path: '/lessons', priority: 0.9, freq: 'weekly' },
-    { path: '/puzzles', priority: 0.9, freq: 'daily' },
-    { path: '/play', priority: 0.8, freq: 'monthly' },
-    { path: '/study', priority: 0.7, freq: 'monthly' },
-    { path: '/coordinates', priority: 0.6, freq: 'monthly' },
+  const pages = [
+    '/', '/lessons', '/guides', '/puzzles', '/play', '/study', '/analysis', '/coordinates',
+    ...catalog.flatMap((m) => m.lessons.map((l) => lessonPath(m.slug, l.slug))),
+    ...puzzleThemes.map((t) => `/puzzles/${t.slug}`),
+    ...studyGames.map((g) => `/study/${g.id}`),
   ];
-
-  // Seeded famous games (ids from prisma/seed.ts) — stable, high-interest content.
-  const famousGameIds = [
-    'immortal-game',
-    'game-of-the-century',
-    'opera-game',
-    'evergreen-game',
-    'reti-tartakower',
-  ];
-
   return [
-    ...primary.map(({ path, priority, freq }) => ({
-      url: absoluteUrl(path),
-      lastModified: now,
-      changeFrequency: freq,
-      priority,
-    })),
-    ...famousGameIds.map((id) => ({
-      url: absoluteUrl(`/study/${id}`),
-      lastModified: now,
-      changeFrequency: 'yearly' as const,
-      priority: 0.5,
-    })),
+    ...pages.map((path) => ({ url: absoluteUrl(path) })),
+    ...guides.map((g) => ({ url: absoluteUrl(guidePath(g.slug)), lastModified: g.updated })),
   ];
 }

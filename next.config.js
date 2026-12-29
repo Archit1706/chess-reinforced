@@ -21,6 +21,15 @@ const nextConfig = {
 
     return config;
   },
+  // `<page>.md` serves the plain-text version of a content page (app/md).
+  async rewrites() {
+    return [
+      {
+        source: '/:section(guides|lessons|study|puzzles)/:path*.md',
+        destination: '/md/:section/:path*',
+      },
+    ];
+  },
   // Headers for SharedArrayBuffer (required for multi-threaded Stockfish)
   async headers() {
     return [
