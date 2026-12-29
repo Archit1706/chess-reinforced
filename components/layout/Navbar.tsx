@@ -18,6 +18,7 @@ import {
   Flame,
   History,
   Wand2,
+  Compass,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -32,6 +33,7 @@ import { cn } from '@/lib/utils';
 
 const navItems = [
   { href: '/lessons', label: 'Learn', icon: BookOpen },
+  { href: '/guides', label: 'Guides', icon: Compass },
   { href: '/puzzles', label: 'Puzzles', icon: Puzzle },
   { href: '/play', label: 'Play', icon: Swords },
   { href: '/analysis', label: 'Analysis', icon: Wand2 },
@@ -60,7 +62,7 @@ export function Navbar() {
             </span>
           </Link>
 
-          {/* Desktop Navigation — only at lg+, where all six labelled links fit.
+          {/* Desktop Navigation — only at lg+, where all the labelled links fit.
               Between md and lg the bar used to overflow horizontally, so the
               fully-labelled mobile menu covers everything below lg instead. */}
           <div className="hidden h-full lg:flex items-stretch">

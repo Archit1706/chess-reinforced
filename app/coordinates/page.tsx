@@ -214,7 +214,7 @@ export default function CoordinatesTrainerPage() {
                     ))}
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Practise both sides — the board flips, and so do the coordinates.
+                    Practice both sides — the board flips, and so do the coordinates.
                   </p>
                 </div>
 

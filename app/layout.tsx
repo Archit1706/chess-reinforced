@@ -6,15 +6,16 @@ import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { Navbar } from '@/components/layout/Navbar';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { UserSync } from '@/components/auth/UserSync';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SITE_NAME } from '@/lib/seo';
 import { SITE_URL } from '@/lib/site';
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 const siteUrl = SITE_URL;
 
-const title = 'Chess Reinforced — Learn & Improve Your Chess';
 const description =
-  'Improve your chess for free: play Stockfish at any level, train on real Lichess puzzles with spaced repetition, and get a move-by-move game review with accuracy.';
+  'Free chess lessons, puzzles from real games, guides for beginners and a computer opponent at your level.';
 
 // Slab feet for headings (they stand like pieces do), a plain grotesque for reading.
 const display = Hepta_Slab({
@@ -32,52 +33,31 @@ const jetbrainsMono = JetBrains_Mono({
   variable: '--font-mono',
 });
 
+// Site-wide defaults only. Canonical, Open Graph and Twitter tags are set per page
+// with `pageMetadata`: set here, they would claim every page is the home page.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: title,
-    template: '%s · Chess Reinforced',
-  },
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description,
-  applicationName: 'Chess Reinforced',
-  authors: [{ name: 'Chess Reinforced' }],
-  keywords: [
-    'chess',
-    'learn chess',
-    'chess puzzles',
-    'chess tactics',
-    'chess training',
-    'play chess vs computer',
-    'stockfish',
-    'lichess puzzles',
-    'game analysis',
-    'spaced repetition',
-  ],
-  alternates: { canonical: '/' },
-  openGraph: {
-    type: 'website',
-    url: '/',
-    siteName: 'Chess Reinforced',
-    title,
-    description,
-    // PNG because social scrapers (X/Facebook/LinkedIn/Slack) don't render SVG.
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Chess Reinforced' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: ['/og.png'],
-  },
+  applicationName: SITE_NAME,
+  category: 'education',
   robots: {
     index: true,
     follow: true,
-    googleBot: { index: true, follow: true },
+    // Let results show the whole answer and a large picture.
+    'max-snippet': -1,
+    'max-image-preview': 'large',
+    'max-video-preview': -1,
   },
-  icons: {
-    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
-    shortcut: ['/icon.svg'],
-    apple: [{ url: '/icon.svg' }],
+  appleWebApp: { capable: true, title: 'Chess', statusBarStyle: 'default' },
+  formatDetection: { telephone: false },
+  // Paste the codes from Google Search Console and Bing Webmaster Tools into these
+  // environment variables to prove the site is yours.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION,
+    ...(process.env.BING_SITE_VERIFICATION && {
+      other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION },
+    }),
   },
 };
 
@@ -88,50 +68,46 @@ export const viewport: Viewport = {
   ],
 };
 
-// Structured data (schema.org) so search engines can render rich results and
-// understand this is a free, web-based chess learning app.
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': `${siteUrl}/#website`,
-      url: siteUrl,
-      name: 'Chess Reinforced',
-      description,
-      inLanguage: 'en',
-      publisher: { '@id': `${siteUrl}/#organization` },
-    },
-    {
-      '@type': 'Organization',
-      '@id': `${siteUrl}/#organization`,
-      name: 'Chess Reinforced',
-      url: siteUrl,
-      logo: { '@type': 'ImageObject', url: `${siteUrl}/icon.svg` },
-    },
-    {
-      '@type': 'WebApplication',
-      '@id': `${siteUrl}/#webapp`,
-      name: 'Chess Reinforced',
-      url: siteUrl,
-      applicationCategory: 'EducationalApplication',
-      operatingSystem: 'Any',
-      browserRequirements: 'Requires a modern web browser with JavaScript enabled.',
-      description,
-      inLanguage: 'en',
-      isAccessibleForFree: true,
-      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      featureList: [
-        'Interactive chess lessons',
-        'Play against Stockfish at any level',
-        'Lichess tactics puzzles with spaced repetition',
-        'Move-by-move game review with accuracy',
-        'Study famous games',
-      ],
-      publisher: { '@id': `${siteUrl}/#organization` },
-    },
-  ],
-};
+// The site and its publisher, which every page's structured data refers back to.
+const siteGraph = [
+  {
+    '@type': 'WebSite',
+    '@id': `${siteUrl}/#website`,
+    url: `${siteUrl}/`,
+    name: SITE_NAME,
+    description,
+    inLanguage: 'en',
+    publisher: { '@id': `${siteUrl}/#organization` },
+  },
+  {
+    '@type': 'Organization',
+    '@id': `${siteUrl}/#organization`,
+    name: SITE_NAME,
+    url: `${siteUrl}/`,
+    logo: { '@type': 'ImageObject', url: `${siteUrl}/icons/icon-512.png`, width: 512, height: 512 },
+  },
+  {
+    '@type': 'WebApplication',
+    '@id': `${siteUrl}/#webapp`,
+    name: SITE_NAME,
+    url: `${siteUrl}/`,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires a modern web browser with JavaScript enabled.',
+    description,
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    featureList: [
+      'Interactive chess lessons',
+      'Play against the computer from beginner level to Stockfish at 2500',
+      'Puzzles from real games with spaced repetition',
+      'Move-by-move game review with accuracy',
+      'Annotated famous games',
+    ],
+    publisher: { '@id': `${siteUrl}/#organization` },
+  },
+];
 
 export default function RootLayout({
   children,
@@ -165,10 +141,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${display.variable} ${body.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <JsonLd graph={siteGraph} />
         {clerkEnabled ? <ClerkProvider>{content}</ClerkProvider> : content}
       </body>
     </html>
