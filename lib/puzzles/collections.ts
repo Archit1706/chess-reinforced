@@ -49,16 +49,37 @@ export function popularPuzzles(count: number): NormalizedPuzzle[] {
     .map(({ puzzle }) => puzzle);
 }
 
+const forReading = (puzzle: NormalizedPuzzle): CollectionPuzzle => ({
+  ...puzzle,
+  sideToMove: puzzle.fen.split(' ')[1] === 'b' ? 'Black' : 'White',
+  answer: numberedLine(puzzle.fen, puzzle.moves).join(' '),
+});
+
+/**
+ * `count` puzzles for a lesson: the first theme's easiest from rating `from` up,
+ * topped up from the next theme.
+ */
+export function practicePuzzles(
+  themes: string[],
+  { count = 5, from = 0, exclude = [] }: { count?: number; from?: number; exclude?: string[] } = {}
+): CollectionPuzzle[] {
+  const picked = new Map<string, NormalizedPuzzle>();
+  for (const theme of themes) {
+    const found = loadSample()
+      .map(({ puzzle }) => puzzle)
+      .filter((p) => p.themes.includes(theme) && p.rating >= from && !exclude.includes(p.id) && hasOneAnswer(p))
+      .sort((a, b) => a.rating - b.rating);
+    for (const p of found) if (picked.size < count) picked.set(p.id, p);
+  }
+  return [...picked.values()].map(forReading).sort((a, b) => a.rating - b.rating);
+}
+
 /** The most-played puzzles with this Lichess theme, easiest first. */
 export function puzzlesForTheme(theme: string): CollectionPuzzle[] {
   return loadSample()
     .filter(({ puzzle }) => puzzle.themes.includes(theme) && hasOneAnswer(puzzle))
     .sort((a, b) => b.plays - a.plays)
     .slice(0, SET_SIZE)
-    .map(({ puzzle }) => ({
-      ...puzzle,
-      sideToMove: puzzle.fen.split(' ')[1] === 'b' ? ('Black' as const) : ('White' as const),
-      answer: numberedLine(puzzle.fen, puzzle.moves).join(' '),
-    }))
+    .map(({ puzzle }) => forReading(puzzle))
     .sort((a, b) => a.rating - b.rating);
 }

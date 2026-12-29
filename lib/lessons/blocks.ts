@@ -3,12 +3,23 @@
  * Pure (no React) so the renderer and the content tests share one definition.
  */
 import type { QuizConfig } from '@/components/lessons/QuizBlock';
+import { parseTarget, type Target } from './playout';
 
 export interface ChessBlockConfig {
   interactive?: boolean;
   respond?: boolean;
   fen?: string;
   moves?: string[];
+  /** What to say about each move of `moves`, by index. */
+  notes?: (string | undefined)[];
+  /** A challenge of several moves: the reader's, the board's reply, and so on. */
+  line?: string[];
+  /** What to say when the reader tries a particular wrong move. */
+  wrong?: Record<string, string>;
+  /** With `respond`: when the exercise is done. */
+  target?: Target;
+  /** Let the reader pick the piece a pawn turns into. */
+  choose?: boolean;
   solution?: string[];
   hint?: string;
   success?: string;
@@ -16,6 +27,19 @@ export interface ChessBlockConfig {
   autoPlay?: boolean;
   flip?: boolean;
   caption?: string;
+}
+
+/** `Bb5 {It pins the knight.} a6` as moves and the comments on them. */
+function parseMoves(value: string): Pick<ChessBlockConfig, 'moves' | 'notes'> {
+  const moves: string[] = [];
+  const notes: (string | undefined)[] = [];
+  for (const [, note, move] of value.matchAll(/\{([^}]*)\}|([^\s{]+)/g)) {
+    if (move) {
+      moves.push(move);
+      notes.push(undefined);
+    } else if (moves.length) notes[moves.length - 1] = note.trim();
+  }
+  return notes.some(Boolean) ? { moves, notes } : { moves };
 }
 
 export function parseChessBlock(body: string): ChessBlockConfig {
@@ -28,7 +52,14 @@ export function parseChessBlock(body: string): ChessBlockConfig {
     if (!val) continue;
     if (key === 'fen') cfg.fen = val;
     else if (key === 'mode') cfg.interactive = val.toLowerCase() === 'interactive';
-    else if (key === 'moves') cfg.moves = val.split(/\s+/).filter(Boolean);
+    else if (key === 'moves') Object.assign(cfg, parseMoves(val));
+    else if (key === 'line') cfg.line = val.split(/\s+/).filter(Boolean);
+    else if (key === 'target') cfg.target = parseTarget(val);
+    else if (key === 'choose') cfg.choose = val.toLowerCase() === 'true';
+    else if (key === 'wrong') {
+      const bar = val.indexOf('|');
+      if (bar > 0) cfg.wrong = { ...cfg.wrong, [val.slice(0, bar).trim()]: val.slice(bar + 1).trim() };
+    }
     else if (key === 'solution') cfg.solution = val.split(/\s+/).filter(Boolean);
     else if (key === 'hint') cfg.hint = val;
     else if (key === 'success') cfg.success = val;

@@ -8,6 +8,8 @@ import { guidePath, guides, type Guide } from '@/lib/guides';
 import { catalog, findLesson, lessonPath, lessonSeoFor } from '@/lib/lessons/catalog';
 import { parseChessBlock, parseQuizBlock } from '@/lib/lessons/blocks';
 import { numberedLine } from '@/lib/lessons/line';
+import { targetLabel } from '@/lib/lessons/playout';
+import { practiceFor } from '@/lib/lessons/practice';
 import { resultLabel, studyGames, type StudyGame } from '@/lib/famous-games/catalog';
 import { openingLines, openingPath, openings } from '@/lib/openings/lines';
 import { numbered } from '@/lib/openings/types';
@@ -22,6 +24,11 @@ function boardAsText(body: string): string {
   if (b.goal) lines.push(`Exercise: ${b.goal}`);
   if (b.fen || !b.moves) lines.push(`Position (FEN): ${b.fen ?? new Chess().fen()}`);
   if (b.moves) lines.push(`Moves: ${numberedLine(b.fen, b.moves).join(' ')}`);
+  b.notes?.forEach((note, i) => {
+    if (note) lines.push(`${numberedLine(b.fen, b.moves ?? [])[i]}: ${note}`);
+  });
+  if (b.line) lines.push(`Answer: ${numberedLine(b.fen, b.line).join(' ')}`);
+  if (b.target) lines.push(`Exercise: play it out against the board. ${targetLabel(b.target)}.`);
   if (b.solution) lines.push(`Answer: ${b.solution.join(' or ')}`);
   if (b.success) lines.push(`Why: ${b.success}`);
   if (b.caption) lines.push(`Note: ${b.caption}`);
@@ -60,11 +67,18 @@ const guideText = (g: Guide) =>
 function lessonText(slug: string): string | null {
   const l = findLesson(slug);
   if (!l) return null;
+  const practice = practiceFor(slug);
   return [
     `# ${l.title}`,
     `${source(lessonPath(l.moduleSlug, slug))}  \nPart of: ${l.moduleTitle}`,
     lessonSeoFor(slug).description,
     toPlainMarkdown(l.content),
+    ...(practice.length
+      ? [
+          '## Practice from real games',
+          practice.map((p, i) => `${i + 1}. ${p.sideToMove} to move. FEN: \`${p.fen}\`. Answer: ${p.answer}`).join('\n'),
+        ]
+      : []),
   ].join('\n\n') + '\n';
 }
 

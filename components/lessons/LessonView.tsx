@@ -7,12 +7,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Markdown } from '@/components/lessons/Markdown';
-import { LessonBoard } from '@/components/lessons/LessonBoard';
-import { LESSON_DEMOS, framesFromMoves } from '@/components/lessons/lessonDemos';
+import { LessonPractice } from '@/components/lessons/LessonPractice';
 import { useUserStore } from '@/store/user-store';
 import { setLessonComplete, fetchDoneLessons } from '@/lib/lessons/client';
 import { withProgress } from '@/lib/lessons/progress';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
+import type { NormalizedPuzzle } from '@/lib/puzzles/types';
 import type { LessonDetail, ModuleDTO } from '@/lib/lessons/types';
 import { cn } from '@/lib/utils';
 import {
@@ -23,8 +23,6 @@ import {
   Loader2,
   RotateCcw,
   Star,
-  Gamepad2,
-  Sparkles,
   Trophy,
   Puzzle,
 } from 'lucide-react';
@@ -54,9 +52,13 @@ function buildSequence(modules: ModuleDTO[]): SeqItem[] {
 export function LessonView({
   lesson: source,
   catalog,
+  practice,
+  morePractice,
 }: {
   lesson: LessonDetail;
   catalog: ModuleDTO[];
+  practice: NormalizedPuzzle[];
+  morePractice: string | null;
 }) {
   const router = useRouter();
   const { recordLessonCompleted } = useUserStore();
@@ -208,39 +210,6 @@ export function LessonView({
         )}
       </div>
 
-      {/* Topic demo (animated or interactive), matched to the lesson.
-          The lesson content now leads with its own in-context boards, so this
-          curated demo would just duplicate the first one. Show it only for the
-          rare pure-prose lesson that embeds no board of its own. */}
-      {(() => {
-        const demo = LESSON_DEMOS[lesson.slug];
-        if (!demo || lesson.content.includes('```chess')) return null;
-        return (
-          <Card className="mb-6 border-primary-200 dark:border-primary-800">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-primary-600" />
-                {demo.mode === 'interactive' ? 'Try it on the board' : 'See it in action'}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex justify-center">
-              <LessonBoard
-                interactive={demo.mode === 'interactive'}
-                fen={demo.fen}
-                frames={
-                  demo.mode === 'animate'
-                    ? framesFromMoves(demo.fen, demo.moves ?? [])
-                    : undefined
-                }
-                autoPlay={demo.autoPlay}
-                flip={demo.flip}
-                caption={demo.caption}
-              />
-            </CardContent>
-          </Card>
-        );
-      })()}
-
       {/* Content */}
       <Card>
         <CardContent className="prose-none pt-6">
@@ -248,21 +217,19 @@ export function LessonView({
         </CardContent>
       </Card>
 
-      {/* Always-available practice sandbox */}
-      <Card className="mt-6">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base flex items-center gap-2">
-            <Gamepad2 className="h-4 w-4 text-primary-600" />
-            Practice board
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex justify-center">
-          <LessonBoard
-            interactive
-            caption="A free board to experiment — make any legal moves you like."
-          />
-        </CardContent>
-      </Card>
+      {practice.length > 0 && (
+        <Card className="mt-6">
+          <CardHeader className="pb-2">
+            <CardTitle>Now in real games</CardTitle>
+            <p className="text-muted-foreground">
+              {practice.length} positions that people reached on Lichess, easiest first. Nobody tells you the first move here.
+            </p>
+          </CardHeader>
+          <CardContent>
+            <LessonPractice puzzles={practice} more={morePractice} />
+          </CardContent>
+        </Card>
+      )}
 
       {justFinishedModule ? (
         /* Milestone: the whole module is done — celebrate before moving on. */

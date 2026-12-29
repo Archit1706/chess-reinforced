@@ -4,6 +4,7 @@ import { LessonView } from '@/components/lessons/LessonView';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { catalog, findLesson, lessonPath, lessonSeoFor } from '@/lib/lessons/catalog';
+import { morePractice, practiceFor } from '@/lib/lessons/practice';
 import { breadcrumbLd, pageMetadata, publisherRef } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/site';
 
@@ -65,7 +66,13 @@ export default async function LessonPage({ params }: Params) {
           },
         ]}
       />
-      <LessonView key={slug} lesson={lesson} catalog={catalog} />
+      <LessonView
+        key={slug}
+        lesson={lesson}
+        catalog={catalog}
+        practice={practiceFor(slug).map(({ id, fen, moves, rating, themes }) => ({ id, fen, moves, rating, themes }))}
+        morePractice={morePractice(slug)}
+      />
       <SiteFooter />
     </>
   );

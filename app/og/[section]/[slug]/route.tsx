@@ -7,7 +7,7 @@ import { studyGames } from '@/lib/famous-games/catalog';
 import { guides } from '@/lib/guides';
 import { catalog, findLesson } from '@/lib/lessons/catalog';
 import { parseChessBlock } from '@/lib/lessons/blocks';
-import { framesFromMoves } from '@/components/lessons/lessonDemos';
+import { framesFromMoves } from '@/lib/lessons/line';
 import { PIECE_IMAGES } from '@/lib/og-pieces';
 import { openingLines, openings } from '@/lib/openings/lines';
 import { puzzlesForTheme } from '@/lib/puzzles/collections';

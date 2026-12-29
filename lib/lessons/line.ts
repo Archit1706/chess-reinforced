@@ -9,11 +9,34 @@ export function numberedLine(fen: string | undefined, moves: string[]): string[]
     const number = game.moveNumber();
     try {
       // chess.js reads SAN and UCI alike.
-      const { san } = game.move(move);
+      const san = game.move(move).san + (move.match(/[?!]+$/)?.[0] ?? '');
       line.push(white ? `${number}.${san}` : i === 0 ? `${number}...${san}` : san);
     } catch {
       break;
     }
   }
   return line;
+}
+
+/** Expand a legal move sequence into FEN frames for animation. */
+export function framesFromMoves(startFen: string | undefined, moves: string[]): string[] {
+  const game = startFen ? new Chess(startFen) : new Chess();
+  const frames = [game.fen()];
+  for (const mv of moves) {
+    let ok = false;
+    try {
+      ok = !!game.move(mv);
+    } catch {
+      ok = false;
+    }
+    if (!ok && mv.length >= 4) {
+      try {
+        ok = !!game.move({ from: mv.slice(0, 2), to: mv.slice(2, 4), promotion: mv[4] as never });
+      } catch {
+        ok = false;
+      }
+    }
+    frames.push(game.fen());
+  }
+  return frames;
 }

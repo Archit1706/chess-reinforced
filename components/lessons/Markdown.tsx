@@ -18,7 +18,11 @@ import { parseChessBlock, parseQuizBlock } from '@/lib/lessons/blocks';
  *   ```chess
  *   mode: interactive            # or: animate (default)
  *   fen: 4k3/8/8/3N4/8/8/8/4K3 w - - 0 1
- *   moves: e4 e5 Nf3             # SAN/UCI, for animate mode
+ *   moves: e4 {Takes space.} e5  # SAN/UCI with comments, for animate mode
+ *   line: Rb1+ Kc5 Rxb8          # interactive: a challenge of several moves, replies included
+ *   wrong: Qf7 | Stalemate!      # what to say about one wrong move (repeatable)
+ *   target: mate                 # with respond: mate, promote or `hold 12`
+ *   choose: true                 # ask which piece a pawn becomes
  *   autoplay: true
  *   respond: true                # interactive: the board answers back
  *   solution: exd5 d4d5          # interactive: makes it a checkable challenge
@@ -185,17 +189,7 @@ export function Markdown({ content, className }: { content: string; className?: 
         blocks.push(
           <div key={`chess-${key}`} className="flex justify-center">
             <LessonBoard
-              interactive={cfg.interactive}
-              respond={cfg.respond}
-              fen={cfg.fen}
-              moves={cfg.moves}
-              solution={cfg.solution}
-              hint={cfg.hint}
-              success={cfg.success}
-              goal={cfg.goal}
-              autoPlay={cfg.autoPlay}
-              flip={cfg.flip}
-              caption={cfg.caption}
+              {...cfg}
             />
           </div>
         );
