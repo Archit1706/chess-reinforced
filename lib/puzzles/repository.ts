@@ -12,19 +12,6 @@ import { prisma } from '@/lib/db';
 import { deserializeThemes } from './lichess';
 import type { NormalizedPuzzle, PuzzleQuery } from './types';
 
-const GUEST_USERNAME = 'guest';
-
-/** Id of the shared local guest user, provisioning it on first use. */
-export async function ensureGuestUserId(): Promise<string> {
-  const guest = await prisma.user.upsert({
-    where: { username: GUEST_USERNAME },
-    update: {},
-    create: { username: GUEST_USERNAME, displayName: 'Guest' },
-    select: { id: true },
-  });
-  return guest.id;
-}
-
 function toDTO(row: Puzzle): NormalizedPuzzle {
   return {
     id: row.id,
@@ -127,9 +114,7 @@ export async function getThemeCounts(limit = 40): Promise<{ theme: string; count
 }
 
 /**
- * Record a puzzle attempt. Tolerant by design: attributes the attempt to the
- * signed-in user when `userId` is given, otherwise auto-provisions the local
- * guest user. Silently no-ops if the puzzle isn't in the DB (e.g. a client
+ * Record a puzzle attempt. Tolerant by design: silently no-ops if the puzzle isn't in the DB (e.g. a client
  * fallback puzzle) so attempt logging can never break the solving flow.
  */
 export async function recordAttempt(params: {
@@ -137,14 +122,12 @@ export async function recordAttempt(params: {
   solved: boolean;
   timeSpent?: number;
   hintsUsed?: number;
-  userId?: string;
+  userId: string;
 }): Promise<{ recorded: boolean }> {
-  const { puzzleId, solved, timeSpent = 0, hintsUsed = 0 } = params;
+  const { userId, puzzleId, solved, timeSpent = 0, hintsUsed = 0 } = params;
 
   const puzzle = await prisma.puzzle.findUnique({ where: { id: puzzleId }, select: { id: true } });
   if (!puzzle) return { recorded: false };
-
-  const userId = params.userId ?? (await ensureGuestUserId());
 
   await prisma.puzzleAttempt.create({
     data: { userId, puzzleId, solved, timeSpent, hintsUsed },

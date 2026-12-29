@@ -7,7 +7,7 @@
 
 import type { User as DbUser } from '@prisma/client';
 import { prisma } from '@/lib/db';
-import { getOrCreateCurrentUser } from '@/lib/auth';
+import { ensureGuestId, getSignedInUser } from '@/lib/viewer';
 import type { User, UserStats } from '@/types/user';
 
 function computeWinRate(won: number, played: number): number {
@@ -48,7 +48,7 @@ export function mapUserToDTO(row: DbUser): User {
 
 /** The signed-in user's profile + stats, provisioning on first access. */
 export async function getCurrentUserDTO(): Promise<User | null> {
-  const row = await getOrCreateCurrentUser();
+  const row = await getSignedInUser();
   return row ? mapUserToDTO(row) : null;
 }
 
@@ -68,15 +68,20 @@ const WRITABLE_STAT_FIELDS: { name: keyof UserStats; min: number; max: number }[
 ];
 
 /**
- * Persist the signed-in user's stats. Accepts a partial stats object; only the
- * whitelisted, integer-valued fields are written, each clamped to a sane range.
- * Returns the updated DTO, or null when there is no authenticated user.
+ * Persist stats for the signed-in user or this browser's guest. Only whitelisted,
+ * integer-valued fields are written, each clamped to a sane range.
+ *
+ * `asGuest` says whose stats the browser sent. Returns null when that isn't who
+ * the request belongs to: right after sign-in the browser may still hold guest
+ * stats, and they must not overwrite the account's.
  */
 export async function saveCurrentUserStats(
-  partial: Partial<UserStats>
+  partial: Partial<UserStats>,
+  asGuest: boolean
 ): Promise<User | null> {
-  const current = await getOrCreateCurrentUser();
-  if (!current) return null;
+  const user = await getSignedInUser();
+  if (asGuest === Boolean(user)) return null;
+  const id = user?.id ?? (await ensureGuestId());
 
   const data: Record<string, number | Date> = {};
   for (const { name, min, max } of WRITABLE_STAT_FIELDS) {
@@ -89,6 +94,6 @@ export async function saveCurrentUserStats(
   const lastActiveAt = new Date(partial.lastActiveAt ?? Date.now());
   data.lastActiveAt = Number.isNaN(lastActiveAt.getTime()) ? new Date() : lastActiveAt;
 
-  const updated = await prisma.user.update({ where: { id: current.id }, data });
+  const updated = await prisma.user.update({ where: { id }, data });
   return mapUserToDTO(updated);
 }

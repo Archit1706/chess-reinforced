@@ -4,6 +4,7 @@
  * UI falls back to its localStorage best.
  */
 
+import { postJson } from '@/lib/api-write';
 import type { RushMode } from './repository';
 
 export type { RushMode };
@@ -24,11 +25,7 @@ export async function fetchRushBest(): Promise<Record<RushMode, number>> {
 /** Submit a finished run; returns the server-side best for that mode (or null). */
 export async function submitRushScore(mode: RushMode, score: number): Promise<number | null> {
   try {
-    const res = await fetch('/api/puzzle-rush', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mode, score }),
-    });
+    const res = await postJson('/api/puzzle-rush', { mode, score });
     if (!res.ok) throw new Error(`status ${res.status}`);
     const data = (await res.json()) as { best: number };
     return data.best;

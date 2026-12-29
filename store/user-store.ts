@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { postJson } from '@/lib/api-write';
 import type { User, UserStats, DailyActivity } from '@/types/user';
 import { liveStreak, streakAfterActivity } from '@/lib/streak';
 
@@ -249,15 +250,14 @@ export const useUserStore = create<UserState & UserActions>()(
         try {
           const response = await fetch('/api/user');
           if (response.ok) {
-            const user = await response.json();
-            set({ user });
-          } else {
-            // Use guest user if not authenticated
+            set({ user: await response.json() });
+          } else if (response.status === 401 && get().user?.id !== 'guest') {
+            // Signed out: start a new guest. An existing guest keeps their stats.
             set({ user: createGuestUser() });
           }
         } catch (error) {
+          // Offline: keep what this browser already has.
           console.error('Failed to fetch user:', error);
-          set({ user: createGuestUser() });
         } finally {
           set({ isLoading: false });
         }
@@ -265,14 +265,10 @@ export const useUserStore = create<UserState & UserActions>()(
 
       saveProgress: async () => {
         const { user } = get();
-        if (!user || user.id === 'guest') return;
+        if (!user) return;
 
         try {
-          await fetch('/api/user/progress', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(user.stats),
-          });
+          await postJson('/api/user/progress', { ...user.stats, guest: user.id === 'guest' });
         } catch (error) {
           console.error('Failed to save progress:', error);
         }

@@ -2,8 +2,8 @@
  * Server-side queries for saved games (GameHistory).
  *
  * Finishes wiring the GameHistory model that was defined in the schema but not
- * yet surfaced anywhere. Games are attributed to the signed-in user, else the
- * shared guest user. A per-user cap keeps storage bounded on the free tier.
+ * yet surfaced anywhere. Games belong to the signed-in user or to this
+ * browser's guest (see lib/viewer.ts). A per-user cap keeps storage bounded on the free tier.
  */
 
 import { prisma } from '@/lib/db';

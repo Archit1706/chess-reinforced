@@ -7,10 +7,12 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
   try {
-    const body = ((await request.json().catch(() => null)) ?? {}) as Partial<UserStats>;
-    const user = await saveCurrentUserStats(body);
+    const body = ((await request.json().catch(() => null)) ?? {}) as Partial<UserStats> & {
+      guest?: unknown;
+    };
+    const user = await saveCurrentUserStats(body, body.guest === true);
     if (!user) {
-      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+      return NextResponse.json({ error: 'Stats belong to a different session' }, { status: 409 });
     }
     return NextResponse.json(user);
   } catch (error) {

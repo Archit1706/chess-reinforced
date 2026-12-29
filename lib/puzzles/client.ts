@@ -7,6 +7,7 @@
  * real, pre-normalized Lichess puzzles spanning a range of ratings.
  */
 
+import { postJson } from '@/lib/api-write';
 import type { NormalizedPuzzle, PuzzleQuery } from './types';
 
 /** Real Lichess puzzles (CC0), already normalized to solver-first form. */
@@ -69,11 +70,7 @@ export async function recordPuzzleAttempt(input: {
   hintsUsed?: number;
 }): Promise<void> {
   try {
-    await fetch('/api/puzzles/attempt', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    });
+    await postJson('/api/puzzles/attempt', input);
   } catch (error) {
     console.warn('Failed to record puzzle attempt:', error);
   }

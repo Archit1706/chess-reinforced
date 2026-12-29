@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getDueReviews, countDueReviews, ensureGuestUserId } from '@/lib/puzzles/repository';
-import { getOrCreateCurrentUser } from '@/lib/auth';
+import { getDueReviews, countDueReviews } from '@/lib/puzzles/repository';
+import { getViewerId } from '@/lib/viewer';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,9 +11,7 @@ export async function GET(request: Request) {
     const countParam = Number.parseInt(params.get('count') ?? '', 10);
     const count = Number.isFinite(countParam) ? countParam : 20;
 
-    // Scope reviews to the signed-in user, or the shared guest when signed out.
-    const user = await getOrCreateCurrentUser();
-    const userId = user?.id ?? (await ensureGuestUserId());
+    const userId = await getViewerId();
 
     const [due, puzzles] = await Promise.all([
       countDueReviews(userId),

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { recordAttempt } from '@/lib/puzzles/repository';
-import { getOrCreateCurrentUser } from '@/lib/auth';
+import { ensureViewerId } from '@/lib/viewer';
 import { boundedInt } from '@/lib/input';
 
 export const runtime = 'nodejs';
@@ -25,15 +25,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // Attribute to the signed-in user when available; otherwise the guest.
-    const user = await getOrCreateCurrentUser();
-
     const result = await recordAttempt({
       puzzleId: body.puzzleId,
       solved: body.solved,
       timeSpent: boundedInt(body.timeSpent, 24 * 60 * 60),
       hintsUsed: boundedInt(body.hintsUsed, 100),
-      userId: user?.id,
+      userId: await ensureViewerId(),
     });
 
     return NextResponse.json(result);

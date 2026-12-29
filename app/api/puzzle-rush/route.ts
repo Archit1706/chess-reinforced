@@ -1,22 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getBestScores, saveRushScore, type RushMode } from '@/lib/puzzle-rush/repository';
-import { ensureGuestUserId } from '@/lib/puzzles/repository';
-import { getOrCreateCurrentUser } from '@/lib/auth';
+import { ensureViewerId, getViewerId } from '@/lib/viewer';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const MODES: RushMode[] = ['3min', '5min', 'survival'];
 
-async function resolveUserId(): Promise<string> {
-  const user = await getOrCreateCurrentUser();
-  return user?.id ?? (await ensureGuestUserId());
-}
-
 /** Best Puzzle Rush score per mode for the current user/guest. */
 export async function GET() {
   try {
-    const userId = await resolveUserId();
+    const userId = await getViewerId();
     const best = await getBestScores(userId);
     return NextResponse.json(best, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
@@ -48,7 +42,7 @@ export async function POST(req: NextRequest) {
     }
     const score = Math.min(MAX_RUSH_SCORE, Math.max(0, Math.floor(rawScore)));
 
-    const userId = await resolveUserId();
+    const userId = await ensureViewerId();
     const best = await saveRushScore(userId, mode, score);
     return NextResponse.json({ best }, { status: 201 });
   } catch (error) {

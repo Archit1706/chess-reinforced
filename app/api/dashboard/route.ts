@@ -1,15 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getDashboardData } from '@/lib/dashboard/repository';
-import { ensureGuestUserId } from '@/lib/puzzles/repository';
-import { getOrCreateCurrentUser } from '@/lib/auth';
+import { getViewerId } from '@/lib/viewer';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const user = await getOrCreateCurrentUser();
-    const userId = user?.id ?? (await ensureGuestUserId());
+    const userId = await getViewerId();
     const data = await getDashboardData(userId);
     return NextResponse.json(data, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getGames, saveGame } from '@/lib/games/repository';
-import { ensureGuestUserId } from '@/lib/puzzles/repository';
-import { getOrCreateCurrentUser } from '@/lib/auth';
+import { ensureViewerId, getViewerId } from '@/lib/viewer';
 import type { SaveGameInput } from '@/lib/games/types';
 
 export const runtime = 'nodejs';
@@ -24,8 +23,7 @@ function clampString(value: unknown, max: number): string | null {
 /** List the current user's (or guest's) most recent games. */
 export async function GET() {
   try {
-    const user = await getOrCreateCurrentUser();
-    const userId = user?.id ?? (await ensureGuestUserId());
+    const userId = await getViewerId();
     const games = await getGames(userId);
     return NextResponse.json(games, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
@@ -67,8 +65,7 @@ export async function POST(req: NextRequest) {
         ? Math.max(100, Math.min(3500, Math.round(rawElo)))
         : null;
 
-    const user = await getOrCreateCurrentUser();
-    const userId = user?.id ?? (await ensureGuestUserId());
+    const userId = await ensureViewerId();
 
     const id = await saveGame(userId, {
       pgn,

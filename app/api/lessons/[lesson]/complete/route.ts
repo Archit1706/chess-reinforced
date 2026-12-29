@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { setLessonCompleted } from '@/lib/lessons/repository';
-import { ensureGuestUserId } from '@/lib/puzzles/repository';
-import { getOrCreateCurrentUser } from '@/lib/auth';
+import { ensureViewerId } from '@/lib/viewer';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,8 +14,7 @@ export async function POST(
     // Default to marking complete; pass { completed: false } to undo.
     const completed = body.completed !== false;
 
-    const user = await getOrCreateCurrentUser();
-    const userId = user?.id ?? (await ensureGuestUserId());
+    const userId = await ensureViewerId();
 
     const ok = await setLessonCompleted(userId, (await params).lesson, completed);
     if (!ok) {

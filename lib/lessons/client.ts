@@ -2,6 +2,7 @@
  * Client-side lesson access. Never throws, so the UI can show a friendly state.
  */
 
+import { postJson } from '@/lib/api-write';
 import { loadJson } from '@/lib/load';
 import type { ModuleDTO } from './types';
 
@@ -13,11 +14,7 @@ export async function setLessonComplete(
   completed: boolean
 ): Promise<boolean | null> {
   try {
-    const res = await fetch(`/api/lessons/${slug}/complete`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ completed }),
-    });
+    const res = await postJson(`/api/lessons/${slug}/complete`, { completed });
     if (!res.ok) throw new Error(`status ${res.status}`);
     const data = (await res.json()) as { completed: boolean };
     return data.completed;

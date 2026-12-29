@@ -3,17 +3,14 @@
  * DB or signed-out session never crashes the UI.
  */
 
+import { postJson } from '@/lib/api-write';
 import { loadJson } from '@/lib/load';
 import type { GameDetailDTO, GameSummaryDTO, SaveGameInput } from './types';
 
 /** Persist a finished game. Returns the new id, or null on failure. */
 export async function saveGameResult(input: SaveGameInput): Promise<string | null> {
   try {
-    const res = await fetch('/api/games', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    });
+    const res = await postJson('/api/games', input);
     if (!res.ok) throw new Error(`status ${res.status}`);
     const data = (await res.json()) as { id: string };
     return data.id;
