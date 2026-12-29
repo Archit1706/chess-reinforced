@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Tells the service worker (public/sw.js) that there is a new deployment.
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now()) },
+
   // The app doesn't use next/image. Turning the optimizer off removes the
   // /_next/image endpoint, which has known remote-code-execution advisories in
   // this Next.js version.

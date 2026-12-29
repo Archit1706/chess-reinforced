@@ -137,7 +137,7 @@ locally before any keys exist.
   only as a hash in `User.username` (`guest:<sha256>`), with a row created on the first save. On
   sign-in `lib/user/claim-guest.ts` moves the guest's data into the account in one transaction; add
   any new per-user table there. The old shared `guest` row is unused.
-- **`lib/api-write.ts`** — send every client POST through `postJson`, which makes sure the guest cookie
+- **`lib/api-write.ts`** — `postJson`, used by `saveJson` and stats saves, makes sure the guest cookie
   exists first, so two saves sent together can't start two guests.
 - **`lib/auth-settled.ts`** — `loadJson` and other per-user reads await `authSettled()`, because a returning
   player's session cookie has usually expired when a page opens. Guests never wait.
@@ -253,6 +253,18 @@ Achievements are computed client-side from real `user.stats`.
   is a material-swing heuristic (an even trade is deliberately NOT flagged). It only speaks on
   notable events (blunder, big capture, check, undo, castle, promotion, game start/end, occasional
   lead nudge), never every move.
+
+### Offline use
+- **`public/sw.js`** (plain JS, registered per build by `components/offline/OfflineSync.tsx`, production only): pages
+  network-first, build files kept-copy-first, `/api` never kept. It keeps the basic pages on install and others as they
+  are opened. A page is stored only after every build file it names is. New tool page? Add it to `BASIC_PAGES`.
+- **`lib/outbox.ts`**: send per-user saves with `saveJson`, not `fetch`/`postJson`. They are written to localStorage first
+  and sent when possible, with an `id` and `at` the route must honour (`saveId`, `savedAt` in `lib/input.ts`) so a repeat
+  is stored once and dated correctly. An account's entries wait until `sessionKnown`.
+- **Stats** aren't queued: `user-store` keeps `unsavedStats`/`syncedStats`, and `fetchUser` adds what was done offline to
+  the account's current stats (`lib/user/rebase-stats.ts`) instead of overwriting either side.
+- `/offline/bundle.json` holds the lesson list and 400 spare puzzles. Settings downloads all lessons (`OfflineCard`).
+- Service workers hide requests from Playwright's `page.route`: use `serviceWorkers: 'block'` when mocking.
 
 ### Search engines and AI readers
 Every page's text must be in the server HTML, because crawlers and most AI agents don't run JavaScript.

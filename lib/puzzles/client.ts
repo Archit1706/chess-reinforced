@@ -8,7 +8,9 @@
  */
 
 import { authSettled } from '@/lib/auth-settled';
-import { postJson } from '@/lib/api-write';
+import { sendPendingSaves } from '@/lib/load';
+import { loadBundle } from '@/lib/offline/client';
+import { saveJson } from '@/lib/outbox';
 import type { NormalizedPuzzle, PuzzleQuery } from './types';
 
 /** Real Lichess puzzles (CC0), already normalized to solver-first form. */
@@ -21,24 +23,50 @@ export const FALLBACK_PUZZLES: NormalizedPuzzle[] = [
   {"id":"006of","fen":"r2qr2k/1pp2Qp1/1b4np/pP2P3/P4n2/B1N2N1P/5PP1/R3R1K1 b - - 0 20","moves":["d8d3","c3e2","f4e2","e1e2","d3e2"],"rating":2651,"themes":["advantage","kingsideAttack","long"]},
 ];
 
-function fallbackByRating(query: PuzzleQuery = {}): NormalizedPuzzle {
-  const { minRating, maxRating, exclude = [] } = query;
-  const pool = FALLBACK_PUZZLES.filter(
-    (p) =>
-      !exclude.includes(p.id) &&
-      (minRating == null || p.rating >= minRating) &&
-      (maxRating == null || p.rating <= maxRating)
-  );
-  const list = pool.length ? pool : FALLBACK_PUZZLES;
+/** Puzzles on this device: the downloaded set, or the few in this file. */
+const sparePuzzles = async () => (await loadBundle())?.puzzles ?? FALLBACK_PUZZLES;
+
+/** Pick one that fits, giving up the rating, then the theme, before repeating one. */
+export function pickSpare(puzzles: NormalizedPuzzle[], query: PuzzleQuery = {}): NormalizedPuzzle {
+  const { minRating = 0, maxRating = Infinity, theme, exclude = [] } = query;
+  const fresh = puzzles.filter((p) => !exclude.includes(p.id));
+  const themed = fresh.filter((p) => !theme || p.themes.includes(theme));
+  const rated = themed.filter((p) => p.rating >= minRating && p.rating <= maxRating);
+  const list = [rated, themed, fresh, puzzles].find((l) => l.length > 0) ?? FALLBACK_PUZZLES;
   return list[Math.floor(Math.random() * list.length)];
 }
 
+const DAILY_KEY = 'chess-daily-puzzle';
+
+function rememberDaily(day: string, puzzle: NormalizedPuzzle) {
+  try {
+    localStorage.setItem(DAILY_KEY, JSON.stringify({ day, puzzle }));
+  } catch {
+    /* storage disabled */
+  }
+}
+
+/** Today's puzzle, if this browser loaded it before losing its connection. */
+function rememberedDaily(day: string): NormalizedPuzzle | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DAILY_KEY) ?? 'null');
+    return saved?.day === day ? saved.puzzle : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchDailyPuzzle(): Promise<NormalizedPuzzle> {
+  const today = new Date().toISOString().slice(0, 10);
   try {
     const res = await fetch('/api/puzzles/daily');
     if (!res.ok) throw new Error(`status ${res.status}`);
-    return (await res.json()) as NormalizedPuzzle;
+    const puzzle = (await res.json()) as NormalizedPuzzle;
+    rememberDaily(today, puzzle);
+    return puzzle;
   } catch (error) {
+    const seen = rememberedDaily(today);
+    if (seen) return seen;
     console.warn('Falling back to bundled daily puzzle:', error);
     // Deterministic per UTC day, mirroring the server behaviour.
     const dayIndex = Math.floor(Date.now() / 86_400_000) % FALLBACK_PUZZLES.length;
@@ -59,22 +87,18 @@ export async function fetchRandomPuzzle(query: PuzzleQuery = {}): Promise<Normal
     return (await res.json()) as NormalizedPuzzle;
   } catch (error) {
     console.warn('Falling back to bundled random puzzle:', error);
-    return fallbackByRating(query);
+    return pickSpare(await sparePuzzles(), query);
   }
 }
 
-/** Fire-and-forget attempt logging; never throws. */
+/** Fire-and-forget attempt logging; kept and sent later when offline. */
 export async function recordPuzzleAttempt(input: {
   puzzleId: string;
   solved: boolean;
   timeSpent?: number;
   hintsUsed?: number;
 }): Promise<void> {
-  try {
-    await postJson('/api/puzzles/attempt', input);
-  } catch (error) {
-    console.warn('Failed to record puzzle attempt:', error);
-  }
+  await saveJson('/api/puzzles/attempt', { ...input });
 }
 
 export interface ReviewQueue {
@@ -84,16 +108,17 @@ export interface ReviewQueue {
   puzzles: NormalizedPuzzle[];
 }
 
-/** Due spaced-repetition puzzles for the current user. Empty on error. */
-export async function fetchReviewPuzzles(count = 20): Promise<ReviewQueue> {
+/** Due spaced-repetition puzzles for the current user. Null when they couldn't be loaded. */
+export async function fetchReviewPuzzles(count = 20): Promise<ReviewQueue | null> {
   try {
     await authSettled();
+    await sendPendingSaves();
     const res = await fetch(`/api/puzzles/review?count=${count}`);
     if (!res.ok) throw new Error(`status ${res.status}`);
     return (await res.json()) as ReviewQueue;
   } catch (error) {
     console.warn('Failed to load review puzzles:', error);
-    return { due: 0, puzzles: [] };
+    return null;
   }
 }
 
@@ -103,7 +128,13 @@ export async function fetchThemes(): Promise<{ theme: string; count: number }[]>
     if (!res.ok) throw new Error(`status ${res.status}`);
     return (await res.json()) as { theme: string; count: number }[];
   } catch (error) {
-    console.warn('Failed to load themes:', error);
-    return [];
+    console.warn('Listing the themes on this device instead:', error);
+    const counts = new Map<string, number>();
+    for (const { themes } of await sparePuzzles()) {
+      for (const theme of themes) counts.set(theme, (counts.get(theme) ?? 0) + 1);
+    }
+    return [...counts]
+      .map(([theme, count]) => ({ theme, count }))
+      .sort((a, b) => b.count - a.count);
   }
 }

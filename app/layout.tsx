@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { Navbar } from '@/components/layout/Navbar';
+import { OfflineSync } from '@/components/offline/OfflineSync';
 import { PageSlot } from '@/components/layout/PageSlot';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { UserSync } from '@/components/auth/UserSync';
@@ -135,6 +136,7 @@ export default function RootLayout({
           </main>
         </div>
         {clerkEnabled && <UserSync />}
+        <OfflineSync />
       </TooltipProvider>
     </ThemeProvider>
   );

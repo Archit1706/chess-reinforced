@@ -47,6 +47,7 @@ export function PuzzleTrainer() {
   const [reviewQueue, setReviewQueue] = useState<NormalizedPuzzle[]>([]);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [reviewDue, setReviewDue] = useState(0);
+  const [reviewFailed, setReviewFailed] = useState(false);
   const [loadingReview, setLoadingReview] = useState(false);
 
   // Puzzle Rush state.
@@ -95,9 +96,10 @@ export function PuzzleTrainer() {
     setLoadingReview(true);
     try {
       const queue = await fetchReviewPuzzles();
-      setReviewQueue(queue.puzzles);
+      setReviewFailed(!queue);
+      setReviewQueue(queue?.puzzles ?? []);
       setReviewIndex(0);
-      setReviewDue(queue.due);
+      setReviewDue(queue?.due ?? 0);
     } finally {
       setLoadingReview(false);
     }
@@ -289,7 +291,7 @@ export function PuzzleTrainer() {
     { id: 'daily', name: 'Daily', note: dailyCompleted ? 'Done for today' : 'One a day', Icon: Calendar },
     { id: 'practice', name: 'Practice', note: 'At your level', Icon: Target },
     { id: 'rush', name: 'Rush', note: rushBestScore > 0 ? `Best: ${rushBestScore}` : 'Five minutes', Icon: Zap },
-    { id: 'review', name: 'Review', note: reviewDue > 0 ? `${reviewDue} due` : 'Nothing due', Icon: RotateCcw },
+    { id: 'review', name: 'Review', note: reviewDue > 0 ? `${reviewDue} due` : reviewFailed ? 'Not loaded' : 'Nothing due', Icon: RotateCcw },
   ];
 
   const statLine = [
@@ -513,6 +515,15 @@ export function PuzzleTrainer() {
               </p>
               {tips}
             </PuzzleBoard>
+          ) : reviewFailed ? (
+            <Poster
+              title="Reviews didn’t load."
+              text="They need a connection. Anything you miss in the meantime is kept and added later."
+            >
+              <Button size="lg" onClick={loadReviews} className={POSTER_BUTTON}>
+                Try again
+              </Button>
+            </Poster>
           ) : (
             <Poster
               title="Nothing to review."

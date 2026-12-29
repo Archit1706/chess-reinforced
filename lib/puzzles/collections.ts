@@ -40,6 +40,15 @@ function hasOneAnswer({ fen, moves }: NormalizedPuzzle): boolean {
   return new Chess(fen).moves().filter((m) => m.endsWith('#')).length <= 1;
 }
 
+/** The most-played puzzles of any kind, for use offline. */
+export function popularPuzzles(count: number): NormalizedPuzzle[] {
+  return loadSample()
+    .filter(({ puzzle }) => hasOneAnswer(puzzle))
+    .sort((a, b) => b.plays - a.plays)
+    .slice(0, count)
+    .map(({ puzzle }) => puzzle);
+}
+
 /** The most-played puzzles with this Lichess theme, easiest first. */
 export function puzzlesForTheme(theme: string): CollectionPuzzle[] {
   return loadSample()

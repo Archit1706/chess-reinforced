@@ -28,6 +28,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useUserStore } from '@/store/user-store';
 import { AuthButtons } from '@/components/auth/AuthButtons';
+import { OfflineBadge } from '@/components/offline/OfflineBadge';
 import { LogoMark } from '@/components/layout/Logo';
 import { cn } from '@/lib/utils';
 
@@ -91,6 +92,8 @@ export function Navbar() {
 
           {/* Right side */}
           <div className="flex items-center gap-2">
+            <OfflineBadge />
+
             {/* Streak indicator */}
             {streak > 0 && (
               <Tooltip>

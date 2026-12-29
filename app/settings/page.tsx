@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { OfflineCard } from '@/components/offline/OfflineCard';
 import { Badge } from '@/components/ui/badge';
 import {
   Sun,
@@ -328,6 +329,8 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
+
+        <OfflineCard />
 
         {/* Keyboard Shortcuts */}
         <Card>
