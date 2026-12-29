@@ -1,246 +1,40 @@
 'use client';
 
 import React from 'react';
-import {
-  SkipBack,
-  ChevronLeft,
-  ChevronRight,
-  SkipForward,
-  RotateCcw,
-  RotateCw,
-  FlipVertical,
-  Download,
-  Upload,
-  RefreshCw,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, SkipBack, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { useGameStore } from '@/store/game-store';
 import { LIVE_INDEX, START_INDEX, viewedPly } from '@/lib/history-nav';
 import { cn } from '@/lib/utils';
 
-interface GameControlsProps {
-  className?: string;
-  showNavigationControls?: boolean;
-  showUndoRedo?: boolean;
-  showFlipBoard?: boolean;
-  showNewGame?: boolean;
-  showExportImport?: boolean;
-  onExport?: () => void;
-  onImport?: () => void;
-  /**
-   * Override for the New Game button. Pages with a new-game dialog should
-   * pass its opener so a misclick can't silently wipe a game in progress.
-   */
-  onNewGame?: () => void;
-}
+/** Steps through the moves of the current game. */
+export function GameControls({ className }: { className?: string }) {
+  const { history, historyIndex, goToMove, stepBack, stepForward } = useGameStore();
+  const atStart = viewedPly(historyIndex, history.length) === 0;
+  const live = historyIndex === LIVE_INDEX;
 
-/**
- * Game control buttons for navigation, undo/redo, and other actions
- */
-export function GameControls({
-  className,
-  showNavigationControls = true,
-  showUndoRedo = true,
-  showFlipBoard = true,
-  showNewGame = true,
-  showExportImport = false,
-  onExport,
-  onImport,
-  onNewGame,
-}: GameControlsProps) {
-  const {
-    history,
-    historyIndex,
-    undo,
-    redo,
-    goToMove,
-    stepBack,
-    stepForward,
-    flipBoard,
-    newGame,
-    isGameOver,
-  } = useGameStore();
-
-  const canGoBack = viewedPly(historyIndex, history.length) > 0;
-  const canGoForward = historyIndex !== LIVE_INDEX;
-
-  // Navigation handlers
-  const goToStart = () => goToMove(START_INDEX);
-  const goToEnd = () => goToMove(LIVE_INDEX);
-  const goBack = stepBack;
-  const goForward = stepForward;
+  const buttons = [
+    { label: 'Go to start', Icon: SkipBack, onClick: () => goToMove(START_INDEX), disabled: atStart },
+    { label: 'Previous move', Icon: ChevronLeft, onClick: stepBack, disabled: atStart },
+    { label: 'Next move', Icon: ChevronRight, onClick: stepForward, disabled: live },
+    { label: 'Go to end', Icon: SkipForward, onClick: () => goToMove(LIVE_INDEX), disabled: live },
+  ];
 
   return (
-    <TooltipProvider>
-      <div className={cn('flex flex-wrap items-center gap-1', className)}>
-        {/* Navigation controls */}
-        {showNavigationControls && (
-          <>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Go to start"
-                  onClick={goToStart}
-                  disabled={!canGoBack}
-                >
-                  <SkipBack className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Go to start</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Previous move"
-                  onClick={goBack}
-                  disabled={!canGoBack}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Previous move (←)</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Next move"
-                  onClick={goForward}
-                  disabled={!canGoForward}
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Next move (→)</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Go to end"
-                  onClick={goToEnd}
-                  disabled={!canGoForward}
-                >
-                  <SkipForward className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Go to end</TooltipContent>
-            </Tooltip>
-
-            <div className="w-px h-6 bg-border mx-1" />
-          </>
-        )}
-
-        {/* Undo/Redo */}
-        {showUndoRedo && (
-          <>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Undo move"
-                  onClick={undo}
-                  disabled={history.length === 0}
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Undo (Ctrl+Z)</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Redo move"
-                  onClick={redo}
-                  disabled={historyIndex === -1}
-                >
-                  <RotateCw className="h-4 w-4" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Redo (Ctrl+Y)</TooltipContent>
-            </Tooltip>
-
-            <div className="w-px h-6 bg-border mx-1" />
-          </>
-        )}
-
-        {/* Flip board */}
-        {showFlipBoard && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Flip board" onClick={flipBoard}>
-                <FlipVertical className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Flip board (F)</TooltipContent>
-          </Tooltip>
-        )}
-
-        {/* New game */}
-        {showNewGame && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="New game"
-                onClick={() => (onNewGame ? onNewGame() : newGame())}
-              >
-                <RefreshCw className="h-4 w-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>New game (N)</TooltipContent>
-          </Tooltip>
-        )}
-
-        {/* Export/Import — each renders only when its handler is wired up */}
-        {showExportImport && (onExport || onImport) && (
-          <>
-            <div className="w-px h-6 bg-border mx-1" />
-
-            {onExport && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Export PGN" onClick={onExport}>
-                    <Download className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Export PGN</TooltipContent>
-              </Tooltip>
-            )}
-
-            {onImport && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Import PGN" onClick={onImport}>
-                    <Upload className="h-4 w-4" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Import PGN</TooltipContent>
-              </Tooltip>
-            )}
-          </>
-        )}
-      </div>
-    </TooltipProvider>
+    <div className={cn('grid grid-cols-4 divide-x divide-border', className)}>
+      {buttons.map(({ label, Icon, onClick, disabled }) => (
+        <Button
+          key={label}
+          variant="ghost"
+          aria-label={label}
+          title={label}
+          onClick={onClick}
+          disabled={disabled}
+          className="h-11 rounded-none"
+        >
+          <Icon className="h-4 w-4" />
+        </Button>
+      ))}
+    </div>
   );
 }

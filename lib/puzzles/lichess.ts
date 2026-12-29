@@ -95,6 +95,9 @@ export function deserializeThemes(raw: string | null | undefined): string[] {
 
 /** camelCase Lichess token -> human label, e.g. "backRankMate" -> "Back Rank Mate". */
 export function formatTheme(theme: string): string {
-  const spaced = theme.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+  const spaced = theme
+    .replace(/([A-Z])/g, ' $1')
+    .replace(/(\D)(\d)/g, '$1 $2')
+    .toLowerCase();
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }

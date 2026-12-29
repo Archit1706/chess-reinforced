@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useGameStore } from '@/store/game-store';
 import { useUIStore } from '@/store/ui-store';
-import { cn } from '@/lib/utils';
 import {
   banterLine,
   materialBalance,
@@ -13,23 +12,8 @@ import {
   type BanterLine,
 } from '@/lib/banter';
 
-const TONE_STYLES: Record<string, string> = {
-  taunt: 'text-amber-600 dark:text-amber-400',
-  praise: 'text-green-600 dark:text-green-400',
-  coach: 'text-primary-600 dark:text-primary-400',
-  neutral: 'text-foreground',
-};
-
-function opponentName(elo: number): string {
-  if (elo < 1000) return 'Rookie Bot';
-  if (elo < 1400) return 'Casual Bot';
-  if (elo < 1800) return 'Club Bot';
-  if (elo < 2200) return 'Expert Bot';
-  return 'Master Bot';
-}
-
 /**
- * The computer's in-game personality: a compact, dismissible speech bubble that
+ * The computer's in-game personality: a dismissible speech bubble beside its name that
  * reacts to notable moments (blunders, captures, checks, castling, take-backs,
  * material swings, game start/end) with a taunt, praise or a coaching nudge.
  *
@@ -39,8 +23,7 @@ function opponentName(elo: number): string {
  * fast, reliable and never blocks play.
  */
 export function OpponentBanter() {
-  const { history, fen, isGameOver, isCheckmate, turn, playerColor, computerElo, mode } =
-    useGameStore();
+  const { history, fen, isGameOver, isCheckmate, turn, playerColor, mode } = useGameStore();
   const opponentBanter = useUIStore((s) => s.opponentBanter);
 
   const [line, setLine] = useState<BanterLine | null>(null);
@@ -84,26 +67,21 @@ export function OpponentBanter() {
 
   return (
     <div
-      className="flex items-start gap-2.5 rounded-lg border bg-card p-2.5 shadow-sm"
+      className="relative flex min-w-0 items-center gap-1 rounded-md bg-signal py-1.5 pl-3 pr-1 text-ink"
       aria-live="polite"
     >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-primary-900/30">
-        <Bot className="h-4 w-4 text-primary-600" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-          {opponentName(computerElo)}
-          <span className="font-normal tabular-nums">· {computerElo}</span>
-        </div>
-        <p className={cn('text-sm leading-snug', TONE_STYLES[line.tone] ?? 'text-foreground')}>
-          {line.text}
-        </p>
-      </div>
+      <span
+        aria-hidden
+        className="absolute -left-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rotate-45 bg-signal"
+      />
+      <p className="relative line-clamp-2 text-xs font-medium leading-snug sm:text-sm sm:leading-snug">
+        {line.text}
+      </p>
       <button
         type="button"
         onClick={() => setLine(null)}
         aria-label="Dismiss opponent message"
-        className="shrink-0 rounded p-0.5 text-muted-foreground/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="relative shrink-0 rounded p-1 text-ink/60 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
         <X className="h-3.5 w-3.5" />
       </button>

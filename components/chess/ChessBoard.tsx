@@ -373,10 +373,6 @@ export function ChessBoard({
         promotionToSquare={promotionSquare?.to}
         customSquareStyles={squareStyles}
         customArrows={customArrows}
-        customBoardStyle={{
-          borderRadius: '4px',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-        }}
         {...boardTheme}
       />
     </div>

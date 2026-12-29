@@ -14,7 +14,7 @@ interface MoveHistoryProps {
  * Move history component showing all moves in algebraic notation
  * Supports clicking on moves to navigate through the game
  */
-export function MoveHistory({ className, maxHeight = '300px' }: MoveHistoryProps) {
+export function MoveHistory({ className, maxHeight }: MoveHistoryProps) {
   const { history, historyIndex, goToMove } = useGameStore();
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -42,8 +42,8 @@ export function MoveHistory({ className, maxHeight = '300px' }: MoveHistoryProps
 
   if (history.length === 0) {
     return (
-      <div className={cn('p-4 text-center text-muted-foreground text-sm', className)}>
-        No moves yet. Make a move to start!
+      <div className={cn('flex items-center justify-center p-4 text-sm text-muted-foreground', className)}>
+        Your moves will be written down here.
       </div>
     );
   }
@@ -60,20 +60,20 @@ export function MoveHistory({ className, maxHeight = '300px' }: MoveHistoryProps
       <table className="w-full">
         <tbody>
           {movePairs.map((pair) => (
-            <tr key={pair.moveNumber} className="hover:bg-muted/50">
+            <tr key={pair.moveNumber} className="border-b border-border/70">
               {/* Move number */}
-              <td className="w-8 pr-2 text-right text-muted-foreground">
+              <td className="w-12 pr-2 text-right text-muted-foreground">
                 {pair.moveNumber}.
               </td>
 
               {/* White's move */}
-              <td className="w-1/2 px-2">
+              <td className="w-1/2 p-0.5">
                 <button
                   onClick={() => goToMove(indexForPly(pair.whiteIndex + 1, history.length))}
                   className={cn(
-                    'w-full text-left px-2 py-0.5 rounded transition-colors',
+                    'w-full text-left rounded px-2 py-1 transition-colors',
                     currentIndex === pair.whiteIndex
-                      ? 'bg-primary-600 text-white'
+                      ? 'bg-signal font-semibold text-ink'
                       : 'hover:bg-muted'
                   )}
                 >
@@ -82,14 +82,14 @@ export function MoveHistory({ className, maxHeight = '300px' }: MoveHistoryProps
               </td>
 
               {/* Black's move */}
-              <td className="w-1/2 px-2">
+              <td className="w-1/2 p-0.5">
                 {pair.black && (
                   <button
                     onClick={() => goToMove(indexForPly(pair.blackIndex + 1, history.length))}
                     className={cn(
-                      'w-full text-left px-2 py-0.5 rounded transition-colors',
+                      'w-full text-left rounded px-2 py-1 transition-colors',
                       currentIndex === pair.blackIndex
-                        ? 'bg-primary-600 text-white'
+                        ? 'bg-signal font-semibold text-ink'
                         : 'hover:bg-muted'
                     )}
                   >

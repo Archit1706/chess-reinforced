@@ -43,6 +43,15 @@ export function pieceName(char: string | null | undefined): string {
   return PIECE_NAME[char.toLowerCase()] ?? 'piece';
 }
 
+/** The computer opponent's name at a given level. */
+export function botName(elo: number): string {
+  if (elo < 1000) return 'Rookie Bot';
+  if (elo < 1400) return 'Casual Bot';
+  if (elo < 1800) return 'Club Bot';
+  if (elo < 2200) return 'Expert Bot';
+  return 'Master Bot';
+}
+
 /**
  * Material balance from a FEN, white-minus-black in points (kings excluded).
  * Positive = White is up material. No engine required.

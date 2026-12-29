@@ -121,6 +121,56 @@
     }
   }
 
+  /* Board pages (play, puzzles): status plate, board, controls. On wide screens the
+     board takes the height that is left after --stage-chrome, so it never scrolls. */
+  .board-stage {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'board' 'foot';
+  }
+  .board-stage > .stage-head {
+    grid-area: head;
+  }
+  .board-stage > .stage-board {
+    grid-area: board;
+    min-width: 0;
+    width: 100%;
+    max-width: max(20rem, calc(100dvh - 9rem));
+    margin-inline: auto;
+  }
+  .board-stage > .stage-foot {
+    grid-area: foot;
+    min-width: 0;
+  }
+  @media (min-width: 1024px) {
+    .board-stage {
+      gap: 1rem 1.75rem;
+      grid-template-columns:
+        minmax(0, clamp(24rem, calc(100dvh - var(--stage-chrome, 16rem)), 50rem))
+        minmax(20rem, 26rem);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'board head' 'board foot';
+      justify-content: center;
+    }
+    .board-stage > .stage-board {
+      max-width: none;
+    }
+  }
+
+  /* Faint oversized squares behind the puzzle posters. */
+  .poster-squares {
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(
+        rgb(255 255 255 / 0.06) 25%,
+        transparent 0 50%,
+        rgb(255 255 255 / 0.06) 0 75%,
+        transparent 0
+      )
+      100% 100% / 16rem 16rem;
+  }
+
   /* Chess board specific styles */
   .chess-board-container {
     @apply relative inline-block;

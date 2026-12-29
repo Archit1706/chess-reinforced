@@ -5,9 +5,11 @@ import { cn } from '@/lib/utils';
 import { evalToPercentage, formatEvaluation } from '@/lib/chess';
 
 interface EvaluationBarProps {
-  evaluation: number; // Centipawns
+  evaluation: number | null; // Centipawns; null before the first analysis
   mate?: number; // Mate in N moves
   orientation?: 'vertical' | 'horizontal';
+  /** Put White's end at the top, to match a flipped board. */
+  flipped?: boolean;
   className?: string;
 }
 
@@ -19,11 +21,12 @@ export function EvaluationBar({
   evaluation,
   mate,
   orientation = 'vertical',
+  flipped = false,
   className,
 }: EvaluationBarProps) {
   // Calculate the percentage for the white portion
-  const whitePercentage = evalToPercentage(evaluation, mate);
-  const evalText = formatEvaluation(evaluation, mate);
+  const whitePercentage = evalToPercentage(evaluation ?? 0, mate);
+  const evalText = evaluation === null ? '' : formatEvaluation(evaluation, mate);
 
   if (orientation === 'horizontal') {
     return (
@@ -41,26 +44,21 @@ export function EvaluationBar({
     );
   }
 
-  // Vertical orientation
+  // Vertical orientation: the number sits inside the bar, at the leading side's end.
   return (
-    <div className={cn('w-6 h-full flex flex-col items-center', className)}>
-      {/* Evaluation text at top */}
-      <span className="text-xs font-mono mb-1 text-center">
-        {whitePercentage >= 50 ? evalText : ''}
-      </span>
-
-      {/* The bar itself */}
-      <div className="relative flex-1 w-full overflow-hidden rounded bg-gray-800">
-        {/* White portion (fills from bottom) */}
-        <div
-          className="absolute inset-x-0 bottom-0 bg-white transition-all duration-300"
-          style={{ height: `${whitePercentage}%` }}
-        />
-      </div>
-
-      {/* Evaluation text at bottom */}
-      <span className="text-xs font-mono mt-1 text-center">
-        {whitePercentage < 50 ? evalText : ''}
+    <div className={cn('relative w-7 overflow-hidden bg-ink dark:ring-1 dark:ring-border', className)}>
+      <div
+        className={cn('absolute inset-x-0 bg-white transition-all duration-500', flipped ? 'top-0' : 'bottom-0')}
+        style={{ height: `${whitePercentage}%` }}
+      />
+      <span
+        className={cn(
+          'absolute inset-x-0 text-center font-mono text-[10px] font-semibold',
+          whitePercentage >= 50 ? 'text-ink' : 'text-white',
+          whitePercentage >= 50 !== flipped ? 'bottom-1' : 'top-1'
+        )}
+      >
+        {evalText}
       </span>
     </div>
   );
