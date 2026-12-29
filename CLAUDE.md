@@ -11,6 +11,8 @@ npm start            # Serve production build
 npm run lint         # next lint
 npm run typecheck    # tsc --noEmit
 npm test             # Vitest (tests/), including content verification
+npx vitest run tests/playout.test.ts               # One test file
+npx vitest run tests/content.test.ts -t "forks"    # One test or lesson, by name
 
 npm run db:generate  # prisma generate (regenerate client after schema changes)
 npm run db:push      # Push prisma/schema.prisma to PostgreSQL (no migrations used)
@@ -21,13 +23,16 @@ npm run db:import-puzzles -- --file <path.csv|.gz>   # Import a Lichess dump (cs
 zstdcat lichess_db_puzzle.csv.zst | npm run db:import-puzzles -- --stdin   # Full dump
 ```
 
+First run: Node 22.12+ (the tests need it; the app runs on 18.18+), `npm install`, copy `.env.example` to `.env`, then
+`db:push` and `db:seed`. Every variable but `DATABASE_URL` is optional: without the Clerk keys the app runs in guest mode.
+
 The datasource is **PostgreSQL** (Neon / Vercel Postgres) — required because
 Vercel's filesystem is ephemeral. `DATABASE_URL` is a `postgresql://` URL (see
 `.env.example`). For local work, point it at a local Postgres or a Neon dev
 branch, e.g. `DATABASE_URL="postgresql://postgres@localhost:5433/chess"`.
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, test and build on pushes to `main` and on pull requests.
-`tests/content.test.ts` replays every lesson board, demo, study game and bundled puzzle through
+`tests/content.test.ts` replays every lesson and guide board, study game and bundled puzzle through
 chess.js, so run `npm test` after editing content (in `prisma/content/`).
 
 ## Architecture
@@ -150,7 +155,9 @@ locally before any keys exist.
   user when available, else the guest.
 
 ### Lessons — wired (DB → API → client)
-`Module`/`Lesson` content (`prisma/content/lessons.ts`) is rendered from the files and also seeded by `prisma/seed.ts`, which progress rows refer to:
+`Module`/`Lesson` content (`prisma/content/lessons.ts`) is rendered from the files and also seeded by `prisma/seed.ts`, which progress rows refer to.
+**Lesson slugs are permanent**: progress is stored against the seeded row with that slug, so renaming one loses it. Text
+edits need no reseed, but a *new* lesson can't be marked complete until `db:seed` has run on that database.
 - **`lib/lessons/repository.ts`** — `getModulesWithProgress`, `getLessonBySlug`, and
   `setLessonCompleted` (upserts a `LessonProgress` row per (user, lesson), joining completion
   state into the module/lesson DTOs).
@@ -158,7 +165,7 @@ locally before any keys exist.
   `app/api/lessons/[lesson]/complete` (POST)** — scoped to the signed-in user, else the guest.
 - **`components/lessons/Markdown.tsx`** — a tiny, dependency-free, XSS-safe renderer (headings,
   unordered + ordered lists, GitHub-style pipe **tables**, **bold**, *italics*, inline code) for the
-  lessons' markdown `content`. It renders to React elements, so it does **not** decode HTML entities
+  lessons' markdown `content`, plus `[text](/path)` links and ` ```quiz ` blocks. It renders to React elements, so it does **not** decode HTML entities
   — never write `&nbsp;`/`&amp;` etc. in lesson content (they show up verbatim); use plain text.
 - **`components/lessons/LessonBoard.tsx`** — the boards inside lessons and guides: `AnimatedBoard` (steps through a
   move list, with a comment per move) and `InteractiveBoard` (drag or tap to move). Judge a move against the answers
@@ -316,18 +323,9 @@ square corners, no card shadows.
   `PuzzleBoard` lays itself out this way.
 
 ### UI structure
-- `app/` — pages: `play` (vs Stockfish, with Hint + Game Review), `analysis` (position setup +
-  engine best-move/PV advisor), `puzzles` (daily/practice/rush/review), `lessons`, `coordinates`
-  (trainer), `games` (My Games + replay/review/mistake-trainer), `study` (famous games),
-  `dashboard`, `settings`. `app/layout.tsx` mounts `Navbar` + `ThemeProvider`, wraps children in a
-  `<main id="main-content">`, and renders a "Skip to main content" link (WCAG 2.4.1).
+- `app/layout.tsx` wraps pages in `<main id="main-content">`, the target of the "Skip to main content" link (WCAG 2.4.1).
 - **`Navbar`** (client) shows the labelled links only at `lg+`; below that it collapses to a
   hamburger with the full labels (the labelled bar overflowed in the `md`–`lg` band).
-- `components/chess/` — board and game UI (`ChessBoard`, `PuzzleBoard`, `MoveHistory`,
-  `EvaluationBar`, `GameControls`, `StatusPlate`, `PlayerStrip`, `GameReview`, `GameViewer`,
-  `MistakeTrainer`, `OpponentBanter`); barrel-exported via `index.ts`.
-- `components/ui/` — shadcn/ui-style primitives over Radix.
-- `types/` — domain types (`chess`, `lesson`, `user`); import via the `@/*` path alias (→ repo root).
 - `hooks/useKeyboardShortcuts.ts` — global board/navigation shortcuts (arrows, F flip, N new, etc.).
   `hooks/useContainerWidth.ts` — feeds `react-chessboard` a live pixel width; wrap the board in a
   `min-w-0` element so it can shrink below its intrinsic size on narrow screens (else it overflows).
