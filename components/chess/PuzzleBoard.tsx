@@ -366,14 +366,14 @@ export function PuzzleBoard({
               <Button
                 onClick={handleShowHint}
                 disabled={showHint || puzzleState !== 'playing'}
-                className="h-11 flex-1 bg-signal text-ink hover:bg-signal/85"
+                className="h-11 flex-1 bg-signal px-2 text-ink hover:bg-signal/85"
               >
                 <Lightbulb className="mr-2 h-4 w-4" />
                 {showHint ? 'Hint shown' : 'Show hint'}
               </Button>
             )}
             {showRetryButton && (
-              <Button variant="outline" onClick={handleRetry} className="h-11 flex-1">
+              <Button variant="outline" onClick={handleRetry} className="h-11 flex-1 px-2">
                 <RotateCcw className="mr-2 h-4 w-4" />
                 {puzzleState === 'solved' ? 'Replay' : 'Restart'}
               </Button>
@@ -382,7 +382,7 @@ export function PuzzleBoard({
               <Button
                 variant={puzzleState === 'solved' ? 'default' : 'outline'}
                 onClick={onSkip}
-                className="h-11 flex-1"
+                className="h-11 flex-1 px-2"
               >
                 {puzzleState === 'solved' ? 'Next' : 'Skip'}
                 <ChevronRight className="ml-1 h-4 w-4" />
@@ -394,7 +394,7 @@ export function PuzzleBoard({
         {((showRating && rating) || (themes && themes.length > 0)) && (
           <p className="text-sm text-muted-foreground">
             {showRating && rating && (
-              <span className="mr-2 font-mono font-semibold text-foreground">{rating}</span>
+              <span className="mr-2 font-mono font-semibold text-foreground">Rated {rating}</span>
             )}
             {themes?.slice(0, 3).join(', ')}
           </p>
