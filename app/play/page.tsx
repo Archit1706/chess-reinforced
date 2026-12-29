@@ -43,6 +43,7 @@ import {
   RotateCcw,
   X,
 } from 'lucide-react';
+import Link from 'next/link';
 import type { Square } from 'chess.js';
 import { cn } from '@/lib/utils';
 import {
@@ -846,6 +847,15 @@ export default function PlayPage() {
               </Button>
             ))}
           </div>
+          <p className="text-center text-sm text-muted-foreground">
+            Someone with you?{' '}
+            <Link
+              href="/two-player"
+              className="font-medium text-primary-600 underline underline-offset-4 dark:text-primary-300"
+            >
+              Play each other on this device
+            </Link>
+          </p>
         </DialogContent>
       </Dialog>
     </div>

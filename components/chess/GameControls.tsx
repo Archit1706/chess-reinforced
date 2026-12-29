@@ -4,20 +4,39 @@ import React from 'react';
 import { ChevronLeft, ChevronRight, SkipBack, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useGameStore } from '@/store/game-store';
-import { LIVE_INDEX, START_INDEX, viewedPly } from '@/lib/history-nav';
+import { indexForPly, viewedPly } from '@/lib/history-nav';
 import { cn } from '@/lib/utils';
 
-/** Steps through the moves of the current game. */
+/** Steps through the moves of the game in the store (the play page). */
 export function GameControls({ className }: { className?: string }) {
-  const { history, historyIndex, goToMove, stepBack, stepForward } = useGameStore();
-  const atStart = viewedPly(historyIndex, history.length) === 0;
-  const live = historyIndex === LIVE_INDEX;
+  const { history, historyIndex, goToMove } = useGameStore();
+  return (
+    <MoveStepper
+      className={className}
+      ply={viewedPly(historyIndex, history.length)}
+      total={history.length}
+      onPly={(ply) => goToMove(indexForPly(ply, history.length))}
+    />
+  );
+}
+
+interface MoveStepperProps {
+  /** Number of moves played in the position on the board. */
+  ply: number;
+  total: number;
+  onPly: (ply: number) => void;
+  className?: string;
+}
+
+export function MoveStepper({ ply, total, onPly, className }: MoveStepperProps) {
+  const atStart = ply === 0;
+  const live = ply === total;
 
   const buttons = [
-    { label: 'Go to start', Icon: SkipBack, onClick: () => goToMove(START_INDEX), disabled: atStart },
-    { label: 'Previous move', Icon: ChevronLeft, onClick: stepBack, disabled: atStart },
-    { label: 'Next move', Icon: ChevronRight, onClick: stepForward, disabled: live },
-    { label: 'Go to end', Icon: SkipForward, onClick: () => goToMove(LIVE_INDEX), disabled: live },
+    { label: 'Go to start', Icon: SkipBack, onClick: () => onPly(0), disabled: atStart },
+    { label: 'Previous move', Icon: ChevronLeft, onClick: () => onPly(ply - 1), disabled: atStart },
+    { label: 'Next move', Icon: ChevronRight, onClick: () => onPly(ply + 1), disabled: live },
+    { label: 'Go to end', Icon: SkipForward, onClick: () => onPly(total), disabled: live },
   ];
 
   return (

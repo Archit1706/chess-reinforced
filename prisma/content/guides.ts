@@ -388,7 +388,7 @@ If your clock reaches zero you lose, with one exception. If your opponent has to
 
 If you want to improve, play **rapid**, 15+10 if you have the time. You need time to check whether a move loses a piece, and that habit is what separates beginners from everyone above them. Blitz is fine for fun, but it mostly repeats what you already know.
 
-You can also [play the computer](/play) here with no clock at all.
+Someone with you? [Play each other on one device](/two-player) with any of these times: the clock presses itself after each move. Or [play the computer](/play) with no clock at all.
 `,
     faqs: [
       { q: 'What does 10+0 mean in chess?', a: 'Each player has ten minutes for the whole game and no time is added per move.' },
@@ -397,7 +397,7 @@ You can also [play the computer](/play) here with no clock at all.
     ],
     related: ['chess-ratings', 'how-to-get-better-at-chess', 'chess-rules'],
     published: DATE,
-    updated: DATE,
+    updated: '2026-12-29',
   },
   {
     slug: 'best-chess-openings-for-beginners',

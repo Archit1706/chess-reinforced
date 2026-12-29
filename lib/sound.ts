@@ -12,6 +12,7 @@ export type SoundKind =
   | 'move' // quiet piece move
   | 'capture' // piece captured
   | 'check' // check delivered
+  | 'lowTime' // clock nearly out
   | 'gameEnd' // checkmate / stalemate / draw
   | 'success' // puzzle solved
   | 'error'; // wrong puzzle move
@@ -87,6 +88,10 @@ export function playSound(kind: SoundKind) {
       // Two-tone rising alert.
       tone(audio, volume, { freq: 440, type: 'triangle', duration: 0.09 });
       tone(audio, volume, { freq: 587, type: 'triangle', delay: 0.09, duration: 0.12 });
+      break;
+    case 'lowTime':
+      tone(audio, volume, { freq: 880, type: 'sine', duration: 0.08 });
+      tone(audio, volume, { freq: 880, type: 'sine', delay: 0.16, duration: 0.08 });
       break;
     case 'gameEnd':
       // Short descending cadence.

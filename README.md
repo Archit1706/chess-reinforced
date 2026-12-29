@@ -29,6 +29,11 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 - **Game Review**: move-by-move accuracy, classification (blunder/mistake/…), and per-side accuracy
 - Finished games are auto-saved to **My Games** (replay, re-analyze, export PGN)
 
+### Two Players, One Device
+- Play a friend on the same phone, tablet or computer (`/two-player`), with a chess clock (presets or your own time and increment) or without
+- Three ways to sit: side by side, passing the device (the board turns), or face to face (the far side's pieces and clock are turned round)
+- The clock stops when you leave the page, and the unfinished game is kept on the device
+
 ### Analysis Board
 - Set up **any** position — a piece palette (place/erase/drag), side-to-move toggle, and paste/copy FEN — then pick your color
 - Ask the engine for the **best move**: shown as an on-board arrow, SAN, evaluation, and the full **principal variation** (main line) you can play out move by move

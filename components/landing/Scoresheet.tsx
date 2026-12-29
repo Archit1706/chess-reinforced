@@ -34,6 +34,18 @@ const rows: [Entry, Entry][] = [
   ],
   [
     {
+      title: 'Play a friend',
+      text: 'Two people, one phone or tablet, and a chess clock that presses itself.',
+      href: '/two-player',
+    },
+    {
+      title: 'Learn the squares',
+      text: 'A 30-second drill, so moves like Nf3 read as easily as words.',
+      href: '/coordinates',
+    },
+  ],
+  [
+    {
       title: 'Drill an opening',
       text: '11 openings: see why each move is played, then play it from memory.',
       href: '/openings',

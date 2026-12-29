@@ -19,6 +19,8 @@ interface StatusPlateProps {
   /** Controls or readouts on the right (a clock, a button). */
   action?: React.ReactNode;
   tone?: PlateTone;
+  /** Cut a long title instead of wrapping it, so the board below doesn't move between turns. */
+  oneLine?: boolean;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export function StatusPlate({
   detail,
   action,
   tone = 'neutral',
+  oneLine = false,
   className,
 }: StatusPlateProps) {
   return (
@@ -43,7 +46,12 @@ export function StatusPlate({
       <div className="min-w-0">
         {label && <div className="text-sm opacity-90">{label}</div>}
         <div aria-live="polite">
-          <p className="font-display text-2xl font-extrabold leading-tight tracking-tight lg:text-[2rem]">
+          <p
+            className={cn(
+              'font-display text-2xl font-extrabold leading-tight tracking-tight lg:text-[2rem]',
+              oneLine && 'truncate'
+            )}
+          >
             {title}
           </p>
           {detail && <p className="mt-0.5 text-sm opacity-90 lg:mt-1">{detail}</p>}

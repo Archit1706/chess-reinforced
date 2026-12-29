@@ -1,7 +1,7 @@
 export { ChessBoard } from './ChessBoard';
-export { MoveHistory } from './MoveHistory';
+export { MoveHistory, MoveList } from './MoveHistory';
 export { EvaluationBar } from './EvaluationBar';
-export { GameControls } from './GameControls';
+export { GameControls, MoveStepper } from './GameControls';
 export { PlayerStrip } from './PlayerStrip';
 export { StatusPlate } from './StatusPlate';
 export { PuzzleBoard } from './PuzzleBoard';

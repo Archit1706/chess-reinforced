@@ -18,10 +18,12 @@ interface PlayerStripProps {
   className?: string;
   /** Extra content on the right, e.g. the opponent's speech bubble. */
   children?: React.ReactNode;
+  /** Always shown in full on the right (a clock); a long name is cut instead. */
+  clock?: React.ReactNode;
 }
 
 /** One player's edge of the board: name, captured pieces and material lead. */
-export function PlayerStrip({ color, name, rating, moves, lead, active, className, children }: PlayerStripProps) {
+export function PlayerStrip({ color, name, rating, moves, lead, active, className, children, clock }: PlayerStripProps) {
   const captured = capturedBy(moves, color);
   return (
     <div className={cn('flex h-14 items-center gap-3', className)}>
@@ -35,9 +37,9 @@ export function PlayerStrip({ color, name, rating, moves, lead, active, classNam
       >
         ♚{'\uFE0E'}
       </div>
-      <div className="shrink-0">
+      <div className={clock ? 'min-w-0 flex-1 overflow-hidden' : 'shrink-0'}>
         <p className="flex items-baseline gap-1.5 text-sm font-semibold leading-tight">
-          {name}
+          <span className="truncate">{name}</span>
           {rating && (
             <span className="font-mono text-xs font-normal text-muted-foreground">{rating}</span>
           )}
@@ -61,6 +63,7 @@ export function PlayerStrip({ color, name, rating, moves, lead, active, classNam
           )}
         </div>
       </div>
+      {clock && <div className="shrink-0">{clock}</div>}
       {children && <div className="ml-auto flex min-w-0 justify-end">{children}</div>}
     </div>
   );

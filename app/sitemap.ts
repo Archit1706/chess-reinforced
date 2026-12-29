@@ -13,7 +13,7 @@ import { puzzleThemes } from '@/prisma/content/puzzle-themes';
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
-    '/', '/lessons', '/guides', '/puzzles', '/play', '/openings', '/study', '/analysis', '/coordinates',
+    '/', '/lessons', '/guides', '/puzzles', '/play', '/two-player', '/openings', '/study', '/analysis', '/coordinates',
     ...catalog.flatMap((m) => m.lessons.map((l) => lessonPath(m.slug, l.slug))),
     ...puzzleThemes.map((t) => `/puzzles/${t.slug}`),
     ...openings.map((o) => openingPath(o.slug)),

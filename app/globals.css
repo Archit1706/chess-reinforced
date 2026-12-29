@@ -158,6 +158,12 @@
     }
   }
 
+  /* Two people facing each other across the screen: turn the far side's pieces. */
+  .far-side-w [data-piece^='w'] > svg,
+  .far-side-b [data-piece^='b'] > svg {
+    transform: rotate(180deg);
+  }
+
   /* Faint oversized squares behind the puzzle posters. */
   .poster-squares {
     position: absolute;

@@ -22,6 +22,9 @@ export default function OfflinePage() {
           <a href="/play">Play the computer</a>
         </Button>
         <Button asChild size="lg" variant="outline">
+          <a href="/two-player">Play a friend here</a>
+        </Button>
+        <Button asChild size="lg" variant="outline">
           <a href="/puzzles?tab=practice">Solve puzzles</a>
         </Button>
         <Button asChild size="lg" variant="outline">

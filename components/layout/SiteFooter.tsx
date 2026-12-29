@@ -28,6 +28,7 @@ const columns = [
     title: 'Play and study',
     links: [
       { href: '/play', label: 'Play the computer' },
+      { href: '/two-player', label: 'Two players, one device' },
       { href: '/analysis', label: 'Analysis board' },
       { href: '/study', label: 'Famous games' },
       { href: '/dashboard', label: 'Your progress' },

@@ -174,6 +174,7 @@ export const allTextPages = textPages.flatMap((s) => s.pages);
 
 const tools = [
   { path: '/play', title: 'Play the computer', description: 'Play chess against an engine from about 800 to 2500, with hints and a full review afterwards.' },
+  { path: '/two-player', title: 'Two players, one device', description: 'Play a friend on the same phone, tablet or computer, with a chess clock.' },
   { path: '/puzzles', title: 'Puzzle trainer', description: 'Daily puzzle, practice at your rating, timed Puzzle Rush and spaced review.' },
   { path: '/openings', title: 'Opening trainer', description: 'Learn 11 common openings move by move, then play each line from memory.' },
   { path: '/analysis', title: 'Analysis board', description: 'Set up any position or paste a FEN and get the best move from Stockfish.' },

@@ -21,6 +21,7 @@ export default function PlayLayout({ children }: { children: React.ReactNode }) 
           'Stuck? Hint shows a strong move as an arrow. When the game ends, the review grades each of your moves and marks where the game turned. Finished games are saved under Games, where your own mistakes come back as puzzles.',
         ]}
         links={[
+          { href: '/two-player', label: 'Play a friend on the same device, with a clock' },
           { href: '/guides/how-to-play-chess', label: 'New here? How to play chess' },
           { href: '/guides/best-chess-openings-for-beginners', label: 'Pick a first opening' },
           { href: '/guides/how-to-get-better-at-chess', label: 'How to get better at chess' },

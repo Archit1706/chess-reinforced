@@ -33,6 +33,8 @@ interface ChessBoardProps {
    * onto a puzzle position).
    */
   localGame?: Chess;
+  /** Last move to highlight. Pass it (or `null`) when the parent can undo or step through moves. */
+  lastMove?: { from: Square; to: Square } | null;
   /** Explicit board orientation override (defaults to global config). */
   boardOrientation?: 'w' | 'b' | 'white' | 'black';
 }
@@ -51,6 +53,7 @@ export function ChessBoard({
   customSquareStyles,
   onMove,
   localGame,
+  lastMove,
   boardOrientation,
 }: ChessBoardProps) {
   const {
@@ -90,6 +93,7 @@ export function ChessBoard({
     if (useLocal) {
       setLocalSelected(null);
       setLocalLegal([]);
+      setShowPromotion(false);
     }
   }, [useLocal, customFen]);
 
@@ -104,7 +108,7 @@ export function ChessBoard({
   // Effective view of selection / legal moves / last move based on mode.
   const effectiveSelected = useLocal ? localSelected : storeSelected;
   const effectiveLegal = useLocal ? localLegal : storeLegal;
-  const effectiveLastMove = useLocal ? localLastMove : storeLastMove;
+  const effectiveLastMove = lastMove !== undefined ? lastMove : useLocal ? localLastMove : storeLastMove;
   const effectiveIsGameOver = useLocal ? localGame!.isGameOver() : storeIsGameOver;
 
   const animationDuration = useMemo(() => {

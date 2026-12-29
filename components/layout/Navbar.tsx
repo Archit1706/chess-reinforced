@@ -43,6 +43,9 @@ const navItems = [
   { href: '/dashboard', label: 'Progress', icon: BarChart3 },
 ];
 
+const isCurrent = (href: string, pathname: string | null) =>
+  pathname === href || !!pathname?.startsWith(href + '/') || (href === '/play' && pathname === '/two-player');
+
 export function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
@@ -68,8 +71,7 @@ export function Navbar() {
               fully-labelled mobile menu covers everything below lg instead. */}
           <div className="hidden h-full lg:flex items-stretch">
             {navItems.map((item) => {
-              const isActive =
-                pathname === item.href || pathname?.startsWith(item.href + '/');
+              const isActive = isCurrent(item.href, pathname);
 
               return (
                 <Link
@@ -166,8 +168,7 @@ export function Navbar() {
         <div id="mobile-nav-menu" className="lg:hidden border-t border-border">
           <div className="container mx-auto px-4 py-4 space-y-2">
             {navItems.map((item) => {
-              const isActive =
-                pathname === item.href || pathname?.startsWith(item.href + '/');
+              const isActive = isCurrent(item.href, pathname);
               const Icon = item.icon;
 
               return (

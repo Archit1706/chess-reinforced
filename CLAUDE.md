@@ -257,6 +257,13 @@ Achievements are computed client-side from real `user.stats`.
   notable events (blunder, big capture, check, undo, castle, promotion, game start/end, occasional
   lead nudge), never every move.
 
+### Two players, one device (`/two-player`)
+- `lib/two-player/game.ts` holds the whole game as pure functions that take the time as an argument (tested). Don't use
+  `game-store` for it: that is the computer game, and its stats and saved game. These games never touch stats or My Games.
+- The clock is never stored running: `serialize` saves it stopped, and the page pauses when hidden, so a reload comes
+  back paused. Without a clock there is no pause.
+- `MoveList` and `MoveStepper` take their moves as props; `MoveHistory` and `GameControls` are the same, bound to the store.
+
 ### Offline use
 - **`public/sw.js`** (plain JS, registered per build by `components/offline/OfflineSync.tsx`, production only): pages
   network-first, build files kept-copy-first, `/api` never kept. It keeps the basic pages on install and others as they

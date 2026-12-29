@@ -52,7 +52,7 @@ describe('internal links', () => {
     ...puzzleThemes.map((t) => t.learn.href),
     ...openings.map((o) => o.learn.href),
     ...['components/layout/SiteFooter.tsx', 'components/landing/Landing.tsx', 'components/landing/Scoresheet.tsx', 'app/play/layout.tsx',
-      'app/analysis/layout.tsx', 'app/coordinates/layout.tsx',
+      'app/analysis/layout.tsx', 'app/coordinates/layout.tsx', 'app/two-player/layout.tsx',
     ].flatMap((f) => Array.from(readFileSync(f, 'utf8').matchAll(/href(?:=|: )["'](\/[^"']*)["']/g), (m) => m[1])),
   ];
 
