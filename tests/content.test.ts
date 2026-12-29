@@ -6,12 +6,14 @@
 import { readFileSync } from 'node:fs';
 import { Chess } from 'chess.js';
 import { describe, expect, it } from 'vitest';
-import { LESSON_DEMOS } from '@/components/lessons/lessonDemos';
 import { parseChessBlock, parseQuizBlock } from '@/lib/lessons/blocks';
 import { parseLichessCsvRow } from '@/lib/puzzles/lichess';
 import { guides } from '@/prisma/content/guides';
 import { famousGames } from '@/prisma/content/famous-games';
 import { modules } from '@/prisma/content/lessons';
+import { lessonPractice } from '@/prisma/content/lesson-practice';
+import { puzzleThemes } from '@/prisma/content/puzzle-themes';
+import { practiceFor } from '@/lib/lessons/practice';
 
 const lessons = modules.flatMap((m) => m.lessons);
 // Guides use the same boards and quizzes, so they get the same checks.
@@ -79,6 +81,27 @@ describe('lesson curriculum', () => {
           expect(play(line, move), `illegal move ${move} in\n${body}`).toBe(true);
         }
 
+        // A challenge line starts and ends with the reader's move.
+        if (block.line) {
+          const game = start();
+          for (const move of block.line) {
+            expect(play(game, move), `illegal move ${move} in\n${body}`).toBe(true);
+          }
+          expect(block.line.length % 2, `the line ends on the board's move:\n${body}`).toBe(1);
+          expect(game.isCheckmate(), `mate mark is wrong in\n${body}`).toBe(block.line.at(-1)!.endsWith('#'));
+        }
+
+        // A comment on a wrong move is useless if that move is illegal or right.
+        const right = (block.line?.slice(0, 1) ?? block.solution ?? []).map((m) => m.replace(/[+#]/g, ''));
+        for (const move of Object.keys(block.wrong ?? {})) {
+          expect(play(start(), move), `illegal wrong move ${move} in\n${body}`).toBe(true);
+          expect(right, body).not.toContain(move.replace(/[+#]/g, ''));
+        }
+
+        if (/^(target|wrong):/m.test(body)) {
+          expect(block.target ?? block.wrong, `unreadable target or wrong:\n${body}`).toBeDefined();
+        }
+
         // Every accepted answer of a challenge must be legal from the start.
         for (const move of block.solution ?? []) {
           const game = start();
@@ -114,13 +137,20 @@ describe('lesson curriculum', () => {
   });
 });
 
-describe('lesson demos', () => {
-  it.each(Object.entries(LESSON_DEMOS))('%s', (slug, demo) => {
-    expect(lessons.map((l) => l.slug)).toContain(slug);
-    const game = demo.fen ? new Chess(demo.fen) : new Chess();
-    for (const move of demo.moves ?? []) {
-      expect(play(game, move), `illegal move ${move}`).toBe(true);
+describe('lesson practice', () => {
+  it.each(Object.keys(lessonPractice))('%s has puzzles its text does not give away', (slug) => {
+    const lesson = lessons.find((l) => l.slug === slug);
+    expect(lesson).toBeDefined();
+    const puzzles = practiceFor(slug);
+    expect(puzzles.length).toBeGreaterThan(1);
+    for (const p of puzzles) {
+      expect(lesson!.content.includes(p.fen.split(' ').slice(0, 2).join(' ')), p.id).toBe(false);
     }
+  });
+
+  it('links only to puzzle sets that exist', () => {
+    const themes = puzzleThemes.map((t) => t.slug);
+    for (const { more } of Object.values(lessonPractice)) if (more) expect(themes).toContain(more);
   });
 });
 

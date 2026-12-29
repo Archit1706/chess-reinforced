@@ -59,18 +59,40 @@ caption: A pawn that reaches the last rank turns into a queen (or rook, bishop, 
 
 ## En passant
 
-If an opponent's pawn jumps two squares and lands beside yours, you may capture it **in passing** — on the next move only — as if it had moved one square.
+If an opponent's pawn jumps two squares and lands beside yours, you may capture it **in passing**, on the next move only, as if it had moved one square. It has [its own lesson](/lessons/special-moves/en-passant).
+
+## Try it: which pawn can be taken?
+
+\`\`\`chess
+mode: interactive
+fen: 4k3/8/8/3pp3/3P4/8/8/4K3 w - - 0 1
+solution: dxe5
+goal: Take the pawn you are allowed to take
+hint: One black pawn is straight ahead. The other is on the diagonal.
+success: The pawn in front of you blocks the way. The one on the diagonal can be taken.
+\`\`\`
 
 ## Challenge: pawn war!
 
 \`\`\`chess
 mode: interactive
 respond: true
+target: promote
 fen: 4k3/pppp4/8/8/8/8/PPPP4/4K3 w - - 0 1
 caption: Four pawns each. Push, capture, and race to promote — the board fights back!
 \`\`\`
 
-That's the whole pawn. Small steps, diagonal bite, and a queen waiting at the finish line.`,
+That's the whole pawn. Small steps, diagonal bite, and a queen waiting at the finish line.
+
+\`\`\`quiz
+question: A black pawn stands directly in front of your pawn. What can your pawn do?
+option: Capture it
+option: Jump over it
+option: Nothing straight ahead; it can only capture diagonally
+answer: 3
+explain: Pawns move straight and capture diagonally, so two pawns face to face block each other.
+\`\`\`
+`,
           order: 1,
           difficulty: 1,
           estimatedMinutes: 10,
@@ -103,6 +125,21 @@ caption: Hemmed in by pawns? Doesn't matter — the knight is the only piece tha
 
 A knight on **d4 or e5** reaches eight squares. A knight on **a1** reaches just two. *"A knight on the rim is dim"* — keep them in the middle.
 
+## Try it: what is really free?
+
+Three pawns are in reach. Two of them are guarded.
+
+\`\`\`chess
+mode: interactive
+fen: 4k3/1p3p2/2p1p3/8/3N4/1p6/8/4K3 w - - 0 1
+solution: Nxb3
+goal: Take the pawn that costs you nothing
+hint: For each pawn, ask what could take your knight back.
+wrong: Nxc6 | The b7-pawn takes your knight.
+wrong: Nxe6 | The f7-pawn takes your knight.
+success: Looking at what guards a piece, before you take it, is the most useful habit in chess.
+\`\`\`
+
 ## See the fork
 
 \`\`\`chess
@@ -122,7 +159,17 @@ mode: interactive
 respond: true
 fen: 4k3/8/2p1p3/8/3N4/8/8/4K3 w - - 0 1
 caption: Hop your knight around and capture both pawns — the board defends them!
-\`\`\``,
+\`\`\`
+
+\`\`\`quiz
+question: Your knight stands on a light square. After its next move it stands on:
+option: A light square again
+option: A dark square
+option: Either one
+answer: 2
+explain: Every knight move changes the colour of the square. It is a quick way to check whether a knight can reach a square in one move.
+\`\`\`
+`,
           order: 2,
           difficulty: 1,
           estimatedMinutes: 10,
@@ -161,11 +208,23 @@ caption: Try the bishop here — clear diagonals turn it into a monster.
 
 \`\`\`chess
 mode: interactive
-fen: 4k3/8/8/3p4/4P3/8/8/B3K3 w - - 0 1
-caption: The a1-bishop's diagonal is blocked by White's own e4-pawn. Bishops can't jump.
+fen: 4k3/8/4p3/4P3/8/8/8/B3K3 w - - 0 1
+caption: The bishop's long diagonal ends at White's own pawn on e5. Bishops can't jump.
 \`\`\`
 
 When you trade a bishop, ask: *will my remaining bishop have open diagonals, or will my pawns block it?* Good bishops win games; bad bishops watch from the sidelines.
+
+## Try it: what is really free?
+
+\`\`\`chess
+mode: interactive
+fen: 4k3/6p1/7p/8/8/p7/8/2B1K3 w - - 0 1
+solution: Bxa3
+goal: Take the pawn that costs you nothing
+hint: The bishop reaches two pawns. Which one has a friend?
+wrong: Bxh6 | The g7-pawn takes your bishop.
+success: Long-range pieces see far. Check what is guarded at the other end.
+\`\`\`
 
 ## Challenge: diagonal sniper
 
@@ -174,7 +233,17 @@ mode: interactive
 respond: true
 fen: 4k3/8/1p3p2/8/3B4/8/8/4K3 w - - 0 1
 caption: Both pawns sit on your bishop's color. Pick them off — the board fights back!
-\`\`\``,
+\`\`\`
+
+\`\`\`quiz
+question: Your bishop is on a dark square, and an enemy pawn is on a light square. Can this bishop ever take it there?
+option: Yes, in two moves
+option: No, a bishop never changes colour
+option: Only in the endgame
+answer: 2
+explain: A bishop stays on its own colour for the whole game. That is why two bishops work so well together.
+\`\`\`
+`,
           order: 3,
           difficulty: 1,
           estimatedMinutes: 8,
@@ -203,13 +272,18 @@ fen: 3rk3/pp3ppp/8/8/8/8/PP3PPP/3R1K2 w - - 0 1
 caption: The d-file is wide open — whoever owns it controls the position.
 \`\`\`
 
-## Find the 7th-rank rook
+## Try it: the seventh rank
+
+From its seventh rank a rook attacks pawns from the side, where they can't protect each other.
 
 \`\`\`chess
-mode: animate
-fen: 4k3/pp3ppp/8/8/8/8/PP3PPP/3RK3 w - - 0 1
-moves: Rd7
-caption: Rd7 lands on the 7th rank — now your rook attacks an entire row of pawns.
+mode: interactive
+fen: r5k1/ppp2ppp/8/8/8/8/PPP2PPP/3R2K1 w - - 0 1
+solution: Rd7
+goal: Attack a row of pawns
+hint: The d-file is open. How far can you go safely?
+wrong: Rd8+ | The rook on a8 takes yours.
+success: Rooks love the seventh rank.
 \`\`\`
 
 ## Castling involves the rook
@@ -223,9 +297,20 @@ A rook in the opening is shy and clumsy. A rook in the endgame, on an open file,
 \`\`\`chess
 mode: interactive
 respond: true
+target: clear
 fen: 4k3/2p2p2/8/8/8/8/8/3RK3 w - - 0 1
 caption: Use ranks and files to round up Black's pawns — the board defends. Watch out for the king!
-\`\`\``,
+\`\`\`
+
+\`\`\`quiz
+question: When does a rook usually become strong?
+option: On move two
+option: When a file opens
+option: Only after castling queenside
+answer: 2
+explain: Rooks need open lines. Early on, pawns are in the way.
+\`\`\`
+`,
           order: 4,
           difficulty: 1,
           estimatedMinutes: 8,
@@ -251,9 +336,8 @@ caption: Drag the queen — straight, diagonal, anywhere, any distance.
 \`\`\`chess
 mode: animate
 fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-moves: e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6
-autoplay: true
-caption: Watch: an early queen gets chased by ...g6 and ...Nf6 — and White wastes moves.
+moves: e4 e5 Qh5?! {Threatens the e5-pawn, but the queen is alone.} Nc6 {Black protects it and develops.} Bc4 g6 {Stops mate on f7 and chases the queen.} Qf3 Nf6 {Black has two knights out. White has moved the queen twice.}
+caption: The early queen gave Black free moves.
 \`\`\`
 
 Bring the queen out **after** your knights and bishops. Otherwise the opponent develops by harassing your most valuable piece.
@@ -273,9 +357,20 @@ Treat your queen like a sports car: amazing once the road is clear, but don't dr
 \`\`\`chess
 mode: interactive
 respond: true
+target: clear
 fen: 4k3/8/8/r7/8/8/8/3QK3 w - - 0 1
-caption: Your queen vs a rook. Corner it, win it, then deliver mate — the board defends!
-\`\`\``,
+caption: Win the rook without losing your queen. Checks that also attack the rook are the way.
+\`\`\`
+
+\`\`\`quiz
+question: The queen moves like which two pieces together?
+option: A rook and a knight
+option: A rook and a bishop
+option: A bishop and a king
+answer: 2
+explain: Straight lines and diagonals. The one thing a queen can't do is jump like a knight.
+\`\`\`
+`,
           order: 5,
           difficulty: 1,
           estimatedMinutes: 8,
@@ -298,11 +393,22 @@ caption: Drag the king — one square, any direction.
 
 Two kings can **never** stand on adjacent squares (a king can't move next to its enemy counterpart).
 
+## Try it: a king can capture
+
+\`\`\`chess
+mode: interactive
+fen: 4k3/8/8/2b5/8/3r4/4K3/8 w - - 0 1
+solution: Kxd3
+goal: Something is free. Take it
+hint: The king may take any piece next to it, as long as nothing protects that piece.
+success: Nothing guarded the rook. If a pawn or bishop had, taking it would have been illegal.
+\`\`\`
+
 ## Castle early
 
 \`\`\`chess
 mode: animate
-fen: rnbqk2r/ppppbppp/5n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 4 5
+fen: rnbqk2r/ppp1bppp/3p1n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5
 moves: O-O
 caption: One move tucks the king to safety and brings a rook toward the center.
 \`\`\`
@@ -324,9 +430,20 @@ The king has two lives: a frightened civilian in the opening, a brave general in
 \`\`\`chess
 mode: interactive
 respond: true
+target: promote
 fen: 8/8/8/4k3/8/3K4/4P3/8 w - - 0 1
 caption: The classic endgame test — use your king to escort the pawn to promotion while Black's king tries to stop you.
-\`\`\``,
+\`\`\`
+
+\`\`\`quiz
+question: Can your king move next to the enemy king?
+option: Yes, to attack it
+option: No, never
+option: Only in the endgame
+answer: 2
+explain: It would be moving into check. That rule is what makes the opposition work.
+\`\`\`
+`,
           order: 6,
           difficulty: 1,
           estimatedMinutes: 8,
@@ -345,61 +462,76 @@ caption: The classic endgame test — use your king to escort the pawn to promot
           slug: 'forks',
           title: 'Forks',
           description: 'Attack two pieces at once with a single piece',
-          content: `# Forks
+          content: `
+# Forks
 
-**One piece. Two targets. One of them falls.** The fork is the single most common way to win material in chess.
+**One piece, two targets.** Your opponent has one move, so one of the targets falls. Forks win more material than any other tactic.
 
-## The classic knight fork
+## Watch: a knight fork
 
 \`\`\`chess
 mode: animate
 fen: 4q1k1/8/8/8/4N3/8/8/6K1 w - - 0 1
-moves: Nf6+ Kh8 Nxe8
-autoplay: true
-caption: Nf6+ hits the king AND the queen. The king must move — and the queen drops.
+moves: Nf6+ {Check, and the same knight attacks the queen on e8.} Kh8 {The king has to deal with the check. There is no time to save the queen.} Nxe8 {A queen for nothing.}
+caption: The check is what makes it work: the king must move first.
 \`\`\`
 
-Knights are the **best forkers** because nothing can block them.
+Knights fork so well because nothing can block them, and because they attack pieces that can't attack them back.
 
-## Your turn — play the fork
+## Try it: find the fork square
 
 \`\`\`chess
 mode: interactive
-fen: 4r1k1/8/8/3N4/8/8/8/6K1 w - - 0 1
-solution: Nf6+
-goal: Fork the king and rook
-hint: Which knight square gives check to g8 while also hitting the e8-rook?
-success: Nf6+! It checks the king and forks the rook — next you'd play Nxe8 to win it.
-caption: Find the knight move that checks the king AND attacks the rook.
+fen: 4r1k1/pp3p1p/8/3N4/8/8/PP3PPP/6K1 w - - 0 1
+line: Nf6+ Kf8 Nxe8
+goal: Win the rook with a fork
+hint: Which square gives check to g8 and also touches e8?
+wrong: Nc7 | Only one threat, so the rook has time to move. Here it even gives mate on e1.
+success: Black can take the knight now, but a rook for a knight is a good trade.
 \`\`\`
 
-(Hint: which knight square checks the king while also covering e8?)
+## Try it: pawns fork too
 
-## Pawn forks are sneaky too
+A pawn is the best forker of all, because it is happy to be exchanged for anything.
 
 \`\`\`chess
-mode: animate
-fen: 4k3/8/8/2n1b3/3P4/8/8/4K3 w - - 0 1
-moves: d5
-caption: One little pawn push — d5 — attacks both the knight on c6 and the bishop on e6.
+mode: interactive
+fen: 6k1/pp3ppp/2n1r3/8/3P4/5N2/PP3PPP/R5K1 w - - 0 1
+line: d5 Re7 dxc6
+goal: Fork two pieces with a pawn
+hint: Your d-pawn attacks c6 and e6 from one square ahead.
+success: The rook ran, so the knight went. Look for enemy pieces standing two files apart on the same rank.
 \`\`\`
 
-## The hunter's checklist
+## A different case: two forks, one works
 
-1. Spot **two undefended enemy pieces**
-2. Look for a square that hits both
-3. **Check + attack** is the deadliest combo — the king MUST move
+Both knight checks below hit something. Only one of them is safe.
 
-Once you start hunting forks, you'll see them everywhere.
+\`\`\`chess
+mode: interactive
+fen: 2q3k1/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1
+line: Ne7+ Kf8 Nxc8
+goal: Win the queen
+hint: Before you jump, check whether a pawn guards the square.
+wrong: Nf6+ | The g7-pawn takes the knight. A fork square has to be safe.
+success: The right square, and nobody could take the knight there.
+\`\`\`
+
+## Before you fork, ask
+
+1. Is the square **safe**?
+2. Does one of the targets **have to** move, like a king in check?
+3. After I take the second piece, **do I come out ahead**?
 
 \`\`\`quiz
-question: What makes a fork so dangerous?
-option: It attacks two targets at once, so the opponent can save only one
-option: It always gives check
-option: Only a queen can deliver one
-answer: 1
-explain: A fork hits two or more pieces at the same time — the opponent can answer only one threat, so you win the other.
-\`\`\``,
+question: Your knight can fork a rook and a bishop, but a pawn guards the fork square. What do you do?
+option: Play it anyway, because a fork always wins something
+option: Look for a way to remove or distract that pawn first
+option: Move the knight to the edge of the board
+answer: 2
+explain: If the pawn simply takes your knight, there is no fork. Getting rid of the guard first turns the idea into a real one.
+\`\`\`
+`,
           order: 1,
           difficulty: 2,
           estimatedMinutes: 15,
@@ -408,63 +540,84 @@ explain: A fork hits two or more pieces at the same time — the opponent can an
           slug: 'pins',
           title: 'Pins',
           description: 'Immobilize pieces by attacking through them',
-          content: `# Pins
+          content: `
+# Pins
 
-A pin **freezes** an enemy piece — it can't move without exposing something more valuable behind it.
+A pinned piece can't move without exposing something more valuable behind it. It is stuck, and a stuck piece can be attacked again.
 
-## See the pin
+- **Absolute pin**: the king is behind it. Moving is illegal.
+- **Relative pin**: a queen or rook is behind it. Moving is legal, but it usually costs a lot.
+
+Only bishops, rooks and queens can pin, because only they attack along lines.
+
+## Watch: pin it, then attack it with a pawn
 
 \`\`\`chess
 mode: animate
-fen: rnbqkbnr/pppp1ppp/8/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 0 1
-moves: Bb5 Nc6
-caption: After Bb5, the knight on c6 is pinned to the king — it can't move.
+fen: 4k3/pp3ppp/8/4n3/8/8/PP3PPP/R5K1 w - - 0 1
+moves: Re1 {The knight on e5 stands between the rook and the king. It can't move.} f6 {Black guards it, so taking it with the rook would lose the rook.} f4 {A pawn attacks it. A free knight would hop away. This one can't.} Kf7 {The king steps out of the pin, one move too late.} fxe5 {A knight for a pawn.}
+caption: The pin holds the piece still. The pawn wins it.
 \`\`\`
 
-That's an **absolute pin**: the king is behind, so the law of chess forbids the pinned piece from moving at all.
-
-## Pile up on the pinned piece
+## Try it: pin the queen
 
 \`\`\`chess
 mode: interactive
-fen: r1bqkbnr/ppp2ppp/2np4/1B2p3/3PP3/5N2/PPP2PPP/RNBQK2R w KQkq - 0 5
-solution: d5
-goal: Attack the pinned knight
-hint: The c6-knight is frozen — hit it with your cheapest attacker.
-success: d5 — pile another attacker onto the pinned knight. It can't run.
-caption: The c6-knight is pinned and can't run. Attack it with your cheapest soldier.
+fen: 6k1/pp4pp/8/3q4/8/8/PP3PPP/3B2K1 w - - 0 1
+line: Bb3 Qxb3 axb3
+goal: Win the queen for a bishop
+hint: The queen and king stand on one diagonal. Get your bishop onto it, where a pawn protects it.
+wrong: Bf3 | That attacks the queen, but the queen just moves away and takes a pawn.
+success: The queen could take the bishop but not escape it. A queen for a bishop.
 \`\`\`
 
-Once a piece is pinned, **attack it** with more pieces than it has defenders. The pin is the immobilizer; the pile-up is the winner.
+## Try it: attack the pinned piece
 
-## Try a pin yourself
+You are Black. White's knight on e4 is pinned to the king.
 
 \`\`\`chess
 mode: interactive
-fen: r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3
-solution: Bb5
-goal: Pin the knight to the king
-hint: Your f1-bishop can reach b5 along the open diagonal.
-success: Bb5 — the c6-knight is pinned to the king and can't move.
-caption: Your move — pin the knight on c6 that defends the e5-pawn.
+flip: true
+fen: 4r1k1/pp3ppp/8/8/4N3/3P4/PP2KPPP/8 b - - 0 1
+line: f5 f3 fxe4
+goal: Win the pinned knight
+wrong: Rxe4+ | The d3-pawn takes back, and you lose a rook for a knight.
+hint: Don't rush to take it. Attack it with your cheapest piece.
+success: White could defend the knight, but not move it.
 \`\`\`
 
-## The pin checklist
+## A different case: a pinned piece can't guard
 
-- **Absolute pin** — king behind. Pinned piece literally cannot move.
-- **Relative pin** — valuable piece behind. Moving is legal but costly.
-- **Long pieces only** (bishops, rooks, queens) can pin.
+The f7-pawn looks as if it protects g6. Does it?
 
-Look down every line that points at the enemy king or queen. Pins live there.
+\`\`\`chess
+mode: interactive
+fen: 5rk1/pp3p2/6p1/8/8/1B4Q1/PP3PPP/6K1 w - - 0 1
+solution: Qxg6+
+goal: Take a pawn that only looks protected
+hint: What happens to Black's king if the f7-pawn moves?
+success: The bishop on b3 pins the f7-pawn to the king, so it can't take back.
+\`\`\`
+
+## Watch: when a pin is not a pin
+
+A relative pin can be broken if the piece has something better to do. This is Légal's Mate, about 250 years old.
+
+\`\`\`chess
+mode: animate
+moves: e4 e5 Nf3 d6 Bc4 Bg4 {The bishop pins the knight to the queen. The knight can still move, at a price.} Nc3 g6? {Black relaxes, trusting the pin.} Nxe5! {The knight moves anyway and leaves the queen hanging.} Bxd1?? {Taking the queen loses. Black should take the knight and be a pawn down.} Bxf7+ {Check, and the king has one square.} Ke7 Nd5# {Mate with three minor pieces.}
+caption: Against a relative pin, always look at checks before you believe it.
+\`\`\`
 
 \`\`\`quiz
-question: Why can't an absolutely pinned piece move?
-option: Moving it would expose its own king to check — which is illegal
-option: It has already used its move for the turn
-option: Pinned pieces get removed from the board
-answer: 1
-explain: An absolute pin is against the king, so moving the pinned piece would leave its own king in check — and the rules forbid that.
-\`\`\``,
+question: A knight is pinned to its queen. Can it move?
+option: No, that would be illegal
+option: Yes, it is legal, but it leaves the queen to be taken
+option: Only if it captures something
+answer: 2
+explain: Only a pin against the king makes moving illegal. Légal's Mate works because White's knight was allowed to move.
+\`\`\`
+`,
           order: 2,
           difficulty: 2,
           estimatedMinutes: 15,
@@ -507,11 +660,32 @@ success: Rc1+ — the king must step off the c-file, and Rxc8 wins the queen.
 caption: The king and queen share the c-file. Slide your rook onto it with check.
 \`\`\`
 
-(Look for the file that runs through the king and onto the queen.)
+## A different case: a bishop, and no check
+
+The front piece doesn't have to be a king. It only has to be worth more than what stands behind it.
+
+\`\`\`chess
+mode: interactive
+fen: r5k1/5pp1/7p/3q4/8/7P/PP3PP1/3B2K1 w - - 0 1
+line: Bf3 Qxf3 gxf3
+goal: Attack the queen with something behind it
+hint: The queen on d5 and the rook on a8 stand on one long diagonal.
+success: If the queen moves away, the rook falls. Here Black gave up the queen for the bishop instead.
+\`\`\`
 
 ## Hunt for them
 
-Every time you see the enemy king or queen on a long open line, ask: *"What's behind it? Can I check through to that piece?"* That's the skewer in one question.`,
+Every time you see the enemy king or queen on a long open line, ask: *"What's behind it? Can I check through to that piece?"* That's the skewer in one question.
+
+\`\`\`quiz
+question: What is the difference between a pin and a skewer?
+option: In a skewer the more valuable piece is in front
+option: A skewer needs a knight
+option: A pin always gives check
+answer: 1
+explain: Same line, other order. In a pin the front piece can't leave. In a skewer it has to.
+\`\`\`
+`,
           order: 3,
           difficulty: 2,
           estimatedMinutes: 12,
@@ -520,42 +694,61 @@ Every time you see the enemy king or queen on a long open line, ask: *"What's be
           slug: 'discovered-attacks',
           title: 'Discovered Attacks',
           description: 'Unleash a hidden attack by moving a piece out of the way',
-          content: `# Discovered Attacks
+          content: `
+# Discovered Attacks
 
-You move **one** piece — and the piece behind it suddenly attacks too. **Two attacks for the price of one move.**
+You move **one** piece, and the piece behind it attacks too. Two attacks for one move.
 
-## See it unmask
+## Watch: check in front, queen behind
 
 \`\`\`chess
 mode: animate
 fen: 3q2k1/5n2/8/3B4/8/8/8/3R2K1 w - - 0 1
-moves: Bxf7+ Kxf7 Rxd8
-caption: Bxf7+ moves the bishop AND unmasks the rook on the d-file. Take the queen next move.
+moves: Bxf7+ {The bishop takes with check. It also opens the d-file for the rook.} Kxf7 {Black may take the bishop, but the queen on d8 is attacked as well.} Rxd8 {Black could answer only one of the two threats.}
+caption: The moving piece makes the loud threat. The piece behind it wins the prize.
 \`\`\`
 
-The bishop made its own threat (the check) while clearing a line for the rook. The opponent can only stop **one** threat.
+## Try it: discovered check
 
-## Discovered check is brutal
-
-When the unmasked attacker is giving check, the opponent **must** answer the check — so the moving piece can grab anything it likes.
-
-## Hunt for the pattern
-
-Look for **your own piece** sitting in front of one of your rooks, bishops, or queens. If moving it makes a threat or check while opening a deadly line behind, you've found a discovered attack.
-
-## Your turn — unleash one
+When the piece *behind* gives the check, the piece in front may do anything it likes for one move.
 
 \`\`\`chess
 mode: interactive
-fen: r2k4/8/8/3B4/8/8/8/3RK3 w - - 0 1
-solution: Bxa8+
-goal: Unleash a discovered check
-hint: Move the bishop off the d-file to open your rook's line to the king.
-success: Bxa8+ — the discovered check means Black can't recapture. A free rook.
-caption: Your bishop blocks your own rook's check. Capture the a8-rook — the move unmasks check, so Black can't recapture!
+fen: r2k4/pp4pp/8/3B4/8/8/PP4PP/3RK3 w - - 0 1
+solution: Bxb7+
+goal: Move the bishop with discovered check, and take the most you safely can
+hint: The bishop can take something on the long diagonal and still attack the rook.
+wrong: Bg8+ | It is discovered check, but the bishop wins nothing there.
+success: Check from the rook, and the bishop now attacks the a8-rook too. It falls next move.
 \`\`\`
 
-When you find one in your own games, it usually wins.`,
+## A different case: it happens in the opening
+
+Black copied White's moves one time too many. The e-file is full, but not for long.
+
+\`\`\`chess
+mode: interactive
+fen: rnbqkb1r/pppp1ppp/5n2/4N3/8/8/PPPPQPPP/RNB1KB1R w KQkq - 4 5
+line: Nc6+ Qe7 Nxe7
+goal: Win the queen
+hint: Your queen on e2 looks at the king on e8. Only your own knight is in the way.
+wrong: Nxf7+ | Discovered check too, but only worth a pawn. The queen on d8 is a better target.
+success: The knight goes where it attacks the queen while the king is in check. 1.e4 e5 2.Nf3 Nf6 3.Nxe5 Nxe4? 4.Qe2 Nf6?? 5.Nc6+ catches people every day.
+\`\`\`
+
+## Where to look
+
+Look for **your own piece** standing between your rook, bishop or queen and something valuable. Then ask what that front piece could do if it had a free move.
+
+\`\`\`quiz
+question: Why is a discovered check so strong?
+option: The piece that moves can attack or take something while the king is busy with the check
+option: It is always checkmate
+option: The king is not allowed to capture anything
+answer: 1
+explain: Your opponent has to answer the check, so the piece that moved gets a second turn.
+\`\`\`
+`,
           order: 4,
           difficulty: 3,
           estimatedMinutes: 15,
@@ -564,39 +757,64 @@ When you find one in your own games, it usually wins.`,
           slug: 'double-attack',
           title: 'The Double Attack',
           description: 'Create two threats at once so the opponent cannot parry both',
-          content: `# The Double Attack
+          content: `
+# The Double Attack
 
-Chess is a one-move-at-a-time game. **Two threats** in one move = opponent can answer only one = you win material.
+Your opponent gets one move at a time. **Two threats in one move** means one of them works. A fork is one kind; the two threats can also be quite different things.
 
-## Queen in action
+## Watch: check and a loose rook
 
 \`\`\`chess
 mode: animate
 fen: r5k1/6pp/8/8/8/8/5PPP/3Q2K1 w - - 0 1
-moves: Qd5+ Kh8 Qxa8+
-autoplay: true
-caption: Qd5+ checks the king AND attacks the rook on a8. The king moves; the rook falls.
+moves: Qd5+ {Check, and the queen looks along the diagonal at the rook on a8.} Kf8 {The king steps away.} Qxa8+ {Nobody was guarding the rook.}
+caption: The rook was lost because it was loose, which means undefended.
 \`\`\`
 
-## Loose pieces drop off
+**Loose pieces drop off.** Before each move, look for enemy pieces that nobody protects. They are the targets.
 
-The most reliable double-attack target is an **undefended piece** — one with no friendly guard. Every move, scan the enemy position: are any of their pieces hanging loose?
+## Try it: threaten mate and a piece
+
+The two threats don't have to be captures.
 
 \`\`\`chess
 mode: interactive
-fen: r5k1/6pp/8/8/8/8/5PPP/3Q2K1 w - - 0 1
-solution: Qd5+
-goal: Win the loose rook
-hint: Find the checking square from which your queen also eyes a8 — and stays safe.
-success: Qd5+ — check plus an attack on the loose a8-rook. The king moves, then Qxa8.
-caption: Find the queen move that checks the king AND attacks the loose a8-rook.
+fen: 5rk1/pp2bppp/8/8/6Q1/3B4/PP3PPP/6K1 w - - 0 1
+line: Qe4 g6 Qxe7
+wrong: Bxh7+ | This can work too, but you give up a bishop first. There is a move that risks nothing.
+goal: Threaten mate and win a piece
+hint: From one square your queen supports a mate on h7 and attacks the loose bishop.
+success: Black stopped the mate, so the bishop went. Mate threats make excellent first halves.
 \`\`\`
 
-## Fork vs double attack
+## A different case: you are the target
 
-A **fork** is double attack with one piece in particular. A double attack is the broader idea: two threats, anywhere on the board, by any means.
+You are Black. White's queen has just gone to f3, where it attacks your rook **and** your knight. One move saves both.
 
-The mantra: **"What hangs? What can hit it AND something else?"** Ask it every move.`,
+\`\`\`chess
+mode: interactive
+flip: true
+fen: r5k1/5pp1/7p/7n/8/5Q1P/5PP1/6K1 b - - 0 1
+solution: Ra5
+goal: Answer both threats with one move
+hint: Move one of the attacked pieces to where it protects the other.
+wrong: Nf6 | The knight is safe, but the queen takes the rook.
+success: The rook left the diagonal and now guards the knight along the rank. That is the cure for a double attack.
+\`\`\`
+
+## Ask every move
+
+*What is loose? What can hit it, and something else?*
+
+\`\`\`quiz
+question: What makes a piece a good target for a double attack?
+option: It is far from its king
+option: Nobody protects it
+option: It has not moved yet
+answer: 2
+explain: A protected piece can often stay where it is. A loose one has to move or be defended, and there is only one move to do it.
+\`\`\`
+`,
           order: 5,
           difficulty: 2,
           estimatedMinutes: 12,
@@ -605,43 +823,59 @@ The mantra: **"What hangs? What can hit it AND something else?"** Ask it every m
           slug: 'removing-the-defender',
           title: 'Removing the Defender',
           description: 'Capture or chase away the piece that holds the position together',
-          content: `# Removing the Defender
+          content: `
+# Removing the Defender
 
-Some enemy pieces are safe only because **one** friend guards them. Take out the guard, and the target falls.
+Some pieces are safe only because **one** friend guards them. Remove the guard and the piece falls.
 
-## Watch the defender vanish
+## Watch: take the guard first
 
 \`\`\`chess
 mode: animate
-fen: 6k1/3b1ppp/5n2/8/Q7/8/1B3PPP/6K1 w - - 0 1
-moves: Bxf6 gxf6 Qxd7
-autoplay: true
-caption: The d7-bishop is only defended by the knight on f6. Bxf6 removes the guard — then Qxd7 wins the bishop.
+fen: 6k1/pp3ppp/5n2/3b4/8/8/1B3PPP/3R2K1 w - - 0 1
+moves: Bxf6 {The knight was the only piece protecting the bishop on d5.} gxf6 {Black takes back. That was the forced part.} Rxd5 {Now nobody protects it.}
+caption: Taking the bishop first would have lost the rook to the knight.
 \`\`\`
 
-## The mindset shift
+Most players ask *"Can I take that piece?"* Ask as well: *"What is each piece **doing**?"*
 
-Most players ask: *"Can I take that piece?"* Better players also ask: *"What is that piece **doing**?"* If the answer is "defending something I want," consider trading or taking the defender.
+## Try it: a position from a real game
 
-## Your turn — remove the guard
+Black's knight on e4 is protected once. By what?
 
 \`\`\`chess
 mode: interactive
-fen: 6k1/3b1ppp/5n2/8/Q7/8/1B3PPP/6K1 w - - 0 1
-solution: Bxf6
-goal: Remove the bishop's only guard
-hint: The d7-bishop is defended only by the f6-knight. Eliminate that knight first.
-success: Bxf6 removes the guard — next comes Qxd7 to win the bishop.
-caption: The d7-bishop's only guard is the f6-knight. Take the guard first.
+fen: 1r2kr2/pp3p1p/2b1p3/4N3/2P1n3/1N1B4/P3KP1P/6R1 w - - 5 22
+line: Nxc6 bxc6 Bxe4
+goal: Win the e4-knight
+hint: The bishop on c6 guards e4. Your knight can take it.
+wrong: Bxe4 | The c6-bishop takes back. Deal with it first.
+success: The trade was even. What came after it wasn't.
 \`\`\`
 
-## Three classic targets
+## A different case: chase the guard away
 
-- A pawn guarding the square in front of the king
-- The lone piece holding a key central square
-- The defender of a back-rank pawn shelter
+You don't have to capture the defender. Making it leave is enough.
 
-Every piece has a job. Steal the worker and the work falls apart.`,
+\`\`\`chess
+mode: interactive
+fen: 6k1/pp3ppp/1n6/3b4/P7/8/5PPP/3R2K1 w - - 0 1
+line: a5 Nc4 Rxd5
+goal: Win the bishop on d5
+hint: Which piece protects d5, and what could bother it?
+wrong: Rxd5 | The b6-knight takes the rook.
+success: The pawn kicked the knight, and the bishop lost its only friend.
+\`\`\`
+
+\`\`\`quiz
+question: You want to win a bishop that is protected by one knight. What do you look at first?
+option: Whether you can capture, trade or chase the knight
+option: Whether your king is castled
+option: Whether you can add a second attacker next week
+answer: 1
+explain: With a single guard, dealing with the guard is the shortest way to the target.
+\`\`\`
+`,
           order: 6,
           difficulty: 3,
           estimatedMinutes: 15,
@@ -650,36 +884,65 @@ Every piece has a job. Steal the worker and the work falls apart.`,
           slug: 'deflection-decoy',
           title: 'Deflection & Decoy',
           description: 'Lure an enemy piece to the wrong square — or away from the right one',
-          content: `# Deflection & Decoy
+          content: `
+# Deflection & Decoy
 
-You don't always need to take a piece — sometimes you **push it where you want it**, with a threat it can't ignore.
+Sometimes a piece stands exactly where you don't want it. **Force it to move**, even if that costs something.
 
-## Deflection — push it AWAY
+- **Deflection** pulls a piece *away* from its job.
+- **Decoy** drags a piece *onto* a bad square.
+
+## Watch: a deflection from a real game
 
 \`\`\`chess
 mode: animate
-fen: 6k1/5p1p/8/8/8/8/r5PP/R5K1 w - - 0 1
-moves: Rxa2
-caption: A direct trade of rooks — the same idea in miniature. Real deflections often sacrifice MORE to pull a key defender off its job.
+fen: 8/1R6/p1pk4/2q3bp/1QP5/P7/KP6/3r4 w - - 3 45
+moves: Rd7+! {The black king guards the queen on c5. This check pulls it away.} Kxd7 {Any other king move also leaves the queen.} Qxc5 {A rook for a queen.}
+caption: The queens were face to face, and the king was the only thing protecting Black's.
 \`\`\`
 
-A defender pulled away can't defend. Often you give up material to deflect it — because the **follow-up** wins much more.
+## Try it: pull the queen off its job
 
-## Decoy — drag it TO a bad square
-
-The mirror image: lure an enemy piece onto a square where it can be forked, pinned, or mated. Classic decoys drag the king into the open with a sacrifice.
+You are Black. White's queen protects the rook on d2.
 
 \`\`\`chess
 mode: interactive
-fen: 6k1/5ppp/8/8/8/8/5PPP/R6K w - - 0 1
-caption: Picture sacrificing the rook with Ra8+ — the king is forced to recapture onto a vulnerable square where your remaining attackers can pounce.
+flip: true
+fen: 8/5kp1/p3pb2/8/6Pp/1P4qP/P2R2Q1/7K b - - 3 34
+line: Qe1+ Qg1 Qxd2
+goal: Win the rook
+hint: A check on the back rank forces the queen to block.
+success: The queen had to protect the king, so it stopped protecting the rook.
 \`\`\`
 
-## The shared trick
+## Try it: a decoy
 
-Both use **forcing moves** — checks, captures, big threats — to *make* an enemy piece move where it doesn't want to.
+White's pawn on g7 can't queen, because the king takes it. Unless the king is somewhere else.
 
-When you see a defender doing critical work, your next thought should be: *can I check or capture in a way that rips it off the job?*`,
+\`\`\`chess
+mode: interactive
+fen: 1rb3k1/q4rP1/4p2p/3p3p/3P1P2/2P5/2QK3P/3R2R1 w - - 1 30
+line: Qh7+ Kxh7 g8=Q#
+goal: Mate in two
+hint: Where would the king have to stand for g8 to be mate? Offer it something there.
+success: The biggest sacrifice there is, for one square. The king was dragged to h7 and the pawn did the rest.
+\`\`\`
+
+## How to find them
+
+1. Pick the piece that **stops** your idea.
+2. Look at your **checks and captures**. Does one of them force that piece to move?
+3. Count at the end, not at the start. The first move usually loses material.
+
+\`\`\`quiz
+question: A rook guards its back rank. You sacrifice your queen to make it leave, then mate there. What was that?
+option: A decoy, because the queen was lost
+option: A deflection, because the rook was pulled away from its job
+option: A pin
+answer: 2
+explain: Away from a job is a deflection. Onto a bad square is a decoy.
+\`\`\`
+`,
           order: 7,
           difficulty: 3,
           estimatedMinutes: 15,
@@ -734,13 +997,19 @@ moves: Ra8+ Kh7
 caption: Now Ra8 is just check, not mate — the king escapes to h7 thanks to ...h6.
 \`\`\`
 
-## Now save yourself — make luft
+## Try it: make luft
+
+Black threatens mate with ...Rc1. Your rook is active, but too far away.
 
 \`\`\`chess
 mode: interactive
-respond: true
-fen: 4r1k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1
-caption: Your move: Black's rook is already staring down your back rank. Play h3 to open an escape hatch before it crashes in — then keep going, the board answers back.
+fen: 2r3k1/R4ppp/8/8/8/8/5PPP/6K1 w - - 0 1
+solution: h3 g3 h4 g4
+goal: Stop the mate for good
+hint: Give the king a door with a small pawn move.
+wrong: Ra1 | That stops the mate too, but the rook has to stay there forever. A pawn move solves it once and for all.
+wrong: Ra8 | Black takes the rook.
+success: One quiet move, and you never have to think about it again.
 \`\`\`
 
 **Always check your back rank.** It's the #1 way casual games end in disaster.
@@ -787,11 +1056,22 @@ caption: One rook seals the 7th rank. The other checks on the 8th — mate.
 \`\`\`chess
 mode: interactive
 respond: true
+target: mate
 fen: 8/R7/8/3k4/8/8/1R6/7K w - - 0 1
 caption: Your move: check with a rook to push the king back a rank, then alternate rooks to climb. The board runs the king — if it ever marches at a rook, slide that rook FAR down its rank so it can never be captured.
 \`\`\`
 
-That's the whole technique. It's the cleanest mate in chess — practice it once and you'll never lose a K+2R vs K endgame.`,
+That's the whole technique. It's the cleanest mate in chess — practice it once and you'll never lose a K+2R vs K endgame.
+
+\`\`\`quiz
+question: The enemy king walks up to one of your rooks and attacks it. What do you do?
+option: Protect it with your king
+option: Slide it along its rank to the far side of the board
+option: Give it up
+answer: 2
+explain: The rook does the same job from the other side of the board, and the king needs many moves to get there.
+\`\`\`
+`,
           order: 2,
           difficulty: 2,
           estimatedMinutes: 12,
@@ -800,57 +1080,68 @@ That's the whole technique. It's the cleanest mate in chess — practice it once
           slug: 'queen-king-mate',
           title: 'Queen and King Checkmate',
           description: 'Corner the lone king with your queen and king working together',
-          content: `# Queen and King Checkmate
+          content: `
+# Queen and King Checkmate
 
-K+Q vs K is a forced mate in under ten moves — **if** you avoid stalemate.
+King and queen against a bare king always wins, in ten moves or fewer. The only danger is **stalemate**.
 
-## See the finish
+## Watch: the whole method
 
-\`\`\`chess
-mode: animate
-fen: 4k3/8/3K4/8/7Q/8/8/8 w - - 0 1
-moves: Qe7#
-caption: White's king on d6 already covers d7, e7 and f7. The queen swings in to e7 — Black's king has nowhere to go. Mate.
-\`\`\`
-
-## The plan in three steps
-
-1. **Fence** the enemy king with your queen, staying a knight's-move away (so it can't capture)
-2. **Walk your king up** — the queen alone can never mate
-3. **Mate on the edge** with the king guarding the queen
-
-## Watch the whole method
+The trick is easy to remember: put the queen **a knight's move away** from the king, and copy the king's moves. The box shrinks by itself.
 
 \`\`\`chess
 mode: animate
-fen: 4k3/8/8/8/8/8/8/3QK3 w - - 0 1
-moves: Qd7+ Kf8 Ke2 Kg8 Ke3 Kf8 Ke4 Kg8 Ke5 Kf8 Kf6 Kg8 Qg7#
-autoplay: true
-caption: Qd7 fences the king onto the back rank; the king marches all the way up to f6; then Qg7# — the queen mates, guarded by the king. Notice the king never stalemates its prey on the way.
+fen: 8/8/8/3k4/8/8/8/2Q1K3 w - - 0 1
+moves: Qf4 {A knight's move from the king. It can't be taken, and it builds a box.} Ke6 Qg5 {The king went up and right, so the queen does too.} Kd7 Qf6 {Same again. The box is two ranks high now.} Ke8 Qg7 {The king is stuck on the last rank. The queen stops here.} Kd8 {From now on Black can only shuffle.} Kd2 {Bring the king. The queen can't mate alone.} Kc8 Kd3 Kd8 Kd4 Kc8 Kd5 Kd8 Kd6 {The kings face each other. Now it is mate wherever Black goes.} Kc8 Qc7# {Protected by the king.}
+caption: Three steps: shrink the box, walk the king up, mate.
 \`\`\`
 
-## Beware stalemate!
+**Stop copying when the king reaches a corner.** That is where stalemate happens.
+
+## Try it: mate, not stalemate
 
 \`\`\`chess
 mode: interactive
 fen: 7k/8/6K1/8/8/8/8/5Q2 w - - 0 1
 solution: Qf8#
-goal: Deliver mate — and don't stalemate!
-hint: Qf7 would leave Black no move but no check — that's stalemate. Find the mate on the 8th rank instead.
-success: Qf8# — mate! (Qf7 would have been stalemate, a draw. Never trap the king with no square unless it's check.)
-caption: Your move: mate the king. Careful — the tempting Qf7?? is stalemate, a draw. The winning move keeps the king in check.
+goal: Mate in one
+hint: Your king guards g7 and h7. You only need a check.
+wrong: Qf7 | Stalemate! Black has no legal move and is not in check. The game would be a draw.
+success: Check, and no way out.
 \`\`\`
 
-## Your turn — box the king in
+## Try it: the same trap in another corner
+
+\`\`\`chess
+mode: interactive
+fen: k7/8/1K6/8/8/8/8/2Q5 w - - 0 1
+solution: Qc8#
+goal: Mate in one
+hint: Look for a check along the last rank.
+wrong: Qc7 | Stalemate again. The king can't move, and nothing attacks it.
+success: When the king is in the corner, give check or leave it a square.
+\`\`\`
+
+## Now do it yourself
 
 \`\`\`chess
 mode: interactive
 respond: true
-fen: 4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1
-caption: Your move: practice the whole win. Fence the king a knight's-move away with the queen, march your king up to help, then mate on the edge — without ever stalemating. The board defends!
+target: mate
+fen: 8/8/8/4k3/8/8/8/3QK3 w - - 0 1
+hint: Queen a knight's move away.
+caption: The board runs with the king. Try to finish within ten moves, then press Reset and do it again from memory.
 \`\`\`
 
-The rule of thumb: **king first, queen second**. If you're tempted to deliver mate but your king isn't close enough, take another move to walk it up.`,
+\`\`\`quiz
+question: The enemy king is trapped on the last rank and your queen holds it there. What now?
+option: Give as many checks as you can
+option: Bring your own king closer
+option: Move the queen right next to the king
+answer: 2
+explain: The queen alone can't mate. Checks usually let the king out; walking your king up doesn't.
+\`\`\`
+`,
           order: 3,
           difficulty: 2,
           estimatedMinutes: 15,
@@ -859,36 +1150,56 @@ The rule of thumb: **king first, queen second**. If you're tempted to deliver ma
           slug: 'smothered-mate',
           title: 'Smothered Mate',
           description: 'The knight delivers mate while the king is trapped by its own pieces',
-          content: `# Smothered Mate
+          content: `
+# Smothered Mate
 
-The most beautiful pattern in chess: the king **buried alive** by its own pieces, finished off by a single knight.
+A king shut in by its **own** pieces, mated by a knight. A knight's check can't be blocked, so if the king has no square, it is over.
 
-## See the burial
-
-\`\`\`chess
-mode: animate
-fen: 6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1
-moves: Nf7#
-caption: Nf7 — check. The king can't escape (own rook on g8, own pawns on g7/h7). Mate.
-\`\`\`
-
-## Why the knight is the only piece that can do this
-
-Every other check (rook, bishop, queen) can be blocked. **A knight check cannot be blocked.** So when every escape square is filled by friendly pieces, even one knight check ends the game.
-
-## Your turn — mate in one
+## Try it: the final position
 
 \`\`\`chess
 mode: interactive
 fen: 6rk/6pp/3N4/8/8/8/8/6K1 w - - 0 1
 solution: Nf7#
-goal: Smother the king — mate in one
-hint: A knight check can't be blocked. Which square checks the king that's buried by its own pieces?
-success: Nf7# — the buried king can't escape and the check can't be blocked. Textbook smothered mate.
-caption: Your move: the king on h8 is buried by its own rook and pawns. Find the knight check that ends it.
+goal: Mate in one
+hint: Which square gives check to h8?
+success: The rook and pawns that were meant to protect the king lock it in.
 \`\`\`
 
-The full Philidor's Legacy combination — Nf7+ Kh8, Nxh6+? No: queen sacrifice on g8 first, *then* the knight returns — is one of the most famous tactics in chess history.`,
+## Watch: Philidor's Legacy
+
+That final position rarely appears by itself. This is how you force it, with one of the most famous combinations in chess.
+
+\`\`\`chess
+mode: animate
+fen: r4rk1/ppp3pp/8/6N1/8/8/Pq3PPP/3R1QK1 w - - 0 1
+moves: Qc4+ {Check along the diagonal.} Kh8 Nf7+ {The knight joins in. Black's best is to give up the rook for it. Watch what happens if the king moves instead.} Kg8 Nh6+ {A double check, from the queen and the knight. The king must move.} Kh8 {On f8 it would be mated by Qf7.} Qg8+! {The point. The knight protects the queen, so the king can't take it.} Rxg8 {The rook has to, and now it blocks its own king.} Nf7# {Smothered.}
+caption: Check, double check, queen sacrifice, mate.
+\`\`\`
+
+## Try it: you play it, as Black
+
+The same idea from the other side of the board.
+
+\`\`\`chess
+mode: interactive
+flip: true
+fen: 3r2k1/pQ3ppp/8/2q5/6n1/8/PPP3PP/R4R1K b - - 0 1
+line: Nf2+ Kg1 Nh3+ Kh1 Qg1+ Rxg1 Nf2#
+goal: Mate in four
+hint: Knight check, double check, then give up the queen.
+success: You just played Philidor's Legacy. White should have given up the rook for your knight on f2. Look for it whenever a queen on the long diagonal and a knight aim at a castled king.
+\`\`\`
+
+\`\`\`quiz
+question: Why does the queen have to be sacrificed on g8 (or g1)?
+option: To win the rook
+option: To make the rook take away the king's last free square
+option: To give the knight more time
+answer: 2
+explain: Before the sacrifice the king could still go to g8. Once the rook stands there, the knight's check is mate.
+\`\`\`
+`,
           order: 4,
           difficulty: 3,
           estimatedMinutes: 12,
@@ -916,8 +1227,8 @@ caption: Queen and bishop both eye f7. ...Nf6?? defends nothing, and Qxf7 is mat
 \`\`\`chess
 mode: animate
 fen: r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3
-moves: g6
-caption: ...g6! chases the queen and defends f7 in one move. The best reply.
+moves: g6 {It blocks the queen's way to f7 and attacks the queen.} Qf3 {White threatens mate again.} Nf6 {A developing move that blocks it. Black is already better developed.} Ne2 Bg7
+caption: Two threats, two answers, and both of them helped Black.
 \`\`\`
 
 You can also play **...Qe7** (guards f7) or **...Qf6** — both stop mate immediately.
@@ -939,7 +1250,17 @@ caption: You're Black, and Qxf7# is threatened. Find a move that stops it.
 
 Beginners hope for Scholar's Mate. Anyone who knows it shrugs it off and **harasses the queen** for the next ten moves, leaving the attacker behind in development.
 
-Don't try to win by move four. Watch your **f2** and **f7** squares — they're the weakest in the opening.`,
+Don't try to win by move four. Watch your **f2** and **f7** squares — they're the weakest in the opening.
+
+\`\`\`quiz
+question: Which pawn does Scholar's Mate attack?
+option: e5
+option: f7
+option: h7
+answer: 2
+explain: At the start, only the king protects f7. For Black's attacks it is f2.
+\`\`\`
+`,
           order: 5,
           difficulty: 1,
           estimatedMinutes: 12,
@@ -981,7 +1302,28 @@ success: Rh7# — check down the h-file, the knight guards the rook, and g8 is c
 caption: Your move: the knight on f6 already covers g8 and defends h7. Deliver the mate in one.
 \`\`\`
 
-(The rook is untouchable on h7 because the f6-knight defends it — that's the whole Arabian trick.)`,
+## A different case: get the knight there first
+
+In a game, the knight usually isn't on f6 yet. Bring it with check.
+
+\`\`\`chess
+mode: interactive
+fen: 5bk1/2R4p/6p1/8/4NP1P/3bP1K1/r7/8 w - - 3 46
+line: Nf6+ Kh8 Rxh7#
+goal: Mate in two
+hint: Which knight check sends the king into the corner?
+success: From a real game. The knight guards g8 and h7, and the rook does the rest.
+\`\`\`
+
+\`\`\`quiz
+question: What two jobs does the knight on f6 do?
+option: It gives check and takes a pawn
+option: It guards g8 and protects the rook on h7
+option: It blocks the f-file
+answer: 2
+explain: Without the first job the king runs to g8. Without the second it takes the rook.
+\`\`\`
+`,
           order: 6,
           difficulty: 3,
           estimatedMinutes: 12,
@@ -1009,7 +1351,7 @@ The **only move where two pieces move at once** — and the fastest way to make 
 
 \`\`\`chess
 mode: animate
-fen: rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5
+fen: rnbqk2r/ppp2ppp/3p1n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6
 moves: O-O O-O
 autoplay: true
 caption: Two short moves — O-O for both sides. King in the corner, rook on f1/f8, opening done.
@@ -1019,7 +1361,7 @@ caption: Two short moves — O-O for both sides. King in the corner, rook on f1/
 
 \`\`\`chess
 mode: interactive
-fen: rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 b kq - 1 5
+fen: rnbqk2r/ppp2ppp/3p1n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 b kq - 1 6
 solution: O-O e8g8
 goal: Castle kingside
 hint: Drag the king two squares toward the h-rook — the rook jumps over automatically.
@@ -1034,6 +1376,19 @@ caption: Your move: castle kingside (O-O) by dragging the king two squares to th
 3. Squares between are empty ✓
 4. King isn't in check right now ✓
 5. King doesn't pass through (or land on) an attacked square ✓
+
+## Try it: one side is not allowed
+
+Black's bishop on a6 attacks f1, a square your king would have to cross.
+
+\`\`\`chess
+mode: interactive
+fen: 4k3/ppp2ppp/b7/8/8/2P5/PP3PPP/R3K2R w KQ - 0 1
+solution: O-O-O e1c1
+goal: Castle on the side where it is legal
+hint: Rule 5. Which squares does each kind of castling cross?
+success: The bishop stops you on the kingside, but d1 and c1 are free.
+\`\`\`
 
 ## Now try queenside
 
@@ -1052,7 +1407,7 @@ caption: Your move: castle queenside (O-O-O) by dragging the king two squares to
 | O-O (kingside) | O-O-O (queenside) |
 |---|---|
 | Fast, simple, safer | Brings a-rook into action |
-| 2-square king move | 3-square king move |
+| King moves two squares, rook two | King moves two squares, rook three |
 | Most common | Sharp, attacking |
 
 **When in doubt, castle.** A king in the center is a king in trouble.
@@ -1100,6 +1455,19 @@ success: exd6 — en passant! Your pawn lands on d6 and the d5-pawn vanishes.
 caption: Your move: Black's pawn just leaped from d7 to d5, right past your e5-pawn. Grab it "in passing" — play exd6, landing on the empty d6 square and removing the d5-pawn.
 \`\`\`
 
+## A different case: too late, or never?
+
+White's pawn is on e5. One of Black's pawns has just moved two squares. The other has been there for a while.
+
+\`\`\`chess
+mode: interactive
+fen: 4k3/8/8/3pPp2/8/8/8/4K3 w - f6 0 1
+solution: exf6 e5f6
+goal: Black has just played ...f7-f5. Take the right pawn
+hint: Only the pawn that moved last can be taken this way.
+success: The d5-pawn has been safe since your last move. The chance lasts one move only.
+\`\`\`
+
 ## The three rules to remember
 
 1. The enemy pawn must move **two squares** (not one)
@@ -1108,7 +1476,17 @@ caption: Your move: Black's pawn just leaped from d7 to d5, right past your e5-p
 
 ## Why this rule exists
 
-Without it, pawns could sneak past each other using their two-square jump. En passant restores fairness: your pawn still gets to attack as if the enemy had moved one square.`,
+Without it, pawns could sneak past each other using their two-square jump. En passant restores fairness: your pawn still gets to attack as if the enemy had moved one square.
+
+\`\`\`quiz
+question: Black's pawn moves from d6 to d5 and lands beside your pawn on e5. Can you take it en passant?
+option: Yes
+option: No, it moved only one square
+option: Only if it is check
+answer: 2
+explain: En passant works only against a pawn that has just moved two squares.
+\`\`\`
+`,
           order: 2,
           difficulty: 2,
           estimatedMinutes: 10,
@@ -1147,16 +1525,42 @@ caption: Your move: push the e-pawn to e8 — it becomes a queen the instant it 
 Sometimes the queen is wrong. **Underpromote to a knight** when only a knight can give a key check or fork. **Underpromote to a rook** when promoting to a queen would stalemate the enemy king.
 
 \`\`\`chess
-mode: animate
+mode: interactive
+choose: true
 fen: 8/1q1P1k2/8/8/8/8/8/4K3 w - - 0 1
-moves: d8=N+ Kf6 Nxb7
-autoplay: true
-caption: d8=N+ — underpromote to a knight! It checks the king on f7 AND forks the queen on b7. A new queen on d8 wouldn't even give check. The king must run, then Nxb7 collects the queen.
+line: d8=N+ Kf6 Nxb7
+goal: Win the queen
+hint: Which piece on d8 would give check to f7 and attack b7 too?
+wrong: d8=Q | A new queen, but no check. Black's queen is still there, and it is Black's move.
+success: A knight fork from a brand-new knight.
+\`\`\`
+
+## Try it: don't throw it away
+
+\`\`\`chess
+mode: interactive
+choose: true
+fen: 8/5P1k/5K2/8/8/8/8/8 w - - 0 1
+solution: f8=R
+goal: Promote, and still be winning
+hint: After f8=Q, does Black have a legal move?
+wrong: f8=Q | Stalemate! The queen takes away every square, without giving check.
+success: The rook leaves the king one square, and that is enough to win.
 \`\`\`
 
 ## The pawn that *will* promote = the pawn that decides
 
-A **passed pawn** (no enemy pawn can stop it) is worth a fortune in the endgame. Every move you make in a pawn endgame should ask: *whose pawn promotes first?*`,
+A **passed pawn** (no enemy pawn can stop it) is worth a fortune in the endgame. Every move you make in a pawn endgame should ask: *whose pawn promotes first?*
+
+\`\`\`quiz
+question: When do you promote to something other than a queen?
+option: When you already have a queen
+option: When a knight check wins something, or a queen would be stalemate
+option: Never
+answer: 2
+explain: You may have as many queens as you like. Choose another piece only when it does something a queen can't.
+\`\`\`
+`,
           order: 3,
           difficulty: 1,
           estimatedMinutes: 10,
@@ -1174,19 +1578,35 @@ Not every game ends in mate. **Five ways** a game can end in a draw — and one 
 \`\`\`chess
 mode: animate
 fen: 7k/8/6K1/8/8/8/8/5Q2 w - - 0 1
-moves: Qf7
-caption: Disaster! Qf7?? — Black has no legal move and is NOT in check. Stalemate. Draw.
+moves: Qf7??
+caption: Disaster! After Qf7?? Black has no legal move and is NOT in check. Stalemate. Draw.
 \`\`\`
 
 **Stalemate** = player to move has no legal moves AND is not in check. The game is an instant draw. It's the most heartbreaking way to throw away a won game.
 
-## Find the safe move
+## Try it: win without stalemate
 
 \`\`\`chess
 mode: interactive
-respond: true
-fen: 7k/8/6K1/8/8/8/8/5Q2 w - - 0 1
-caption: Your move: play Qf6 instead of Qf7. It checks, and Black can still answer with ...Kg8 — so it's not stalemate. The board replies; now use your king to finish without ever taking away that last square.
+fen: k7/8/1K6/8/8/8/8/2Q5 w - - 0 1
+solution: Qc8#
+goal: Mate in one
+hint: Give check. A quiet move next to the king is dangerous here.
+wrong: Qc7 | Stalemate. Black can't move and isn't in check, so the game is a draw.
+success: When the enemy king is alone, look twice before every quiet move.
+\`\`\`
+
+## Try it: save yourself with stalemate
+
+Now you are losing. Black threatens mate on g2. But your king has no legal move.
+
+\`\`\`chess
+mode: interactive
+fen: Q7/6pk/7p/8/8/6qp/8/7K w - - 0 1
+solution: Qg8+
+goal: Save the game
+hint: If your queen were gone, it would be stalemate. How do you make Black take it?
+success: If the king takes the queen, you have no legal move and no check: a draw. And there is no better way out for Black.
 \`\`\`
 
 ## The other four draws
@@ -1200,7 +1620,17 @@ caption: Your move: play Qf6 instead of Qf7. It checks, and Black can still answ
 
 ## Survival tip
 
-**Losing? Hunt for stalemate.** Trap your king in a corner so the opponent runs out of safe checks. Many "lost" games are saved this way.`,
+**Losing? Hunt for stalemate.** Trap your king in a corner so the opponent runs out of safe checks. Many "lost" games are saved this way.
+
+\`\`\`quiz
+question: A player has no legal move and is not in check. What is the result?
+option: That player loses
+option: A draw by stalemate
+option: That player skips a turn
+answer: 2
+explain: No check means no checkmate. With no legal move, the game ends in a draw at once.
+\`\`\`
+`,
           order: 4,
           difficulty: 2,
           estimatedMinutes: 12,
@@ -1354,9 +1784,8 @@ caption: Your move: stake your flag in the middle — push a pawn to e4 (or d4).
 \`\`\`chess
 mode: animate
 fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-moves: e4 e5 d4 exd4 Nf3
-autoplay: true
-caption: Pawns on d4 + e4 stake a flag in the center; pieces support and reclaim.
+moves: d4 d5 c4 {White attacks Black's centre pawn from the side.} e6 {Black supports it.} Nc3 Nf6 {Every move so far touches d5 or e4.}
+caption: The Queen's Gambit Declined. Two pawns in the centre, and everything else is about them.
 \`\`\`
 
 ## Hypermodern: attack it from afar
@@ -1371,7 +1800,17 @@ caption: Don't occupy — control. The fianchettoed bishops on g2/g7 rake the ce
 
 ## In one sentence
 
-**Fight for the center every move.** Either by putting a pawn there or by attacking it with a piece. Players who control d4/d5/e4/e5 win games.`,
+**Fight for the center every move.** Either by putting a pawn there or by attacking it with a piece. Players who control d4/d5/e4/e5 win games.
+
+\`\`\`quiz
+question: Which move does the most for the centre?
+option: 1.a4
+option: 1.e4
+option: 1.h3
+answer: 2
+explain: It occupies one centre square, controls another, and opens lines for the bishop and queen.
+\`\`\`
+`,
           order: 1,
           difficulty: 2,
           estimatedMinutes: 15,
@@ -1418,14 +1857,23 @@ caption: Your move: obey rule #1 — knights before bishops. Develop your kingsi
 \`\`\`chess
 mode: animate
 fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-moves: e4 e5 Bc4 Bc5 Nf3 Nc6 Bxf7+ Kxf7 Ng5+
-autoplay: true
-caption: Watch White waste pieces on tricks instead of developing. Don't be this player.
+moves: e4 e5 Bc4 Bc5 Nf3 Nc6 Bxf7+? {A sacrifice with nothing behind it.} Kxf7 Ng5+? {One more check.} Qxg5 {The queen on d8 was watching g5. White has lost two pieces for a pawn.}
+caption: White attacked with two pieces and lost both. Develop first.
 \`\`\`
 
 ## Tempo is everything
 
-Every move you spend NOT developing is a move your opponent uses to get ahead. **Count your tempi**: how many pieces have I developed vs. my opponent? If you're behind by two, you're losing.`,
+Every move you spend NOT developing is a move your opponent uses to get ahead. **Count your tempi**: how many pieces have I developed vs. my opponent? If you're behind by two, you're losing.
+
+\`\`\`quiz
+question: You have developed one knight. Which move is usually best now?
+option: Move the same knight again
+option: Develop another piece
+option: Bring out the queen
+answer: 2
+explain: Each move that brings out a new piece adds something. Moving the same piece twice doesn't.
+\`\`\`
+`,
           order: 2,
           difficulty: 2,
           estimatedMinutes: 15,
@@ -1434,49 +1882,62 @@ Every move you spend NOT developing is a move your opponent uses to get ahead. *
           slug: 'king-safety',
           title: 'King Safety and Castling',
           description: 'Tuck your king away before launching into the middlegame',
-          content: `# King Safety & Castling
+          content: `
+# King Safety and Castling
 
-A king in the center is a king in danger. **Castle by move 10** — it's the most important rule in the opening.
+In the opening the centre opens up, and a king standing there gets hit. **Castle early**, and keep the pawns in front of the king at home.
 
-## Why a centralized king dies
+## Watch: mate in the centre
 
 \`\`\`chess
 mode: animate
-fen: rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 1
-moves: f4 exf4 Nf3 g5 Bc4 g4 O-O
-autoplay: true
-caption: White castles just in time. An uncastled king in the center? Disaster waits.
+moves: e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 {A strange-looking move, with one idea.} Ngf6?? {A natural move, and it loses at once.} Nd6# {The queen pins the e7-pawn, so it can't take the knight. The king is shut in by its own pieces.}
+caption: Six moves. The black king never left its square.
 \`\`\`
 
-## Try it — castle quickly
+## Try it: castle
 
 \`\`\`chess
 mode: interactive
-fen: rnbqkbnr/pppp1ppp/8/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 3
+fen: r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4
 solution: O-O e1g1
-goal: Castle to safety
-hint: Everything's ready — move the king two squares toward the h-rook.
-success: O-O — your king is tucked safely behind its pawns and the rook eyes the center.
-caption: Your move: everything's ready — castle kingside (O-O) and tuck the king safely behind the pawns.
+goal: Put the king in safety
+hint: Move the king two squares towards the h-rook.
+success: One move, and two pieces are better: the king is hidden and the rook is in the game.
 \`\`\`
 
-## Keep your pawn shield intact
+## Watch: the shield matters
+
+The pawns on f2, g2 and h2 protect a castled king. The fastest checkmate in chess shows what happens without them.
 
 \`\`\`chess
-mode: interactive
-fen: r1bq1rk1/ppp1nppp/2n5/3pp3/3P4/2P1PN2/PP3PPP/RNBQ1RK1 w - - 0 1
-caption: f-, g-, h-pawns in front of the king = shelter. Don't push them without a very good reason.
+mode: animate
+flip: true
+moves: f3? {Opens the diagonal to the king.} e5 g4?? {Opens it all the way.} Qh4# {Two moves by White, both with the king's shield.}
+caption: Fool's Mate. Don't move these pawns without a good reason.
 \`\`\`
 
-## Kingside vs queenside
+## A different case: when the shield has to move
 
-| O-O (short) | O-O-O (long) |
+Sometimes your opponent has a rook on an open file and your king has no way out. Then one small move, like **h3**, gives it air. That is a good reason. See [Back Rank Mate](/lessons/checkmate-patterns/back-rank-mate).
+
+## Which side?
+
+| Kingside, O-O | Queenside, O-O-O |
 |---|---|
-| Safer, simpler | More aggressive |
-| Most common | Activates a-rook fast |
-| Pick this 90% of the time | Pick this for sharp attacks |
+| Quicker: two pieces to clear | Slower: three pieces to clear |
+| The king is close to all its pawns | The a-pawn is left unprotected |
+| Your usual choice | Good for attacking, with the rook on d1 |
 
-The chess saying: *"Castle if you can, when you can."*`,
+\`\`\`quiz
+question: The centre is about to open and you haven't castled. What comes first?
+option: Winning a pawn on the edge
+option: Castling
+option: Moving the h-pawn to attack
+answer: 2
+explain: An open centre is when an uncastled king gets into trouble. Castle first, then look for pawns.
+\`\`\`
+`,
           order: 3,
           difficulty: 2,
           estimatedMinutes: 15,
@@ -1496,12 +1957,12 @@ mode: animate
 fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
 moves: e4 e5 Qh5 Nc6 Bc4 g6 Qf3 Nf6
 autoplay: true
-caption: White moves the queen TWICE in the first four moves. Black develops with tempo — each move attacks the queen AND develops a piece.
+caption: White moved the queen twice. Black brought out two knights and is ready to develop the bishops.
 \`\`\`
 
 ## The math of tempo
 
-By move 4, White has moved one piece three times. Black has developed three different pieces. **White is three tempi behind.** Black plays the opening for free.
+After four moves, White has a queen that will be chased again and one bishop. Black has two knights in the centre. White isn't lost, but Black has had the easier game for free.
 
 ## Your move — punish the early queen
 
@@ -1530,7 +1991,17 @@ caption: White develops everything first. The queen stays home until there's a s
 
 **Knights → Bishops → Castle → Queen.** Wait your turn, queen.
 
-(There are exceptions — the Scandinavian's ...Qxd5 is famous — but as a beginner, follow the rule.)`,
+(There are exceptions — the Scandinavian's ...Qxd5 is famous — but as a beginner, follow the rule.)
+
+\`\`\`quiz
+question: White's queen attacks your e5-pawn on move two. What is the best kind of answer?
+option: A move that protects the pawn and develops a piece
+option: A pawn move on the edge
+option: Your own queen move
+answer: 1
+explain: 2...Nc6 does both at once. Moves with two purposes win openings.
+\`\`\`
+`,
           order: 4,
           difficulty: 2,
           estimatedMinutes: 12,
@@ -1539,50 +2010,71 @@ caption: White develops everything first. The queen stays home until there's a s
           slug: 'opening-traps',
           title: 'Common Opening Traps',
           description: 'Recognize the quick tricks that catch unprepared players',
-          content: `# Common Opening Traps
+          content: `
+# Common Opening Traps
 
-A trap is a move that **looks** like a mistake — but if the opponent grabs the bait, they lose. Learn the famous ones so you can spring them (and never fall in).
+A trap is a move that looks like a mistake or a gift. Learn the famous ones to avoid them, and to be ready when your opponent falls in.
 
-## The Fried Liver — punishing a greedy knight
-
-\`\`\`chess
-mode: animate
-fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-moves: e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7
-autoplay: true
-caption: 6.Nxf7!? — the Fried Liver. White sacrifices a knight to drag the king out for a brutal attack.
-\`\`\`
-
-## The Englund Gambit Trap — Black mates White
+## Watch: the Fried Liver
 
 \`\`\`chess
 mode: animate
-fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-moves: d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4
-autoplay: true
-caption: Englund Gambit Trap — White grabs every offered pawn and walks into ...Bxc3+ and material loss.
+moves: e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 {Two pieces look at f7, and only the king guards it.} d5 exd5 Nxd5?! {Natural, but risky. 5...Na5, attacking the bishop, is the better move.} Nxf7! {White gives a knight to pull the king out.} Kxf7 Qf3+ {Check, and the knight on d5 is attacked again.} Ke6 {The king has to protect its knight, in the middle of the board.} Nc3 {A third attacker on d5.}
+caption: Black has an extra piece and a very unhappy king.
 \`\`\`
 
-## How to NEVER fall into a trap
-
-1. **Develop soundly** — most traps punish neglected development or greed
-2. Before grabbing a free pawn, ask: *"Why is this being offered?"*
-3. Watch your **f2 / f7** square and your back rank
-4. If something looks too good to be true in the opening, **look twice**
-
-## Your move — spring the Fried Liver
+## Try it: start the attack
 
 \`\`\`chess
 mode: interactive
 fen: r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6
-solution: Nxf7
-goal: Spring the Fried Liver
-hint: Your g5-knight can crash into f7, forking the queen and the rook.
-success: Nxf7! — the knight forks queen and rook; if Kxf7, a raging attack on the exposed king follows.
-caption: Your move: this is the moment — sacrifice on f7 to drag the Black king into the open.
+line: Nxf7 Kxf7 Qf3+ Ke6 Nc3
+goal: Play the Fried Liver
+hint: Sacrifice on f7, then bring the queen with check, then add an attacker.
+wrong: Qf3 | A good square, but the order matters. First pull the king out.
+success: Three pieces attack d5, and the king can't leave it. Very few players survive this over the board.
 \`\`\`
 
-Solid development beats every trap — but when the chance appears, take it. Always.`,
+## Watch: the Englund Gambit trap
+
+This one catches White. Every move looks sensible.
+
+\`\`\`chess
+mode: animate
+flip: true
+moves: d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 {White protects the extra pawn.} Qb4+ {Check, and the queen attacks the bishop too.} Bd2 Qxb2 {Now the rook on a1 is attacked.} Bc3?? {It seems to protect the rook and attack the queen. White should have played Nc3.} Bb4! {The bishop on c3 is pinned to the king.} Qd2 Bxc3 Qxc3 Qc1# {Mate on move eight.}
+caption: Black played for one trick, and Bc3 walked into it.
+\`\`\`
+
+## Try it: finish the trap
+
+\`\`\`chess
+mode: interactive
+flip: true
+fen: r1b1kbnr/pppp1ppp/2n5/4P3/8/2B2N2/PqP1PPPP/RN1QKB1R b KQkq - 1 7
+line: Bb4 Qd2 Bxc3 Qxc3 Qc1#
+goal: You are Black. Win by force
+hint: Pin the piece that attacks your queen.
+success: The pin, the trade, and mate on the first rank.
+\`\`\`
+
+## How to stay out of traps
+
+1. If something is free, ask **why**.
+2. Watch **f7** (or f2) and the diagonal to your king.
+3. Develop your pieces. Most traps catch a king in the centre or a queen that went hunting for pawns.
+
+**Don't play for a trap that leaves you worse if it fails.** The Englund Gambit is exactly that: against good moves, Black is just a pawn down.
+
+\`\`\`quiz
+question: Your opponent leaves a pawn undefended in the opening. What do you do first?
+option: Take it at once
+option: Look for what they threaten if you take it
+option: Ignore it
+answer: 2
+explain: Sometimes it really is free. Ten seconds of looking tells you which kind it is.
+\`\`\`
+`,
           order: 5,
           difficulty: 3,
           estimatedMinutes: 15,
@@ -1601,53 +2093,105 @@ Solid development beats every trap — but when the chance appears, take it. Alw
           slug: 'king-pawn-endgame',
           title: 'King and Pawn vs King',
           description: 'Win or draw with just a pawn advantage',
-          content: `# King and Pawn vs King
+          content: `
+# King and Pawn vs King
 
-The most important endgame in chess. Get it wrong and **a winning pawn** turns into a draw.
+One extra pawn at the end of the game is either a win or a draw, and often a single move decides which. Two ideas are enough to know.
 
-## See the win
+## Idea one: king first, pawn second
 
 \`\`\`chess
 mode: animate
-fen: 4k3/8/8/8/8/8/4P3/4K3 w - - 0 1
-moves: e4 Kd7 Ke2 Ke6 Ke3 Ke5
-autoplay: true
-caption: Walk the king forward to support its pawn. Then push together — the king clears the path.
+fen: 4k3/8/8/8/8/4K3/4P3/8 w - - 0 1
+moves: Ke4! {The king goes in front of the pawn. The pawn waits.} Ke7 Ke5 {The kings face each other and Black has to move. This is called having the opposition.} Kd7 {Black gives way on one side...} Kf6 {...so White goes past on the other.} Ke8 Ke6 {Face to face again.} Kd8 Kf7 {Now White controls the pawn's whole path.} Kd7 e4 {Only now does the pawn move.} Kd6 Kf6 {First make the next step safe.} Kd7 e5 Ke8 Ke6 {Opposition once more.} Kf8 Kd7 Kf7 e6+ Kf8 e7+ Kf7 e8=Q+
+caption: The king clears the road, then the pawn drives through.
 \`\`\`
 
-## Your move — win the race (Rule of the Square)
+## Try it: the first move decides
+
+\`\`\`chess
+mode: interactive
+fen: 8/4k3/8/8/8/3K4/4P3/8 w - - 0 1
+solution: Ke4 Kd4
+goal: Choose the move that wins
+hint: What should lead, the king or the pawn?
+wrong: e4 | Pawn first throws the win away: Black's king gets in front and stays there.
+success: Two ranks ahead of the pawn, your king can't be pushed back.
+\`\`\`
+
+## Play it out
 
 \`\`\`chess
 mode: interactive
 respond: true
-fen: 8/8/8/8/k7/8/4P3/4K3 w - - 0 1
-caption: Your move: picture the square from the e2-pawn up to e8. The Black king is OUTSIDE it, so it can never catch up — just run! Push the pawn to promotion while the board chases in vain.
+target: promote
+fen: 4k3/8/8/8/8/4K3/4P3/8 w - - 0 1
+hint: King in front. When the kings face each other, make sure it is Black's turn. A spare pawn move can arrange that.
+caption: The board defends. If it ends in a draw, press Reset and find out where your king fell behind.
 \`\`\`
 
-## Opposition — the silent king duel
+## Idea two: the square of the pawn
+
+Can the king catch a running pawn? Draw a square from the pawn to the last rank. If the king can step **into** the square, it catches the pawn.
 
 \`\`\`chess
 mode: interactive
-fen: 4k3/8/4K3/8/4P3/8/8/8 b - - 0 1
-caption: Kings facing off with one square between = opposition. Black is to move and must give way. White will promote.
+respond: true
+target: promote
+fen: 8/8/8/8/P4k2/8/8/4K3 w - - 0 1
+caption: The square runs from a4 to a8 to e8 to e4. Black's king stands outside it and it is your move, so just run. No help needed from your king.
 \`\`\`
 
-## Watch the opposition convert
+## A different case: you are defending
+
+Now you have the bare king, as Black. White's king is in front of its pawn, but it is your move.
 
 \`\`\`chess
-mode: animate
-fen: 4k3/8/4K3/4P3/8/8/8/8 w - - 0 1
-moves: Kd6 Kd8 e6 Ke8 e7 Kf7 Kd7 Kf6 e8=Q
-autoplay: true
-caption: The king leads (never letting the pawn be caught), seizes the key squares, and only THEN pushes: Kd6, e6, e7, Kd7 shepherds — and e8=Q. King first, pawn second.
+mode: interactive
+flip: true
+fen: 8/3k4/8/4K3/4P3/8/8/8 b - - 0 1
+solution: Ke7
+goal: Find the only move that draws
+hint: Face the white king directly, with one square between you.
+wrong: Kc6 | White plays Ke6 and gets past you.
+success: You took the opposition. Now White's king has to give way.
 \`\`\`
 
-## The two rules to memorize
+And later, when the pawn has come close, **go straight back**, never sideways.
 
-1. **King in front of the pawn** beats king behind it
-2. **The player NOT to move** has the opposition
+\`\`\`chess
+mode: interactive
+flip: true
+fen: 8/4k3/4P3/4K3/8/8/8/8 b - - 0 1
+solution: Ke8
+goal: Find the only move that draws
+hint: Wherever White's king comes, you want to be able to face it.
+wrong: Kd8 | White answers Kd6, facing you, and the pawn goes through.
+wrong: Kf8 | White answers Kf6, facing you, and the pawn goes through.
+success: On Kd6 you play Kd8, on Kf6 you play Kf8. You always face the king.
+\`\`\`
 
-Master these and you'll win every K+P vs K endgame from a winning position.`,
+## Hold the draw yourself
+
+\`\`\`chess
+mode: interactive
+respond: true
+flip: true
+target: hold 12
+fen: 4k3/8/8/4K3/4P3/8/8/8 b - - 0 1
+hint: Start with Ke7. Later, go straight back to e8.
+caption: Stay in front of the pawn. When you have to step back, step straight back.
+\`\`\`
+
+\`\`\`quiz
+question: Your king stands next to your pawn, not in front of it, and the enemy king blocks the way. Rushing the pawn forward usually leads to:
+option: A win
+option: A draw
+option: Losing the pawn at once
+answer: 2
+explain: Without the king in front, the pawn ends up blocked on the seventh rank and the game ends in stalemate or a lost pawn.
+\`\`\`
+`,
           order: 1,
           difficulty: 3,
           estimatedMinutes: 20,
@@ -1656,55 +2200,64 @@ Master these and you'll win every K+P vs K endgame from a winning position.`,
           slug: 'rook-endgames',
           title: 'Rook Endgames',
           description: 'The most common endgame — learn the key drawing and winning ideas',
-          content: `# Rook Endgames
+          content: `
+# Rook Endgames
 
-The **most common** endgame in chess. Knowing the basics will save you half-points every week.
+Rook endings come up more often than any others. Three habits win or save most of them: rooks **behind** passed pawns, an **active** rook, and a **cut-off** king.
 
-## Rooks belong behind passed pawns
+## Rule one: behind the passed pawn
 
 \`\`\`chess
 mode: interactive
-fen: 8/8/3k4/3P4/8/8/r7/3RK3 w - - 0 1
-caption: The famous Tarrasch rule: rooks BEHIND passed pawns (yours or theirs). Here Black's rook is correctly behind White's pawn.
+fen: 6k1/5pp1/7p/P7/8/8/1r3PPP/2R3K1 w - - 0 1
+solution: Ra1
+goal: Put your rook where it helps the a-pawn most
+hint: Behind the pawn, the rook gets stronger with every step the pawn takes.
+success: From a1 the rook supports the pawn all the way. In front of it, the rook would have to get out of the way.
 \`\`\`
 
-## Your move — put the rook to work
+It is the same against an enemy pawn: from behind, your rook attacks it wherever it goes.
+
+## Rule two: keep the rook active
+
+Compare the two rooks. One guards a pawn. The other attacks.
 
 \`\`\`chess
 mode: interactive
-fen: 6k1/p4p1p/6p1/8/8/2R5/PP4PP/6K1 w - - 0 1
+fen: r5k1/p4p1p/1p4p1/8/8/2R5/PP4PP/6K1 w - - 0 1
 solution: Rc7
-goal: Activate the rook on the 7th rank
-hint: Send your rook up the open c-file to the 7th rank, where it hits two pawns.
-success: Rc7 — an active rook on the 7th, attacking a7 and f7. Worth a pawn.
-caption: Your move: your rook is FREE — send it to the 7th rank, hitting a7 and f7 at once.
+goal: Put your rook on its best rank
+hint: On the seventh rank it attacks pawns from the side.
+success: Your rook hits a7 and f7, and Black's rook is stuck guarding.
 \`\`\`
 
-## Your move — cut off the enemy king
+## Rule three: cut off the king
+
+A rook makes a wall that a king can't cross. White's own king is far away here, but look what one move does.
 
 \`\`\`chess
 mode: interactive
-fen: 4k3/8/8/8/8/8/4P3/R3K3 w - - 0 1
-solution: Ra5
-goal: Cut off the enemy king
-hint: Plant your rook on the 5th rank so the black king can't cross it.
-success: Ra5 — the king is cut off; now your own king and pawn march up safely.
-caption: Your move: cut the enemy king off along the 5th rank so it can't approach your pawn.
+fen: 6K1/8/2k5/1p6/8/8/8/7R w - - 0 1
+solution: Rh5
+goal: Stop the king from supporting its pawn
+hint: Which rank must the black king not reach?
+success: The king can't pass the fifth rank. If the pawn runs alone, the rook catches it. If it waits, your king comes back.
 \`\`\`
 
-## The two positions to know
+## Next: the two positions to know
 
-1. **Lucena** — fundamental WIN with rook + pawn vs rook (see Advanced Endgames)
-2. **Philidor** — fundamental DRAW with just a rook (see Advanced Endgames)
+- [The Lucena position](/lessons/advanced-endgames/lucena-position): how to **win** with a rook and pawn against a rook.
+- [The Philidor position](/lessons/advanced-endgames/philidor-position): how to **draw** against them.
 
-## Rules of thumb
-
-- Rooks behind passed pawns
-- Keep your rook **active**
-- Cut off the enemy king
-- An open rook on the 7th rank is worth fighting for
-
-Rook endings are the bread and butter of practical chess. Spend an hour on them and you'll climb 100 rating points.`,
+\`\`\`quiz
+question: Your opponent has a dangerous passed a-pawn. Where does your rook usually belong?
+option: In front of it, on a8
+option: Behind it, on the a-file
+option: Next to your king
+answer: 2
+explain: From behind, the rook keeps its freedom and attacks the pawn on every square. In front, it becomes a guard with no other job.
+\`\`\`
+`,
           order: 2,
           difficulty: 4,
           estimatedMinutes: 25,
@@ -1713,55 +2266,88 @@ Rook endings are the bread and butter of practical chess. Spend an hour on them 
           slug: 'the-opposition',
           title: 'The Opposition',
           description: 'The king battle that decides countless pawn endgames',
-          content: `# The Opposition
+          content: `
+# The Opposition
 
-The most important silent battle in chess: two kings facing off, **forcing each other to give way**.
+Two kings can't stand next to each other. So when they face each other with one square between them, **the one who has to move must give way**.
 
-## What it looks like
+The player who does **not** have to move *has the opposition*.
+
+## See it
 
 \`\`\`chess
 mode: interactive
 fen: 4k3/8/4K3/8/8/8/8/8 b - - 0 1
-caption: Direct opposition: kings on same file, one square apart. Black is to move and MUST step aside — White wins the duel.
+caption: Black has to move, so White has the opposition. Try Black's moves: every one lets White's king go forward.
 \`\`\`
 
-The rule: **whoever does NOT have to move has the opposition.**
-
-## Distant opposition
-
-\`\`\`chess
-mode: interactive
-fen: 4k3/8/8/8/8/8/8/4K3 b - - 0 1
-caption: Kings on same file, an ODD number of squares apart (here 7). Same battle, fought from afar.
-\`\`\`
-
-## Why it decides games
-
-In king-and-pawn endgames, the side with the opposition can **push the enemy king backward** — clearing a path for the pawn to promote. Lose the opposition and a winning position turns into a draw.
-
-## The practical recipe
+## Watch: it opens the road
 
 \`\`\`chess
 mode: animate
 fen: 8/3k4/8/3K4/3P4/8/8/8 b - - 0 1
-moves: Kd8 Kc6 Kc8 d5
-autoplay: true
-caption: White has the opposition. Black must give way. White's king escorts the d-pawn forward.
+moves: Ke7 {Black has to move and steps aside.} Kc6 {White goes past on the other side.} Kd8 Kd6 {Opposition again.} Kc8 Ke7 {Now the king guards the whole d-file.} Kc7 d5 Kb6 d6 Kb7 d7 {Nothing can stop it.}
+caption: Facing, side-stepping, facing again. The king gains a rank each time.
 \`\`\`
 
-## Your move — win the duel yourself
+## Try it: take it
 
 \`\`\`chess
 mode: interactive
 fen: 3k4/8/8/3K4/3P4/8/8/8 w - - 0 1
 solution: Kd6
-goal: Seize the opposition
-hint: Step your king up to face the enemy king with exactly one square between.
-success: Kd6 — you've taken the opposition. Black must give ground and your pawn advances.
-caption: Your move: seize the opposition — step the king up to face Black's, one square apart.
+goal: Take the opposition
+hint: Face the black king with exactly one square between you.
+wrong: Kc6 | This wins too, but it isn't the opposition. Face the king directly.
+wrong: Ke6 | This wins too, but it isn't the opposition. Face the king directly.
+success: Black must step aside, and your pawn follows.
 \`\`\`
 
-Opposition is the chess version of a staring contest — and yes, you can win or lose entire games on it.`,
+## A different case: it saves you too
+
+Almost the same position, but now you are Black and it is **your** move.
+
+\`\`\`chess
+mode: interactive
+flip: true
+fen: 3k4/8/8/3K4/3P4/8/8/8 b - - 0 1
+solution: Kd7
+goal: Save the game with the only move
+hint: You can take the opposition yourself.
+wrong: Kc7 | White plays Ke6 and gets in front.
+wrong: Ke7 | White plays Kc6 and gets in front.
+success: One move made the difference between a win and a draw. That is why it is worth counting.
+\`\`\`
+
+## From further away
+
+It works at a distance too. If the kings are on the same file with an **odd number** of squares between them, the player to move has to give way in the end.
+
+\`\`\`chess
+mode: interactive
+fen: 4k3/8/8/8/8/8/4K3/8 b - - 0 1
+caption: Five squares between the kings, Black to move. When Black comes to e7, White goes to e3, and so on, until they stand face to face.
+\`\`\`
+
+## Practise the win
+
+\`\`\`chess
+mode: interactive
+respond: true
+target: promote
+fen: 3k4/8/8/3K4/3P4/8/8/8 w - - 0 1
+caption: Take the opposition, get past, then push. The board defends.
+\`\`\`
+
+\`\`\`quiz
+question: The kings face each other with one square between them, and it is your move. Who has the opposition?
+option: You
+option: Your opponent
+option: Nobody, because the kings are not touching
+answer: 2
+explain: You have to move, so you have to give way. The opposition belongs to the player who can wait.
+\`\`\`
+`,
           order: 3,
           difficulty: 3,
           estimatedMinutes: 18,
@@ -1770,54 +2356,75 @@ Opposition is the chess version of a staring contest — and yes, you can win or
           slug: 'passed-pawns',
           title: 'Passed Pawns',
           description: 'The runaway pawns that decide endgames',
-          content: `# Passed Pawns
+          content: `
+# Passed Pawns
 
-A pawn with **no enemy pawns blocking it** on its file or the two files next to it. Nothing can stop it from promoting except enemy pieces.
+A pawn is **passed** when no enemy pawn can stop it: none in front of it on its own file or on the files beside it. Only pieces can, so your opponent has to use pieces on it.
 
-## Watch it crown
-
-\`\`\`chess
-mode: animate
-fen: 8/2P5/8/8/8/8/k7/2K5 w - - 0 1
-moves: c8=Q
-autoplay: true
-caption: One step. One new queen. Passed pawns are unstoppable.
-\`\`\`
-
-## "Passed pawns must be pushed!"
+## Try it: run
 
 \`\`\`chess
 mode: interactive
 respond: true
+target: promote
 fen: 8/8/8/8/4P3/8/k7/4K3 w - - 0 1
-caption: Your move — push the pawn, and keep pushing. Don't wait, don't defend, don't dawdle. The board chases; escort your passer all the way to e8 and promote.
+caption: Black's king is too far away. Push until it queens.
 \`\`\`
 
-## A protected passed pawn is a fortress
+## Watch: how to make one
+
+White has three pawns against three, and nothing is passed. It takes White two sacrifices to change that.
+
+\`\`\`chess
+mode: animate
+fen: 6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1
+moves: b6! {The middle pawn goes first. Black must take it.} axb6 {Now the c-pawn has a job.} c6! {The second sacrifice pulls the b7-pawn away.} bxc6 {Nobody is left on the a-file.} a6 {Passed, and two steps from queening.} c5 a7 c4 a8=Q+
+caption: This is called a breakthrough. Two pawns for a queen.
+\`\`\`
+
+## Try it: the other way
+
+This time Black took the first pawn with the c-pawn. Find the way through.
 
 \`\`\`chess
 mode: interactive
-fen: 8/8/3P4/4P3/8/8/k7/4K3 w - - 0 1
-caption: The d6-pawn is passed AND protected by the e5-pawn. Almost unstoppable.
+fen: 6k1/pp6/1p6/P1P5/8/8/8/6K1 w - - 0 1
+line: a6 bxa6 c6
+goal: Break through
+hint: Which black pawn guards the road of your c-pawn? Pull it away.
+wrong: cxb6 | Black takes back, and nobody gets through.
+success: The b7-pawn had to leave, and now nothing stops the c-pawn.
 \`\`\`
 
-## The outside passer
+## A different case: stop theirs
 
-A passed pawn on the **a or h file** is a winning weapon: it lures the enemy king to the wrong corner while yours feasts on the other side.
-
-## Your move — the Rule of the Square
+A passed pawn is only strong while it can move. Put a piece **in front of it** and it becomes a target. A knight or a king does this job best.
 
 \`\`\`chess
 mode: interactive
-fen: 8/4P3/8/8/k7/8/8/4K3 w - - 0 1
-solution: e8=Q e7e8q
-goal: Promote — the king can't catch it
-hint: The black king is outside the pawn's square; just run it in and queen.
-success: e8=Q — outside the square of the pawn, the king never had a chance.
-caption: Your move: the Black king is OUTSIDE the square of the e7-pawn (e7-e8-b8 and back), so it can't catch up. Prove it — promote with e8=Q.
+flip: true
+fen: 6k1/pp3ppp/8/3P4/4n3/8/PP3PPP/3R2K1 b - - 0 1
+solution: Nd6
+goal: You are Black. Block the passed pawn
+hint: Put the knight straight in front of it.
+success: The pawn is stuck, and it even shields your knight from the rook. The knight on d6 still attacks other squares while it blocks.
 \`\`\`
 
-A passed pawn is hope incarnate. **Push it.**`,
+## Three rules
+
+- **Push** them when the way is clear.
+- Put your **rook behind** them.
+- Stop the enemy's with a **piece in front**.
+
+\`\`\`quiz
+question: Which of these pawns is passed?
+option: A white pawn on e5 with black pawns on d7 and f7
+option: A white pawn on e5 with a black pawn on e7
+option: A white pawn on e5 with black pawns on a7 and h7
+answer: 3
+explain: Only the d-, e- and f-files matter for a pawn on e5. The pawns on a7 and h7 can never touch it.
+\`\`\`
+`,
           order: 4,
           difficulty: 3,
           estimatedMinutes: 18,
@@ -1850,6 +2457,7 @@ caption: Two bishops on parallel diagonals + your king nearby = mate. Bb2 finish
 \`\`\`chess
 mode: interactive
 respond: true
+target: mate
 fen: 6k1/8/6K1/8/3BB3/8/8/8 w - - 0 1
 caption: Your move: your bishops sit side by side on d4 and e4 — a moving wall on two colours. Slide them to herd the king toward h8. The board runs the king; keep squeezing, but leave it one square until you're ready to mate (don't stalemate!).
 \`\`\`
@@ -1878,41 +2486,63 @@ This mate is rare in practice, but knowing it teaches you how to coordinate piec
           slug: 'pawn-structure',
           title: 'Pawn Structure',
           description: 'Pawns are the skeleton of the position — learn to read them',
-          content: `# Pawn Structure
+          content: `
+# Pawn Structure
 
-Pawns **can't go back**. Every push is permanent. That's why pawn structure is the most lasting feature of any position.
+Pieces come and go, but pawns can't move backwards. Their shape tells you **where to attack** and **what to defend**.
 
-## Spot the isolated pawn
+## The isolated pawn
+
+No friendly pawn on the files beside it, so only pieces can protect it. Pieces that guard a pawn aren't doing anything else.
 
 \`\`\`chess
 mode: interactive
-fen: 4k3/p1p2p1p/8/3p4/3P4/8/P1P2P1P/4K3 w - - 0 1
-caption: Both d-pawns are ISOLATED — no friendly pawn on c or e to defend them. They're long-term weaknesses.
+fen: 3r2k1/pp3ppp/5n2/2np4/8/2N1PB2/PP3PPP/3R1K2 w - - 0 1
+solution: Nxd5 Bxd5
+goal: Win the isolated pawn
+hint: Count. How many of your pieces attack d5, and how many defend it?
+wrong: Rxd5 | The right target, but start with a cheaper piece. The knight would take your rook.
+success: Three attackers against two defenders. A pawn next to it would have changed the count.
 \`\`\`
 
 ## Doubled pawns
 
-\`\`\`chess
-mode: interactive
-fen: 4k3/pp3ppp/2p5/8/8/2P5/PP3PPP/4K3 w - - 0 1
-caption: Two c-pawns stacked = doubled pawns. They can't defend each other and often become targets.
-\`\`\`
-
-## The pawn chain — attack the BASE
+Two pawns on one file. They can't protect each other, but they aren't always bad.
 
 \`\`\`chess
-mode: interactive
-fen: 4k3/pp3ppp/8/4p3/3pP3/3P4/PPP3PP/4K3 w - - 0 1
-caption: Two locked chains. Each chain's BASE is its rear pawn: White's d3 props up e4; Black's e5 props up d4. To break a chain, strike its base — e.g., White plays f4 to hit e5.
+mode: animate
+moves: e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 {White gives up a bishop to damage Black's pawns.} dxc6 {Two pawns on the c-file. In an endgame they are hard to use. In return Black has two bishops and an open d-file.}
+caption: The Exchange Ruy Lopez. The whole opening is an argument about these pawns.
 \`\`\`
 
-## The big idea
+## Pawn chains: hit the base
 
-Each pawn move leaves a permanent hole behind it. Before you push, ask:
-- *Does this improve my structure?*
-- *Or does it weaken a key square?*
+In a chain, each pawn protects the next. The one at the back has nobody behind it. That is the **base**, and it is the place to attack.
 
-**Pieces come and go. Pawn weaknesses last forever.**`,
+\`\`\`chess
+mode: interactive
+flip: true
+fen: rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3
+solution: c5
+goal: You are Black. Attack the base of White's chain
+hint: White's chain is d4 and e5. Which one is at the back?
+wrong: f6 | That hits the front of the chain. It can be useful later, but the base comes first.
+success: If the d4-pawn falls, the pawn on e5 falls next.
+\`\`\`
+
+## Holes
+
+When a pawn moves forward, it stops guarding the squares beside it. If no other pawn can guard them, they are **holes**, and enemy knights love them. That is what [outposts](/lessons/middlegame-strategy/outposts) are about.
+
+\`\`\`quiz
+question: White has pawns on a2, b2, d4, f2, g2 and h2. Which one is isolated?
+option: The b2-pawn
+option: The d4-pawn
+option: The f2-pawn
+answer: 2
+explain: There is no white pawn on the c-file or the e-file, so no pawn can ever protect d4.
+\`\`\`
+`,
           order: 1,
           difficulty: 3,
           estimatedMinutes: 18,
@@ -1921,45 +2551,69 @@ Each pawn move leaves a permanent hole behind it. Before you push, ask:
           slug: 'open-files-and-rooks',
           title: 'Open Files & Rook Power',
           description: 'Put your rooks where they dominate — on open lines',
-          content: `# Open Files & Rook Power
+          content: `
+# Open Files & Rook Power
 
-Rooks are clumsy in the opening but **monsters** once lines open. Their natural habitat is the open file.
+A rook behind its own pawns does nothing. A rook on an **open file**, a file without pawns, reaches the whole board.
 
-## Open vs half-open vs closed
+- **Open file**: no pawns at all.
+- **Half-open file**: only an enemy pawn, which your rook can attack.
+
+## Try it: take the file
 
 \`\`\`chess
 mode: interactive
-fen: 3r2k1/pp3ppp/8/8/8/8/PP3PPP/3R2K1 w - - 0 1
-caption: D-file: OPEN (no pawns) — both sides race for it. Whoever owns it owns the board.
+fen: r4rk1/pp3ppp/2p2n2/8/8/2N5/PPP2PPP/R4RK1 w - - 0 1
+solution: Rad1 Rfd1
+goal: Put a rook on the open file
+hint: Which file has no pawns, apart from the e-file?
+wrong: Rfe1 | Also an open file, and a good move. But look for the one that leads to d7 as well.
+wrong: Rae1 | Also an open file, and a good move. But look for the one that leads to d7 as well.
+success: The first rook on the file usually keeps it.
 \`\`\`
 
-## Double your rooks
+## Try it: the seventh rank
+
+The file is only the road. The destination is the **seventh rank**, where the pawns stand.
 
 \`\`\`chess
 mode: interactive
-fen: 6k1/pp3ppp/8/8/8/8/PP3PPP/3R1RK1 w - - 0 1
-caption: Pile two rooks on the same file (e.g., Rd2 then Rfd1) — pressure multiplies.
-\`\`\`
-
-## Your move — invade the 7th rank
-
-\`\`\`chess
-mode: interactive
-fen: 4k3/pp3ppp/8/8/8/8/PP3PPP/3RK3 w - - 0 1
+fen: r5k1/ppp2ppp/8/8/8/8/PPP2PPP/3R2K1 w - - 0 1
 solution: Rd7
-goal: Invade the 7th rank
-hint: The d-file is wide open — slam the rook down to the 7th rank.
-success: Rd7 — the rook rakes Black's pawns and pins the king to the back. Often worth a whole pawn.
-caption: Your move: the d-file is wide open — invade the 7th rank with your rook.
+goal: Use the open file
+hint: Go as deep as you can without being taken.
+wrong: Rd8+ | The rook on a8 simply takes yours.
+success: c7 is attacked, and Black's rook has to stay and defend.
 \`\`\`
 
-## The three rook rules
+## Try it: two rooks on the seventh
 
-1. **Open files first** — race your opponent
-2. **Double up** on key files
-3. **Seventh rank** is paradise
+Two rooks there are often worth more than a queen.
 
-The opening positions rooks; the middlegame rewards the player who gets them onto open lines first.`,
+\`\`\`chess
+mode: interactive
+fen: 5rk1/1R1R2pp/8/8/8/8/r4PPP/6K1 w - - 0 1
+line: Rxg7+ Kh8 Rxh7+ Kg8 Rbg7#
+goal: Mate in three
+hint: Start with the pawn next to the king, and keep giving check.
+success: One rook took the pawns while the other held the rank. Black's own rook took away f8.
+\`\`\`
+
+## In your games
+
+1. Look for the file that **will** open, and put a rook there first.
+2. **Double** on it if your opponent fights back.
+3. Go to the **seventh rank** when you can.
+
+\`\`\`quiz
+question: Your opponent has a weak pawn on c6 and you have no c-pawn. What is the c-file for you?
+option: Closed
+option: Half-open, and a good place for a rook
+option: Useless until the pawn is gone
+answer: 2
+explain: Nothing of yours is in the way, so a rook on the c-file attacks the pawn at once.
+\`\`\`
+`,
           order: 2,
           difficulty: 3,
           estimatedMinutes: 18,
@@ -1968,43 +2622,64 @@ The opening positions rooks; the middlegame rewards the player who gets them ont
           slug: 'outposts',
           title: 'Outposts',
           description: 'Plant a knight on a protected square deep in enemy territory',
-          content: `# Outposts
+          content: `
+# Outposts
 
-A **square deep in enemy territory** that no enemy pawn can attack, protected by one of yours. Park a knight there and it's a monster.
+An outpost is a square in enemy territory that **no enemy pawn can attack** and one of your pawns protects. Put a knight there and it can stay for the rest of the game.
 
-## The dream outpost
+## How to check a square
 
-\`\`\`chess
-mode: interactive
-fen: r2q1rk1/pp3ppp/2n1p3/2Np4/3P4/2P5/PP3PPP/R2Q1RK1 w - - 0 1
-caption: The knight on c5 is OUTPOSTED. No black pawn can ever drive it away. Trade it? Black loses a much better piece.
-\`\`\`
+For a square like d5, look at the enemy pawns on the files **beside** it, c and e. If both are gone, or have already moved past, no pawn can ever chase you away.
 
-## What makes an outpost "good"
-
-| ✓ Good | ✗ Bad |
-|---|---|
-| Square can't be hit by a pawn | Pawn can drive the knight away |
-| Defended by your own pawn | Hangs to a simple capture |
-| 4th–6th rank in enemy half | Stuck on your own side |
-
-## Your move — occupy the outpost
+## Try it: jump in
 
 \`\`\`chess
 mode: interactive
-fen: r1bq1rk1/ppp2ppp/2nb1n2/3p4/2PP4/2N1PN2/PP3PPP/R1BQKB1R w KQ - 0 1
-solution: Ne5
+fen: r1bq1rk1/pp3ppp/2np1n2/4p3/4P3/2NB1N2/PPP2PPP/R2Q1RK1 w - - 0 1
+solution: Nd5
 goal: Occupy the outpost
-hint: e5 is a hole your d4-pawn guards — leap a knight onto it.
-success: Ne5 — a knight on a protected outpost deep in Black's half. A lasting clamp.
-caption: Your move: e5 is a hole — supported by your d4-pawn and out of reach of Black's pawns. Occupy it.
+hint: Black's c-pawn is gone and the e-pawn has gone past. Which square can they no longer guard?
+success: The e4-pawn supports the knight, and no black pawn can touch it.
 \`\`\`
 
-## Knights love outposts most
+## Watch: remove the piece that guards it
 
-Bishops, rooks, even queens enjoy them — but the **short-legged knight** becomes a different piece on an advanced outpost. It's the classic positional trophy.
+A pawn can't chase the knight, but a piece can trade it off. So trade that piece first.
 
-When you weaken a square in your own camp, you give your opponent an outpost — usually forever. So push pawns carefully.`,
+\`\`\`chess
+mode: animate
+fen: r1bq1rk1/pp2bppp/2np1n2/4p3/4P3/2N2N2/PPP1BPPP/R1BQ1RK1 w - - 0 1
+moves: Bg5 {The bishop goes for the knight on f6, which guards d5.} h6 Bxf6 {A bishop for a knight, on purpose.} Bxf6 Nd5 {The best square on the board, with one defender fewer.}
+caption: The fight for a square starts before you go there.
+\`\`\`
+
+## A different case: the square in front of an isolated pawn
+
+You are Black. White's pawn on d4 has no neighbours, so White has no pawn that can attack the square in front of it.
+
+\`\`\`chess
+mode: interactive
+flip: true
+fen: r2q1rk1/pp2bppp/2n1bn2/8/3P4/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 1
+solution: Nd5
+goal: Block the isolated pawn with a knight
+hint: The square straight in front of the pawn.
+success: The pawn can't move, and your knight stands on the best square on the board.
+\`\`\`
+
+## Don't give them away
+
+Every pawn move leaves squares behind. Before you push, look at the squares that pawn was guarding.
+
+\`\`\`quiz
+question: Black has pawns on c7 and e6. Is d5 an outpost for White's knight?
+option: Yes, because it is in the centre
+option: No, because either pawn can attack it
+option: Yes, if White castles first
+answer: 2
+explain: The e6-pawn already attacks d5, and ...c6 could too. An outpost is a square no pawn can ever attack.
+\`\`\`
+`,
           order: 3,
           difficulty: 3,
           estimatedMinutes: 18,
@@ -2013,41 +2688,67 @@ When you weaken a square in your own camp, you give your opponent an outpost —
           slug: 'good-and-bad-bishops',
           title: 'Good & Bad Bishops',
           description: 'Why some bishops shine and others bite on granite',
-          content: `# Good & Bad Bishops
+          content: `
+# Good & Bad Bishops
 
-Your bishop is only as good as the diagonals it can use. **Pawn structure** decides whether it's a hero or a spectator.
+A bishop only ever sees one colour. If your **own pawns** stand on that colour, they block it.
 
-## Spot the bad bishop
+- **Bad bishop**: your pawns are on its colour.
+- **Good bishop**: your pawns are on the other colour.
 
-\`\`\`chess
-mode: interactive
-fen: 4k3/1ppp1ppp/8/8/8/8/1PPPBPPP/4K3 w - - 0 1
-caption: White's bishop is on a LIGHT square. Look at the white pawns — almost all on LIGHT squares too. The bishop is BAD — blocked by its own pawns.
-\`\`\`
-
-## Spot the good bishop
+## See the difference
 
 \`\`\`chess
 mode: interactive
-fen: 4k3/1pp2ppp/3p4/8/8/3P4/1PP2PPP/3BK3 w - - 0 1
-caption: Same bishop, different pawns — White's pawns are mostly on DARK squares now, leaving the bishop's diagonals free. GOOD bishop.
+fen: 4k3/pp3ppp/3p4/2pPp3/2P1P3/3B4/PP3PPP/4K3 w - - 0 1
+caption: A light-squared bishop, with pawns on c4, d5 and e4, all light squares. Try to find it a good square. There isn't one.
 \`\`\`
-
-## The rule
-
-**Put your pawns on the OPPOSITE color of your remaining bishop.**
-- Dark-squared bishop? Pawns on light squares.
-- Light-squared bishop? Pawns on dark squares.
-
-## The bishop pair
 
 \`\`\`chess
 mode: interactive
-fen: r2qk2r/pppp1ppp/2n2n2/4p3/3PP3/3B1N2/PPP2PPP/RNBQK2R w KQkq - 0 1
-caption: White keeps BOTH bishops (c1 and d3) while Black has only knights. Working together, the pair covers squares of both colours — a lasting edge, especially as the position opens up.
+fen: 4k3/pp3ppp/3p4/2pPp3/2P1P3/8/PP1B1PPP/4K3 w - - 0 1
+caption: The same pawns with a dark-squared bishop. It can go to a5, g5 or h6, and nothing of its own is in the way.
 \`\`\`
 
-Before trading a bishop for a knight, ask: *"Will my remaining bishop be good or bad given the pawn structure to come?"*`,
+## Try it: trade the bad one
+
+You are Black. Your pawns on c5, d6 and e5 are on dark squares, and so is your bishop on e7. White's good bishop on e3 is on the same colour.
+
+\`\`\`chess
+mode: interactive
+flip: true
+fen: r2qnrk1/pp1nbppp/3p4/2pPp3/2P1P3/2NBB3/PP2QPPP/R4RK1 b - - 0 1
+solution: Bg5
+goal: Offer your bad bishop for White's good one
+hint: Which square puts the two bishops face to face?
+success: If White takes, your worst piece is gone, and so is White's best one.
+\`\`\`
+
+## A different case: bad but useful
+
+A bad bishop can still be a fine **defender**, because it protects the pawns it stands behind. And if it gets *outside* the pawn chain, it isn't bad at all. The name is a warning, not a verdict.
+
+## Two bishops
+
+\`\`\`chess
+mode: interactive
+fen: r2q1rk1/pp3ppp/2n2n2/8/8/3BB3/PP3PPP/R2Q1RK1 w - - 0 1
+caption: Together, two bishops cover both colours. On an open board like this one, they are usually a little better than two knights.
+\`\`\`
+
+## Where to put your pawns
+
+With one bishop left, put your pawns on the **other** colour. The bishop looks after one half of the squares and the pawns after the other half.
+
+\`\`\`quiz
+question: You have one bishop left, and it runs on light squares. Where do your pawns belong?
+option: On dark squares
+option: On light squares, so the bishop protects them
+option: It makes no difference
+answer: 1
+explain: On dark squares they stay out of the bishop's way and guard the squares it can't.
+\`\`\`
+`,
           order: 4,
           difficulty: 3,
           estimatedMinutes: 18,
@@ -2056,52 +2757,57 @@ Before trading a bishop for a knight, ask: *"Will my remaining bishop be good or
           slug: 'space-advantage',
           title: 'Space Advantage',
           description: 'Use advanced pawns to cramp your opponent and maneuver freely',
-          content: `# Space Advantage
+          content: `
+# Space Advantage
 
-**Space** = the rows behind your advanced pawns. More space = more room for your pieces to maneuver while the opponent stumbles over their own.
+Pawns that have gone forward give your pieces **room** behind them. The side with less room keeps bumping into itself.
 
-## See the space edge
-
-\`\`\`chess
-mode: interactive
-fen: r1bqkb1r/pp1n1ppp/2p1pn2/3pP3/2PP4/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 1
-caption: White's pawns on c4/d4/e5 grab the whole 4th and 5th ranks. White has SPACE; Black is cramped.
-\`\`\`
-
-## Two rules for the side with more space
-
-1. **Don't trade pieces** — trades relieve the cramped side
-2. **Switch wings fast** — your pieces move freely behind the lines, the opponent's pieces collide
+## Watch: space, and the answer to it
 
 \`\`\`chess
 mode: animate
-fen: r1bqkb1r/pp1n1ppp/2p1pn2/3pP3/2PP4/2N2N2/PP3PPP/R1BQKB1R w KQkq - 0 1
-moves: Bd3 Be7 O-O O-O h3 Re8 Re1
-autoplay: true
-caption: White calmly develops, refusing trades. Black's pieces have nowhere good to go.
+moves: e4 e6 d4 d5 e5 {White takes space. The pawn on e5 keeps Black's knight away from f6.} c5 {Black doesn't sit still, and attacks the base of the chain at once.} c3 {White supports it.} Nc6 Nf3 Qb6 {Black adds more pressure on d4.} a3 {White prepares b4, to take space on the other side too.}
+caption: The French Defence, Advance Variation. White has the room, Black has the target.
 \`\`\`
 
-## Counterplay for the cramped side
+## If you have more space
 
-- **Trade pieces** at every chance
-- **Strike the pawn chain** at its base (...c5 or ...f6) to challenge the space
+1. **Avoid trades.** Cramped pieces want to be exchanged.
+2. **Keep the pawns protected.** If they fall, so does the advantage.
+3. **Switch sides.** You can move your pieces across faster.
 
-## Your move — break free as Black
+## If you have less space
+
+1. **Trade pieces.** Each one makes the rest more comfortable.
+2. **Attack the pawns** that cramp you.
+
+## Try it: break out
+
+You are Black. You have already attacked the base of the chain. Now hit its front.
 
 \`\`\`chess
 mode: interactive
 flip: true
-fen: r1bqkb1r/pp1n1ppp/2p1pn2/3pP3/2PP4/2N2N2/PP3PPP/R1BQKB1R b KQkq - 0 1
-solution: c5
-goal: Strike the base of the pawn chain
-hint: Cramped? Hit White's chain at its base — advance your c-pawn.
-success: c5 — striking d4 at the base. Trades and open lines relieve the squeeze.
-caption: You're Black and cramped. Don't sit still — strike the base of White's pawn chain.
+fen: r1bqkb1r/pp1n1ppp/2n1p3/3pP3/3P4/3B4/PP1NNPPP/R1BQK2R b KQkq - 0 8
+solution: f6
+goal: Challenge the pawn that cramps you
+hint: The e5-pawn takes f6 and d6 away from you. Which pawn can attack it?
+success: White can't keep everything. If the e5-pawn is traded, your pieces can breathe.
 \`\`\`
 
-## The trap
+## A different case: too much
 
-Over-extend and your advanced pawns become **weaknesses** instead of strengths. Hold the space, but keep the pawns defensible.`,
+Advanced pawns need protecting. If you push so far that your pieces can't support them, they aren't space any more, they are targets. Before you push, count the attackers and defenders of the square.
+
+\`\`\`quiz
+question: You have more space, and your opponent offers to trade knights. What is usually best?
+option: Trade, because simple positions are easier
+option: Avoid the trade and keep your opponent cramped
+option: Trade only queens
+answer: 2
+explain: Your opponent has too many pieces for too little room. Trading solves that problem for them.
+\`\`\`
+`,
           order: 5,
           difficulty: 3,
           estimatedMinutes: 18,
@@ -2121,36 +2827,55 @@ Over-extend and your advanced pawns become **weaknesses** instead of strengths. 
           slug: 'zwischenzug',
           title: 'Zwischenzug (In-Between Move)',
           description: 'Insert a forcing move before the "obvious" recapture',
-          content: `# Zwischenzug — the In-Between Move
+          content: `
+# Zwischenzug: the In-Between Move
 
-German for *"in-between move"*. The opponent expects you to recapture. You don't. You make a **more forcing move first**.
+A German word for *in-between move*. Your opponent takes something and expects you to take back. You play something **more urgent first**, and take back afterwards.
 
-## See it in action
+## Watch: one from a real game
+
+White has just taken on d5 and expects 9...Qxd5 10.Nxd5, with an even game.
 
 \`\`\`chess
 mode: animate
-fen: r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 w kq - 0 1
-moves: Bxf7+ Kxf7
-caption: Imagine White just took on f7. You'd expect the king to recapture — yes. But sometimes you can squeeze in a CHECK first, win material, THEN take.
+flip: true
+fen: rnbqk2r/1p3ppp/p4b2/2PQ4/8/2N2N2/PP2PPPP/R3KB1R b KQkq - 0 9
+moves: Bxc3+! {Not the queen yet. This check also removes the knight that protects White's queen.} bxc3 {White has to answer the check.} Qxd5 {Now the queen is free.}
+caption: The same capture, one move later, is worth a whole queen.
 \`\`\`
 
-## The killer trick
+## Try it: before you take back
 
-Recaptures feel automatic. But a **check** or **mate threat** is more forcing — it jumps the queue. Slip one in and you collect extra material before the dust settles.
-
-## Try thinking like this
+White's knight has just landed on g6, and it can be taken. It can still be taken next move too.
 
 \`\`\`chess
 mode: interactive
-fen: 4k3/8/4r3/8/8/4R3/8/4K3 w - - 0 1
-caption: If you trade rooks (Rxe6 Rxe1 Kxe1), the position is equal. But always ask: "Before I recapture, do I have a CHECK or bigger threat?"
+flip: true
+fen: rn1qk2r/pp3ppp/3bp1N1/3p4/3Pn3/3BB3/PPP2PPP/RN1Q1RK1 b kq - 0 10
+line: Bxh2+ Kh1 hxg6
+goal: Find the move before the recapture
+hint: Which check makes the open h-file more dangerous for White?
+wrong: hxg6 | Natural, and fine. But there is a check first that makes it much stronger.
+success: Now the same capture opens the h-file straight onto White's king.
 \`\`\`
 
-## The one-question rule
+## A different case: they can do it too
 
-Before every recapture, ask yourself: ***"Do I have a check or a bigger threat first?"*** This single habit catches countless wins that lazy players miss.
+If your opponent can play an in-between move, so can your own calculation go wrong. When you plan "I take, they take", check whether **they** have a check first.
 
-The zwischenzug is one of the most **overlooked** resources in chess. Strong players see it; club players don't.`,
+## The habit
+
+Before every recapture, ask: *Do I have a check, or a bigger threat, first?*
+
+\`\`\`quiz
+question: What kind of move works best as an in-between move?
+option: A check, because it has to be answered at once
+option: A quiet developing move
+option: A move that protects the piece you are about to take back
+answer: 1
+explain: If your move can be ignored, your opponent uses the time to save the piece you were going to take. A check can't be ignored.
+\`\`\`
+`,
           order: 1,
           difficulty: 4,
           estimatedMinutes: 15,
@@ -2167,9 +2892,8 @@ The most **spectacular** tactic in chess. A rook and bishop combine to deliver a
 
 \`\`\`chess
 mode: animate
-fen: 7k/ppp3Rp/8/8/8/8/1B3PPP/6K1 w - - 0 1
-moves: Rxc7+ Kg8 Rg7+ Kh8 Rxb7+ Kg8 Rg7+ Kh8 Rxa7+ Kg8 Rg7+ Kh8
-autoplay: true
+fen: 5r1k/ppp3R1/8/8/8/8/1B3PPP/6K1 w - - 0 1
+moves: Rxc7+ {The rook leaves the diagonal, so the bishop gives check.} Kg8 {The only square. The rook on f8 blocks the other one.} Rg7+ {Back again, with check, protected by the bishop.} Kh8 Rxb7+ {The next pawn.} Kg8 Rg7+ Kh8 Rxa7+ {And the last one.} Kg8 Rg7+ Kh8
 caption: Every time the rook leaves g7, the bishop on b2 checks. The rook devours the 7th rank pawn by pawn. The king bounces helplessly.
 \`\`\`
 
@@ -2185,9 +2909,12 @@ The king is forced to bounce back-and-forth while you eat everything in reach.
 
 \`\`\`chess
 mode: interactive
-respond: true
-fen: 7k/ppp3Rp/8/8/8/8/1B3PPP/6K1 w - - 0 1
-caption: Your move: start the see-saw. Play Rxc7+ — the rook slides off the long diagonal, so the b2-bishop delivers a discovered check. The king bounces to g8; then Rg7+ drives it back. Keep cycling and devour the 7th rank! The board answers back.
+line: Rxc7+ Kg8 Rg7+ Kh8 Rxb7+ Kg8 Rg7+ Kh8 Rxa7+
+goal: Take all three pawns
+hint: Rook off the diagonal, rook back to g7, and again.
+success: Nine moves, and Black never had a choice.
+fen: 5r1k/ppp3R1/8/8/8/8/1B3PPP/6K1 w - - 0 1
+caption: Your move: start the see-saw. Play Rxc7+ — the rook slides off the long diagonal, so the b2-bishop delivers a discovered check. The king bounces to g8; then Rg7+ drives it back. Keep cycling and devour the 7th rank! Black's rook on f8 shuts in its own king.
 \`\`\`
 
 The most famous windmill: **Torre vs Lasker, Moscow 1925** — Torre's rook scythed through Black's pieces and won the queen at the end of the cycle. One of the most beautiful games ever played.`,
@@ -2199,38 +2926,51 @@ The most famous windmill: **Torre vs Lasker, Moscow 1925** — Torre's rook scyt
           slug: 'clearance-sacrifice',
           title: 'Clearance Sacrifice',
           description: 'Vacate a square or line — even by giving up material — to let another piece through',
-          content: `# Clearance Sacrifice
+          content: `
+# Clearance Sacrifice
 
-Sometimes the piece in your way is **your own**. A clearance sacrifice gives up material to vacate a key square, file, or diagonal so a bigger threat can land.
+Sometimes the piece in your way is **your own**. Move it with so much force that your opponent has no time to use the pause, even if you lose it.
 
-## Watch a line clearance
+## Watch: clearing a square and a file
+
+White wants the rook on h4, where the knight stands.
 
 \`\`\`chess
-mode: interactive
-fen: 6k1/5ppp/8/8/8/8/4RPPP/3R2K1 w - - 0 1
-caption: White wants Rd8+ but the rook on e2 isn't on the d-file. The IDEA: if a piece blocks your file, sacrifice it with a forcing move so your big threat lands.
+mode: animate
+fen: 3q1r1k/p3r1pp/1p1b1p2/2p5/3pR2N/1QPn2P1/PP1B1P1P/R5K1 w - - 0 22
+moves: Ng6+! {The knight leaves h4 with check.} hxg6 {Taking it also opens the h-file.} Rh4# {The square is free, and the file is open.}
+caption: White gave up a knight to get out of White's own way.
 \`\`\`
 
-## Two flavors
+## Try it: clear the file
 
-- **Line clearance** — open a rank/file/diagonal for a long-range piece
-- **Square clearance** — vacate a key square so a knight or piece can land there
-
-## The detective question
-
-When you spot a crushing move that's **almost** possible — blocked only by your own unit — ask: *"Can I shift my own piece out of the way **with tempo**?"* If the shifted piece makes its own threat, the opponent must answer it, and your real move lands next turn.
-
-## The deal
-
-A clearance sacrifice trades **material for time and access**. Only do it if the opened line wins more than you gave up. Calculate to the end.
-
-## Try the thought process
+White's rook would mate on d8, if only something weren't standing in front of it.
 
 \`\`\`chess
 mode: interactive
-fen: 3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1
-caption: Rooks face off on the d-file. If you could just clear your own d1-rook with check or a bigger threat, you'd own the file. That hunt for clearance is the tactic.
-\`\`\``,
+fen: 5rk1/5ppp/1r6/3Qp3/2B1P3/2q3P1/3R1PKP/8 w - - 0 28
+line: Qxf7+ Rxf7 Rd8#
+goal: Mate in two
+hint: Your queen blocks your rook. Where can it go with check?
+wrong: Qd8 | Right file, wrong piece. Black's rook just takes the queen.
+success: The rook was pulled off the back rank, and the d-file was cleared, in one move.
+\`\`\`
+
+## How to spot it
+
+1. Find the move you **wish** you could play.
+2. If one of your own pieces is in the way, list its **checks and captures**.
+3. If one of them must be answered, your wish comes true next move.
+
+\`\`\`quiz
+question: Your bishop blocks your own rook. Which bishop move is the best clearance?
+option: The one to the safest square
+option: The one with check, even if the bishop can be taken
+option: The one that protects the rook
+answer: 2
+explain: Without a threat, your opponent gets a free move to defend. The check keeps that from happening.
+\`\`\`
+`,
           order: 3,
           difficulty: 5,
           estimatedMinutes: 15,
@@ -2239,37 +2979,52 @@ caption: Rooks face off on the d-file. If you could just clear your own d1-rook 
           slug: 'interference',
           title: 'Interference',
           description: 'Cut the line between an enemy piece and what it defends',
-          content: `# Interference
+          content: `
+# Interference
 
-The rarest and most beautiful tactical idea: **plant your own piece between an enemy piece and what it defends** — cutting the line.
+Two enemy pieces protect each other along a line. **Put something on the line** and the protection is gone. Usually you can't place your own piece there safely, so you make your opponent do it.
 
-## The pattern
+## Watch: the king gets in the way
+
+White's queen on e3 has no time to waste: Black threatens mate. The rook on h2 is protected by the rook on h8, all the way down the h-file.
+
+\`\`\`chess
+mode: animate
+fen: 7r/p4pk1/1pp3p1/8/6q1/4Q3/PP1R1P1r/5KN1 w - - 0 39
+moves: Qe5+ {Check, and the queen also looks at h2.} f6 {Black blocks and attacks the queen.} Qc7+ {Check again, still looking at h2.} Kh6 {The king steps onto the h-file, right between its own rooks.} Qxh2+ {The rook on h8 no longer protects this one.}
+caption: Black's king cut the line between Black's rooks.
+\`\`\`
+
+## Try it: make them block
+
+Black's queen on d4 is protected by the rook on d8. A check changes that.
 
 \`\`\`chess
 mode: interactive
-fen: 3r2k1/8/8/8/8/8/3B4/3R2K1 w - - 0 1
-caption: White's d2-bishop and d1-rook face Black's d8-rook. The bishop interferes — if it could be sacrificed mid-file, the rook battery would have a clean shot.
+fen: 2brkb1r/pp2pppp/8/8/3q4/3B4/PPP2PPP/R2QR1K1 w k - 0 1
+line: Bb5+ Bd7 Qxd4
+goal: Win the queen
+hint: The bishop on d3 blocks your own queen. Move it with check, and see what Black can put in the way.
+success: Black's bishop landed between the rook and the queen. If the rook had blocked instead, it would have been pinned, with the same result.
 \`\`\`
 
-## Why nobody sees it
+This one is worth remembering. It happens in many openings when a queen takes a pawn on d4 too early.
 
-Captures and checks scream "look at me!". A **quiet interposition** on an empty square — often putting a piece *en prise* — looks insane until you see the point.
+## How to spot it
 
-## The Novotny — two defenses cut at once
+1. What **protects** the piece I want?
+2. Does it protect along a line, as a rook, bishop or queen does?
+3. Which check forces a piece, or the king, onto that line?
 
-Drop a piece on a square where **two** enemy line-pieces cross. Whichever one captures, it blocks the other. One sacrifice severs two defenses.
-
-## Hunt for it
-
-When stuck, ask: *"What is that enemy piece defending? Can I put something **on the line** to cut it off?"* The defender suddenly can't defend, and what it was guarding falls.
-
-\`\`\`chess
-mode: interactive
-fen: 6k1/3q4/8/3R4/8/3B4/8/6K1 w - - 0 1
-caption: Black's queen on d7 defends the d-file. If you could plant a piece between d3 and d7 with a threat, the queen couldn't recapture without losing.
+\`\`\`quiz
+question: Which defender can't be stopped by interference?
+option: A rook
+option: A bishop
+option: A knight
+answer: 3
+explain: A knight jumps, so there is no line to cut. Interference works only against rooks, bishops and queens.
 \`\`\`
-
-Interference is what separates calculation wizards from the rest. It's worth one whole rating class on its own.`,
+`,
           order: 4,
           difficulty: 5,
           estimatedMinutes: 15,
@@ -2278,42 +3033,57 @@ Interference is what separates calculation wizards from the rest. It's worth one
           slug: 'desperado',
           title: 'The Desperado',
           description: 'A doomed piece sells itself as dearly as possible',
-          content: `# The Desperado
+          content: `
+# The Desperado
 
-A piece that's **going to be lost anyway** — so it grabs as much material as it can on its way out. The chess version of "go down swinging."
+A piece that is **lost anyway** should take something with it.
 
-## Your move — cash in the doomed piece
+## Try it: sell the knight
+
+You are Black. A pawn forks your knights, so one of them will go. Or will it?
 
 \`\`\`chess
 mode: interactive
 flip: true
-fen: 4k3/8/8/2n1n3/3P4/5B2/8/4K3 b - - 0 1
-solution: Nxf3+
-goal: Desperado — sell the doomed knight dearly
-hint: One knight is lost to the d4-pawn anyway — grab the bishop with check first.
-success: Nxf3+ — the doomed knight takes the bishop with check. You lose a knight but win a bishop, not nothing.
-caption: You're Black: White's d4-pawn forks both knights, so one is lost no matter what. Don't just hand it over — desperado!
+fen: 4k3/pp3ppp/8/2n1n3/3P4/5B2/PP3PPP/4K3 b - - 0 1
+line: Nxf3+ gxf3 Ne6
+goal: Come out of the fork without losing a piece
+hint: One of the knights can take something, with check.
+wrong: Ncd3+ | Not bad: the knights now protect each other. But one of them can win something first.
+success: The doomed knight cost White a bishop, and the check gave you time to save the other one.
 \`\`\`
 
-## The mindset that wins games
+## A different case: the rook that wants to be taken
 
-When you realize a piece is lost, **don't sigh and give it up**. Ask:
-- *Can it capture something on the way out?*
-- *Can it force a favorable trade?*
-- *Can it block a critical square long enough for help to arrive?*
-
-## A defensive desperado
+You are Black and a queen behind. But look at your king: it has **no legal move**. If your rook disappeared, it would be stalemate.
 
 \`\`\`chess
 mode: interactive
 respond: true
-fen: 6k1/8/8/8/8/7q/8/Q5K1 w - - 0 1
-caption: You're losing — but the Black king is exposed. Hurl your doomed queen at it: start with Qa8+ and keep checking. If the king can never escape, it's perpetual check — a draw snatched from a lost game. The board answers back.
+flip: true
+target: hold 10
+fen: 7k/5Q2/8/8/8/6K1/8/r7 b - - 0 1
+hint: Give check next to the king, every move.
+caption: Keep checking with the rook, right in the king's face. If White takes it, the game is a draw. Players call it the mad rook.
 \`\`\`
 
-## The lesson
+## The habit
 
-**No piece should die for free.** Squeeze every last bit of value out of a doomed unit — a captured pawn, a tempo, a draw by repetition. That's the desperado.`,
+When you see that a piece is lost, stop and ask:
+
+- What is the **most** it can take?
+- Can it take it **with check**?
+- If it disappears, am I **stalemated**?
+
+\`\`\`quiz
+question: Your bishop is trapped and will be lost. It can take a pawn now. Should it?
+option: No, it is better to keep the bishop as long as possible
+option: Yes, a pawn is better than nothing, unless something bigger is available
+option: Only if the pawn is passed
+answer: 2
+explain: A lost piece costs the same either way. Take the best price you can get.
+\`\`\`
+`,
           order: 5,
           difficulty: 4,
           estimatedMinutes: 15,
@@ -2372,7 +3142,28 @@ success: exd5 — a 1-point pawn wins a 9-point queen. Always check what's hangi
 caption: Your move: the humble e4-pawn can snap off the queen! Win 9 points for free.
 \`\`\`
 
-Counting material is the first habit of every strong player. Do it every move.`,
+## A different case: count the whole exchange
+
+Black's pawn on d5 is attacked twice and protected twice. Should you take it?
+
+\`\`\`chess
+mode: animate
+fen: 3r2k1/pp3ppp/2n1p3/3p4/8/2N5/PP3PPP/3R2K1 w - - 0 1
+moves: Nxd5? {A pawn for free?} exd5 {No. A knight for a pawn.} Rxd5 Rxd5 {And now the rook as well.}
+caption: Count the attackers, count the defenders, and look at which piece has to go first.
+\`\`\`
+
+Counting material is the first habit of every strong player. Do it every move.
+
+\`\`\`quiz
+question: You are a rook ahead. Your opponent offers to trade queens. What is usually best?
+option: Refuse, to keep attacking chances
+option: Accept, because your extra rook matters more on an empty board
+option: Offer a draw
+answer: 2
+explain: When you are ahead, trades bring the win closer. When you are behind, avoid them.
+\`\`\`
+`,
           order: 1,
           difficulty: 1,
           estimatedMinutes: 12,
@@ -2381,42 +3172,56 @@ Counting material is the first habit of every strong player. Do it every move.`,
           slug: 'prophylaxis',
           title: 'Prophylaxis',
           description: "Stop your opponent's plan before you push your own",
-          content: `# Prophylaxis
+          content: `
+# Prophylaxis
 
-The most underrated skill in chess: **prevent your opponent's idea** before you chase your own. Named by Aron Nimzowitsch.
+A long word for a simple habit: **before you play your own idea, look at your opponent's**.
 
-## The key question
+## The question
 
-Before every move, ask: ***"What does my opponent want to do?"*** Then stop it.
+*If it were their move now, what would they play?* If the answer is annoying, consider stopping it.
+
+## Try it: keep a piece out
+
+White wants a quiet game with the bishop on c4 and the knight on f3. Black would like to pin that knight.
 
 \`\`\`chess
 mode: interactive
-fen: r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1
+fen: r1bqk2r/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQK2R w KQkq - 0 6
 solution: h3
-goal: Prevent Black's ...Bg4 and ...Ng4
-hint: A quiet rook-pawn nudge takes the g4 square away for good.
-success: h3 — prophylaxis. You stop Black's ideas before pursuing your own.
-caption: Your move: don't just develop — prevent. Black would love ...Bg4 or ...Ng4. Play the quiet prophylactic move that takes g4 away.
+goal: Stop ...Bg4 before it happens
+hint: Take the g4-square away with a pawn.
+success: No pin, and ...Ng4 is gone too. Your knight stays free.
 \`\`\`
 
-## A famous prophylactic move
+## Try it: protect your best piece
+
+White's bishop on d3 aims at Black's king. Black would like to attack it with a knight.
 
 \`\`\`chess
-mode: animate
-fen: r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 0 1
-moves: h3
-caption: There it is again — that quiet h3 permanently stops ...Bg4 and ...Ng4. A "nothing" move that quietly wins. Small, quiet, strong.
+mode: interactive
+fen: r2q1rk1/pp2bppp/2n1bn2/3p4/3P4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 0 1
+solution: a3
+goal: Stop ...Nb4
+hint: Which small pawn move guards b4?
+success: The bishop stays on its best diagonal, for the price of one small move.
 \`\`\`
 
-## How to play prophylactically
+## A different case: when not to
 
-1. Spot the opponent's **most natural plan**
-2. Ask if **one quiet move** can prevent it
-3. Make that move — *then* pursue your own ideas
+You can't stop everything. If your opponent's idea isn't dangerous, or your own is faster, go ahead. A position full of little pawn moves goes nowhere.
 
-## Why it wins
+Ask two things: *How much does it hurt if I let it happen? What does it cost me to stop it?*
 
-Most players think only about their own attack. The prophylactic player sees both sides of the board — and slowly suffocates the opponent's counterplay. It's how Karpov and Petrosian crushed the world.`,
+\`\`\`quiz
+question: You can see your opponent's plan, but your own attack mates two moves earlier. What do you do?
+option: Stop their plan first, to be safe
+option: Continue the attack
+option: Offer a draw
+answer: 2
+explain: Prophylaxis is about the threats that matter. A plan that comes too late doesn't.
+\`\`\`
+`,
           order: 2,
           difficulty: 4,
           estimatedMinutes: 15,
@@ -2425,40 +3230,50 @@ Most players think only about their own attack. The prophylactic player sees bot
           slug: 'two-weaknesses',
           title: 'The Principle of Two Weaknesses',
           description: 'One weakness rarely loses — two usually do',
-          content: `# The Principle of Two Weaknesses
+          content: `
+# The Principle of Two Weaknesses
 
-A single weakness can often be defended. **Two weaknesses** on opposite sides of the board stretch the defender until something snaps.
+One weakness can usually be defended. **Two**, far apart, can't, because the defender can't be in two places at once.
 
-## Why one isn't enough
+## Watch: a passed pawn and a king
+
+Both sides have three pawns on the right, and White has one more on the left. That pawn is Black's first problem. The pawns on the right are the second.
+
+\`\`\`chess
+mode: animate
+fen: 8/5p2/4k1p1/7p/P3K2P/6P1/5P2/8 w - - 0 1
+moves: a5 {The pawn runs. The black king has to go after it.} Kd6 a6 Kc6 Ke5 {White doesn't defend it. The other side is where the game is won.} Kb6 Kf6 Kxa6 {Black has solved the first problem...} Kxf7 {...and is far too far away for the second.} Kb5 Kxg6 Kc4 Kxh5 {White will have a new queen soon.}
+caption: The a-pawn was never meant to queen. It was meant to be chased.
+\`\`\`
+
+## Now you
 
 \`\`\`chess
 mode: interactive
-fen: 6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1
-caption: If Black has just ONE weak pawn, the defender plants a piece on it and holds. You need a SECOND target to win.
+respond: true
+target: promote
+fen: 8/5p2/4k1p1/7p/P3K2P/6P1/5P2/8 w - - 0 1
+hint: Push the a-pawn until the king goes after it, then walk your king to the other pawns.
+caption: Use the a-pawn as bait, then win on the other side.
 \`\`\`
 
-## Your move — hit the second weakness
+## How to use it
 
-\`\`\`chess
-mode: interactive
-fen: 6k1/p4ppp/8/8/8/8/5PPP/R5K1 w - - 0 1
-solution: Rxa7
-goal: Attack the second weakness
-hint: Grab the weak a-pawn and land on the 7th rank, near the king.
-success: Rxa7 — you win the pawn AND your rook hits the 7th rank. Two weaknesses, one move.
-caption: Your move: Black has TWO problems — a weak a7-pawn and a draughty king. Snatch the pawn and land on the 7th rank.
+1. **Tie them down** to one weakness, like a pawn that needs guarding.
+2. **Open a second front** as far away as you can.
+3. **Switch** between them. Your pieces have open lines; theirs are stuck behind their pawns.
+
+You don't need to hurry. The defender has to be right on both sides, every move.
+
+\`\`\`quiz
+question: Your opponent's rook is stuck guarding a weak a-pawn. What is a good plan?
+option: Attack the a-pawn with everything you have
+option: Create a second target on the kingside
+option: Trade rooks at once, whatever it costs
+answer: 2
+explain: One weakness is already holding one defender. A second one, far away, needs a defender that isn't there.
 \`\`\`
-
-## The winning method
-
-1. Create or fix a **first weakness** (a weak pawn, a draughty king)
-2. Tie an enemy piece down to defending it
-3. Open a **second front** elsewhere
-4. The overloaded defender collapses
-
-## The big idea
-
-Strong players don't just pile up on one target. They **provoke a second weakness**, then bounce the attack between the two until the defense cracks. It's the deepest winning method in chess strategy.`,
+`,
           order: 3,
           difficulty: 4,
           estimatedMinutes: 15,
@@ -2467,42 +3282,60 @@ Strong players don't just pile up on one target. They **provoke a second weaknes
           slug: 'improve-your-worst-piece',
           title: 'Improve Your Worst Piece',
           description: "The simplest plan when you don't know what to do",
-          content: `# Improve Your Worst Piece
+          content: `
+# Improve Your Worst Piece
 
-Stuck for a plan? Here's the most practical advice in all of chess: **find your worst-placed piece and make it better.**
+No tactics, no obvious plan? Then ask: **which of my pieces is doing the least?** Make that one better.
 
-## Spot the sad piece
+## Try it: the sleeping bishop
 
 \`\`\`chess
 mode: interactive
 fen: r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1
 solution: Bg5
-goal: Activate your worst piece
-hint: The c1-bishop is asleep — develop it to an active square that pins a knight.
-success: Bg5 — the sleepy bishop springs to life, pinning the f6-knight. Worst piece, improved.
-caption: Your move: your worst piece is the sleepy c1-bishop. Give it a job on an active square.
+goal: Give your least active piece a job
+hint: One of your minor pieces has not moved yet. Where would it annoy Black?
+success: From doing nothing to pinning the knight on f6.
 \`\`\`
 
-## Reroute it to a better home
+## Try it: the sleeping rook
+
+\`\`\`chess
+mode: interactive
+fen: 3r2k1/pp3ppp/2n5/8/8/2N5/PP3PPP/R5K1 w - - 0 1
+solution: Rd1
+goal: Give your least active piece a job
+hint: Black owns the open file. Your rook is asleep in the corner.
+wrong: Re1 | An open file too, but Black's rook would then come in on d2.
+success: Your rook challenges Black's best piece.
+\`\`\`
+
+## Watch: a knight that takes the long way
+
+Sometimes the good square is three moves away. In the Ruy Lopez, White's knight goes from b1 all the way to g3.
 
 \`\`\`chess
 mode: animate
-fen: r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 1
-moves: Bg5
-caption: There's the plan played out — Bg5 turns the sleepy bishop into an active pinner of the f6-knight. Your worst piece just became useful.
+fen: r1bq1rk1/2pnbppp/p2p1n2/1p2p3/3PP3/1BP2N1P/PP3PP1/RNBQR1K1 w - - 1 11
+moves: Nbd2 {Developed, but it blocks the bishop on c1. This is only a stop on the way.} Bb7 Bc2 {Protects e4, so the knight is free to move on.} Re8 Nf1 {It looks like a step back.} Bf8 Ng3 {Its real home. It protects e4 and looks at f5.}
+caption: Three moves for one knight. It is worth it when the centre is stable and nothing urgent is happening.
 \`\`\`
 
 ## The method
 
-1. Look at **all your pieces**, one by one
-2. Find the one with the **fewest good squares** or no purpose
-3. Find it a better home — even if it takes two or three moves
+1. Go through your pieces one by one.
+2. Find the one with the fewest useful squares.
+3. Ask where it **would** be good, then find a route.
 
-## Why it works
-
-A position is only as strong as its **weakest piece**. When every piece is active, threats appear by themselves. When you have no plan, this rule always gives you one.
-
-*"Sit on your hands and find your worst piece"* — the timeless coaching advice.`,
+\`\`\`quiz
+question: When is a slow, three-move knight journey a bad idea?
+option: When the centre is closed
+option: When there are open lines and your opponent has threats
+option: When your other pieces are already good
+answer: 2
+explain: Long routes cost time. In an open position with threats in the air, you don't have it.
+\`\`\`
+`,
           order: 4,
           difficulty: 3,
           estimatedMinutes: 12,
@@ -2541,10 +3374,13 @@ caption: 1.e4 e5  2.Nf3 Nc6  3.Bc4 — the Italian. White's bishop already eyes 
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 4 4
-caption: You're Black. Meet the Italian calmly — play Bc5, the Giuoco Piano: mirror White's bishop and eye f2 while you develop. The board answers back.
+solution: Bc5 Nf6
+goal: You are Black. Develop a piece
+hint: There are two good answers. Both bring out a kingside piece.
+wrong: h6 | It stops Ng5, but it costs a move. Develop first.
+success: 3...Bc5 is the calm Giuoco Piano, 3...Nf6 the sharper Two Knights. Both are good.
 \`\`\`
 
 ## Three flavors
@@ -2560,12 +3396,25 @@ caption: You're Black. Meet the Italian calmly — play Bc5, the Giuoco Piano: m
 \`\`\`chess
 mode: animate
 fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-moves: e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4
-autoplay: true
+moves: e4 e5 Nf3 Nc6 Bc4 Bc5 {The bishops mirror each other.} c3 {A quiet move with a plan: d4 next.} Nf6 {Black attacks e4 at once.} d4 {White takes the centre with a gain of time on the bishop.}
 caption: The Giuoco Piano main line — calm development, then White breaks with d4 to claim the center.
 \`\`\`
 
-**Italian rule of thumb:** any move that doesn't develop or attack f7 is a missed chance.`,
+**Rule of thumb:** develop quickly, castle, then break with d4.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/italian-game) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: What does the bishop on c4 look at?
+option: The f7-pawn
+option: The h7-pawn
+option: The b7-pawn
+answer: 1
+explain: Only the king guards f7 at the start, which is why so many Italian tricks happen there.
+\`\`\`
+`,
           order: 1,
           difficulty: 3,
           estimatedMinutes: 25,
@@ -2592,10 +3441,12 @@ caption: The bishop pressures the c6-knight (which defends e5). White finishes d
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3
-caption: You're Black. The most popular reply is the Morphy Defence — play a6 to question the bishop at once. (White must choose: retreat with Ba4, or trade with Bxc6.) The board answers back.
+solution: a6 Nf6
+goal: You are Black. Choose a main reply
+hint: Ask the bishop a question, or attack e4.
+success: 3...a6 makes the bishop decide. 3...Nf6 is the solid Berlin Defence.
 \`\`\`
 
 ## The three main responses for Black
@@ -2606,7 +3457,21 @@ caption: You're Black. The most popular reply is the Morphy Defence — play a6 
 
 ## Why play it as White?
 
-Slow, strategic, **rich middlegames**. The Ruy Lopez doesn't give knockouts — it gives you a tiny edge that grows for 40 moves. The world champion's choice.`,
+Slow, strategic, **rich middlegames**. The Ruy Lopez doesn't give knockouts — it gives you a tiny edge that grows for 40 moves. The world champion's choice.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/ruy-lopez) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: Why does White put the bishop on b5?
+option: To give check
+option: To put pressure on the knight that protects e5
+option: To trade queens
+answer: 2
+explain: The knight on c6 guards e5. Pressure on the guard is pressure on the pawn.
+\`\`\`
+`,
           order: 2,
           difficulty: 4,
           estimatedMinutes: 25,
@@ -2633,10 +3498,15 @@ caption: Black trades a flank pawn (c5) for a center pawn (d4). Half-open c-file
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5
-caption: You're Black. Play the world champions' favourite — a6, the Najdorf: a tiny, flexible move that grabs the b5-square and prepares ...e5 or ...e6. The board answers back.
+solution: a6
+goal: You are Black. Play the Najdorf
+hint: A small pawn move that keeps White's pieces out of b5.
+wrong: g6 | That is the Dragon, also a good Sicilian. The Najdorf move is even smaller.
+wrong: Nc6 | That is the Classical, also a good Sicilian. The Najdorf move is even smaller.
+wrong: e6 | That is the Scheveningen, also a good Sicilian. The Najdorf move is even smaller.
+success: It looks slow, but it takes b5 away from White and prepares ...e5 and ...b5.
 \`\`\`
 
 ## Pick your flavor
@@ -2650,7 +3520,21 @@ caption: You're Black. Play the world champions' favourite — a6, the Najdorf: 
 
 ## Why Sicilian players love it
 
-Asymmetry = imbalance = winning chances. If you want to play 1...e5 and slowly draw, choose a different defense. If you want to **fight**, this is your weapon.`,
+Asymmetry = imbalance = winning chances. If you want to play 1...e5 and slowly draw, choose a different defense. If you want to **fight**, this is your weapon.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/sicilian-defense) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: What does Black get for trading the c-pawn for White's d-pawn?
+option: An extra pawn
+option: A half-open c-file and more centre pawns
+option: A safer king
+answer: 2
+explain: Black keeps both centre pawns, and a rook on c8 will have a file to work on.
+\`\`\`
+`,
           order: 3,
           difficulty: 4,
           estimatedMinutes: 25,
@@ -2699,7 +3583,21 @@ caption: ...e6 supports d5 and Black develops solidly. The QGD has been a champi
 - **Slav** (2...c6) — defends d5 AND keeps the c8-bishop free
 - **Accepted** (2...dxc4) — grabs the pawn, gives up center
 
-A timeless, deeply strategic opening.`,
+A timeless, deeply strategic opening.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/queens-gambit) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: If Black takes on c4 and tries to keep the pawn, what usually happens?
+option: White wins it back and gets a good centre
+option: Black stays a pawn ahead
+option: The game is a draw
+answer: 1
+explain: White plays e3 or e4 and takes on c4 with the bishop. Holding on with ...b5 weakens Black's queenside.
+\`\`\`
+`,
           order: 4,
           difficulty: 4,
           estimatedMinutes: 25,
@@ -2726,19 +3624,21 @@ caption: 1.e4 e6  2.d4 d5 — Black challenges the center immediately. White's e
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3
-caption: You're Black in the Advance French. White has grabbed space with e5 — now blow up the base of its chain: play c5, hitting d4. This break defines French strategy (and it helps free your hemmed-in c8-bishop). The board answers back.
+solution: c5
+goal: You are Black. Attack White's centre
+hint: Hit the base of the chain, the pawn on d4.
+success: This break is the heart of the French. Black gives White space and then attacks what holds it up.
 \`\`\`
 
 ## The signature break — ...c5
 
 \`\`\`chess
 mode: animate
-fen: rnbqkb1r/ppp2ppp/4pn2/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3
-moves: dxe4 Nxe4 c5
-caption: ...c5 strikes White's d4 — the pawn break that defines French strategy.
+moves: e4 e6 d4 d5 e5 {White gains space and shuts in the bishop on c8.} c5 {The base of the chain comes under attack.} c3 {White wants to keep a pawn on d4.} Nc6 {A second attacker.} Nf3 Qb6 {A third, and the b2-pawn is attacked too.}
+flip: true
+caption: Everything Black does in the next ten moves is aimed at d4.
 \`\`\`
 
 ## Pick a flavor
@@ -2750,7 +3650,21 @@ caption: ...c5 strikes White's d4 — the pawn break that defines French strateg
 | **Tarrasch** | 3.Nd2 | Flexible, low-risk |
 | **Exchange** | 3.exd5 | Symmetric, dull |
 
-The French isn't flashy — but it scores. Karpov made a career of it.`,
+The French isn't flashy — but it scores. Karpov made a career of it.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/french-defense) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: Which black piece usually has the hardest time in the French?
+option: The bishop on c8
+option: The knight on g8
+option: The queen
+answer: 1
+explain: The pawn on e6 stands in its way. Many French plans are about solving that.
+\`\`\`
+`,
           order: 5,
           difficulty: 4,
           estimatedMinutes: 25,
@@ -2777,10 +3691,13 @@ caption: The Classical Caro-Kann: ...Bf5 frees the c8-bishop BEFORE locking it i
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4
-caption: You're Black. Here's the Caro-Kann's whole point: play Bf5, developing your light-squared bishop to an active square BEFORE ...e6 would lock it in. That freedom is the edge over the French. The board answers back.
+solution: Bf5
+goal: You are Black. Free your bishop
+hint: It attacks the knight on e4, and it has to go out before ...e6.
+wrong: e6 | Solid, but it locks the bishop in. That was the thing to avoid.
+success: The bishop is outside the pawns. In the French it would still be on c8.
 \`\`\`
 
 ## Why positional players love it
@@ -2796,7 +3713,21 @@ caption: You're Black. Here's the Caro-Kann's whole point: play Bf5, developing 
 - **Advance** (3.e5) — space-grabbing; Black plays ...Bf5 and prepares ...c5 or ...e6
 - **Panov-Botvinnik** (3.exd5 cxd5 4.c4) — sharp, isolated-pawn middlegames
 
-A workhorse defense. If you want positions where you grind for a win in the endgame, this is your tool.`,
+A workhorse defense. If you want positions where you grind for a win in the endgame, this is your tool.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/caro-kann) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: What is the main difference from the French?
+option: Black attacks e4 with a knight
+option: The bishop on c8 can come out
+option: Black castles queenside
+answer: 2
+explain: With ...c6 instead of ...e6, the diagonal of the bishop stays open.
+\`\`\`
+`,
           order: 6,
           difficulty: 4,
           estimatedMinutes: 25,
@@ -2823,9 +3754,11 @@ caption: White plays a Sicilian setup with an extra tempo. Fianchetto on g3, the
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: r1bqkb1r/pppp1ppp/2n2n2/4p3/2P5/2N3P1/PP1PPP1P/R1BQKBNR w KQkq - 0 4
-caption: Your move: g3 is played — now finish the English's calling card with Bg2, aiming the bishop down the long h1-a8 diagonal toward Black's queenside. The board answers back.
+solution: Bg2
+goal: Finish the fianchetto
+hint: The g3-pawn made room for a piece.
+success: The bishop looks all the way down the long diagonal, through d5 to b7.
 \`\`\`
 
 ## Why play the English
@@ -2843,7 +3776,17 @@ caption: Your move: g3 is played — now finish the English's calling card with 
 | 1...Nf6 | King's Indian setups |
 | 1...e6 | Transposes to Queen's Gambit lines |
 
-The English is the **chameleon** of openings. Botvinnik and Kasparov played it for a reason.`,
+The English is the **chameleon** of openings. Botvinnik and Kasparov played it for a reason.
+
+\`\`\`quiz
+question: The pawn on c4 fights for which centre square?
+option: d5
+option: e4
+option: f5
+answer: 1
+explain: It controls d5 from the side, without putting a pawn in the centre yet.
+\`\`\`
+`,
           order: 7,
           difficulty: 4,
           estimatedMinutes: 22,
@@ -2870,16 +3813,19 @@ caption: The whole London System unfolds: Bf4, e3, Bd3, c3, Nbd2. Memorize the p
 
 \`\`\`chess
 mode: interactive
-respond: true
 fen: rnbqkbnr/ppp1pppp/8/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 0 3
-caption: Your move: the London's #1 rule — get the dark-squared bishop OUT with Bf4 BEFORE playing e3, or it gets trapped behind its own pawns. Play Bf4. The board answers back.
+solution: Bf4
+goal: Play the London move
+hint: Which piece has to come out before you play e3?
+wrong: e3 | Playable, but the bishop on c1 is now shut in. In the London it goes first.
+success: The bishop is outside the pawn chain. Now e3 is safe to play.
 \`\`\`
 
 ## The middlegame plan
 
 \`\`\`chess
 mode: animate
-fen: r1bq1rk1/pp3ppp/2nbpn2/3p4/3P4/2PBPN2/PP1N1PPP/R2Q1RK1 w - - 0 8
+fen: r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2Q1RK1 w - - 5 9
 moves: Ne5
 caption: Once developed, the standard plan: Ne5 lands a knight in the center, often followed by f4 and a kingside attack.
 \`\`\`
@@ -2890,7 +3836,21 @@ caption: Once developed, the standard plan: Ne5 lands a knight in the center, of
 - **Solid** — hard for Black to crack
 - **Plays itself** — once you know the moves, low memory load
 
-Watch out for: ...c5 and ...Qb6 (hitting b2 and d4) — Black's standard counter. Otherwise, you're cruising.`,
+Watch out for: ...c5 and ...Qb6 (hitting b2 and d4) — Black's standard counter. Otherwise, you're cruising.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/london-system) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: When does the bishop go to f4?
+option: After e3
+option: Before e3
+option: Only after castling
+answer: 2
+explain: After e3 the bishop is shut in behind its own pawn.
+\`\`\`
+`,
           order: 8,
           difficulty: 3,
           estimatedMinutes: 22,
@@ -2917,10 +3877,12 @@ caption: Black fianchettoes the dark-squared bishop, castles, and prepares to fi
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
-fen: rnbqk2r/ppp1ppbp/3p1np1/8/2PPP3/2N5/PP3PPP/R1BQKBNR b KQ - 1 5
-caption: You're Black. Your g7-bishop already rakes the long diagonal — now challenge the big centre: play e5, striking d4. This break starts the great kingside-vs-queenside race the King's Indian is famous for. The board answers back.
+fen: rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R b KQ - 3 6
+solution: e5
+goal: You are Black. Challenge the centre
+hint: Attack d4 with a pawn, and open the way for your g7-bishop.
+success: If White closes the centre with d5, the race begins: White on the queenside, Black against the king.
 \`\`\`
 
 ## The classic race
@@ -2935,7 +3897,21 @@ caption: After ...e5, the center locks. Black starts ...f5-f4-g5-g4 storming the
 
 ## The big bet
 
-The KID is a **bet that you'll attack the king faster than the opponent attacks your queen**. Win the race, win the game. The favorite opening of Fischer and Kasparov.`,
+The KID is a **bet that you'll attack the king faster than the opponent attacks your queen**. Win the race, win the game. The favorite opening of Fischer and Kasparov.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/kings-indian-defense) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: In the main line the centre is closed. Where does Black usually attack?
+option: On the kingside
+option: On the queenside
+option: In the centre
+answer: 1
+explain: Black's pawns point that way, and ...f5 starts the attack. White plays on the other side.
+\`\`\`
+`,
           order: 9,
           difficulty: 4,
           estimatedMinutes: 25,
@@ -2962,10 +3938,12 @@ caption: 1...d5! After exd5 Qxd5, the queen retreats to a5 and Black gets a soun
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
 fen: rnb1kbnr/ppp1pppp/8/q7/3P4/2N5/PPP2PPP/R1BQKBNR b KQkq - 2 4
-caption: You're Black. Unlike the French, your light-squared bishop is free — so use it! Play Bf5, developing actively to an open diagonal. The board answers back.
+solution: Nf6 c6 Bf5
+goal: You are Black. Make a useful developing move
+hint: Bring out a kingside piece, free your bishop, or give your queen a way back.
+success: All three are good: ...Nf6 develops, ...c6 gives the queen a retreat, and ...Bf5 frees the bishop.
 \`\`\`
 
 ## Two flavors
@@ -2985,7 +3963,21 @@ caption: The 2...Nf6 gambit — Black delays the recapture for faster developmen
 
 ## Who should play it?
 
-Players who want a **reliable defense without memorizing 30 moves**. The Scandinavian rewards understanding over preparation.`,
+Players who want a **reliable defense without memorizing 30 moves**. The Scandinavian rewards understanding over preparation.
+
+## Learn it by heart
+
+Watching a line is not the same as remembering it. In the [opening trainer](/openings/scandinavian-defense) you play the main lines move by move, first with help and then from memory.
+
+\`\`\`quiz
+question: What does Black pay for the simple play in the Scandinavian?
+option: A pawn
+option: Some time, because the queen is attacked
+option: The right to castle
+answer: 2
+explain: After 3.Nc3 the queen has to move again. In return the position is easy to understand.
+\`\`\`
+`,
           order: 10,
           difficulty: 3,
           estimatedMinutes: 22,
@@ -3003,7 +3995,7 @@ The deepest strategic battle in opening theory: **bishop pair vs damaged pawns**
 \`\`\`chess
 mode: animate
 fen: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1
-moves: d4 Nf6 c4 e6 Nc3 Bb4
+moves: d4 Nf6 c4 e6 Nc3 {White wants to play e4 next.} Bb4 {The knight is pinned, so e4 would lose a pawn.}
 autoplay: true
 caption: 3...Bb4 — the Nimzo. Pinning the knight, ready to trade it for the bishop and damage White's structure.
 \`\`\`
@@ -3012,10 +4004,14 @@ caption: 3...Bb4 — the Nimzo. Pinning the knight, ready to trade it for the bi
 
 \`\`\`chess
 mode: interactive
-respond: true
 flip: true
-fen: rnbqk2r/pppp1ppp/4pn2/8/2PP4/2P5/P3PPPP/R1BQKBNR b KQkq - 0 4
-caption: You're Black. You've traded ...Bxc3, saddling White with doubled c-pawns — the bishop pair was the price. Now clamp down: play c5, fixing and blockading those pawns while you develop. The board answers back.
+fen: rnbqk2r/pppp1ppp/4pn2/8/2PP4/P1P5/4PPPP/R1BQKBNR b KQkq - 0 5
+solution: c5
+goal: You are Black. Fix White's doubled pawns where they are
+hint: Stop the pawn on c4 from ever moving forward.
+wrong: O-O | A good move too. But look for the one that uses the doubled pawns.
+wrong: d5 | Playable, but it lets White trade a doubled pawn.
+success: The front c-pawn can't advance any more, and it is hard to protect.
 \`\`\`
 
 ## Why champions love it
@@ -3035,7 +4031,17 @@ autoplay: true
 caption: Black castles, strikes with ...d5 and ...c5. A model Nimzo middlegame.
 \`\`\`
 
-If you ever wondered how Karpov, Petrosian, and Kasparov built winning systems against 1.d4 — it usually started here.`,
+If you ever wondered how Karpov, Petrosian, and Kasparov built winning systems against 1.d4 — it usually started here.
+
+\`\`\`quiz
+question: What does Black often give up in the Nimzo?
+option: A pawn
+option: A bishop for a knight
+option: The right to castle
+answer: 2
+explain: In return White gets doubled c-pawns, and Black plays against them.
+\`\`\`
+`,
           order: 11,
           difficulty: 4,
           estimatedMinutes: 25,
@@ -3054,43 +4060,74 @@ If you ever wondered how Karpov, Petrosian, and Kasparov built winning systems a
           slug: 'greek-gift',
           title: 'The Greek Gift Sacrifice',
           description: 'The classic Bxh7+ bishop sacrifice against a castled king',
-          content: `# The Greek Gift Sacrifice
+          content: `
+# The Greek Gift Sacrifice
 
-The most famous attacking pattern in chess: **Bxh7+!** — a bishop sacrifice that rips open the castled king.
+**Bxh7+** gives up a bishop to drag the king out. It is the most famous attack against a castled king, and it works only if the details are right.
 
-## Watch the gift unwrap
+## Watch: how it works
+
+This comes from the French Defence, after 6...O-O?
 
 \`\`\`chess
 mode: animate
-fen: r1bq1rk1/ppp2ppp/2n2n2/3p4/3P4/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1
-moves: Bxh7+ Kxh7 Ng5+ Kg8 Qh5
-autoplay: true
-caption: Bxh7+! drags the king out. Ng5+ leaps in. Qh5 threatens unstoppable Qh7 mate.
+fen: rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 6 7
+moves: Bxh7+! {Black's knight went to d7, so nothing guards h7 except the king.} Kxh7 Ng5+ {The knight comes with check. The bishop on c1 protects it.} Kg8 {Back home, into a mating attack. The braver Kg6 is met by Qg4.} Qh5 {Threatens mate on h7.} Re8 {Making room for the king. Giving up the queen on g5 lasts longer, but that is lost too.} Qxf7+ {Taking f7 first closes that door.} Kh8 Qh5+ Kg8 Qh7+ Kf8 Qh8+ Ke7 Qxg7# {The e5-pawn and the knight cover the last squares.}
+caption: Bishop, knight, queen. The e5-pawn keeps defenders away from f6.
 \`\`\`
 
-## Your move — play the sacrifice
+## Try it: start the attack
 
 \`\`\`chess
 mode: interactive
-fen: r1bq1rk1/ppp2ppp/2n2n2/3p4/3P4/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1
-solution: Bxh7+
-goal: Play the Greek Gift sacrifice
-hint: The checklist is complete — sacrifice the bishop on h7 with check.
-success: Bxh7+! The king must take, then Ng5+ and Qh5 crash through. The classic Greek Gift.
-caption: The checklist is complete — bishop aimed at h7, knight ready for g5, queen with a route to h5. Play the sacrifice.
+fen: rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 6 7
+line: Bxh7+ Kxh7 Ng5+ Kg8 Qh5
+goal: Play the first three moves of the attack
+hint: Bishop, then knight, then queen.
+success: Black has no good way to cover h7. The order matters: every move but the last is a check.
 \`\`\`
 
-## When NOT to play it
+## Try it: finish it
 
-- Black has a **knight on f6** (it covers h5 and h7 — the attack stalls)
-- The king can safely run to **g6** with shelter
-- You can't deliver enough force to mate or win major material
+Black tried to run. Don't let the king out.
 
-**Calculate to a clear win before sacrificing.** Hope is not a strategy.
+\`\`\`chess
+mode: interactive
+fen: rnbqr1k1/pppn1pp1/4p3/3pP1NQ/1b1P4/2N5/PPP2PPP/R1B1K2R w KQ - 3 10
+line: Qxf7+ Kh8 Qh5+ Kg8 Qh7+ Kf8 Qh8+ Ke7 Qxg7#
+goal: Mate in five
+hint: Take f7 first. Then the queen comes back to the h-file.
+wrong: Qh7+ | Strong as well, but the king gets more room. Take the pawn on f7 first.
+success: The whole Greek Gift, from sacrifice to mate.
+\`\`\`
 
-## Try spotting it
+## A different case: when it fails
 
-Whenever you see your bishop on d3, knight on f3, and Black has castled with no Nf6 — *check the Greek Gift*. It's worked thousands of times in real games.`,
+The same position, but Black's knight is on f6.
+
+\`\`\`chess
+mode: animate
+fen: rnbq1rk1/ppp2ppp/4pn2/3p4/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 6 6
+moves: Bxh7+? {It looks the same.} Nxh7 {But the knight takes. No check follows, and the bishop is gone.}
+caption: A knight on f6 guards h7 and h5. With it there, there is no gift.
+\`\`\`
+
+## The checklist
+
+1. Your bishop reaches **h7**, and only the king guards it.
+2. Your knight reaches **g5** with check, and something protects it there.
+3. Your queen reaches **h5** (or g4).
+4. Black has **no knight on f6** and no bishop that can come to f5 or g6.
+
+\`\`\`quiz
+question: Which single change most often makes the Greek Gift fail?
+option: Black's pawn is on a6
+option: Black has a knight on f6
+option: White has not castled
+answer: 2
+explain: A knight on f6 takes back on h7 and keeps your queen away from h5. White castling or not makes little difference.
+\`\`\`
+`,
           order: 1,
           difficulty: 5,
           estimatedMinutes: 25,
@@ -3099,46 +4136,64 @@ Whenever you see your bishop on d3, knight on f3, and Black has castled with no 
           slug: 'pawn-storms',
           title: 'Pawn Storms',
           description: 'March your pawns at the enemy king to tear open lines',
-          content: `# Pawn Storms
+          content: `
+# Pawn Storms
 
-When the kings castle on **opposite sides**, the game becomes a race. Throw your pawns at the enemy king. Whoever opens lines first usually wins.
+When the kings castle on **opposite sides**, you can throw your pawns at the enemy king without uncovering your own. It is a race, and the first to open a file usually wins.
 
-## See the storm
+## Watch: the Sicilian Dragon
 
 \`\`\`chess
 mode: animate
-fen: r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1B3/PPPQ1PPP/2KR1B1R w - - 0 1
-moves: h4 a6 h5 b5 hxg6 hxg6 g4
-autoplay: true
-caption: White castled queenside, Black kingside. White hurls the h- and g-pawns at Black's king. Speed beats safety here.
+fen: r2q1rk1/pp1bppbp/2np1np1/8/2BNP3/2N1BP2/PPPQ2PP/R3K2R w KQ - 6 10
+moves: O-O-O {White castles long. Now the pawns on the right are free to go.} Rc8 {Black puts a rook on the open file, towards White's king.} Bb3 Ne5 h4 {The storm starts. The h-pawn wants to be traded for the pawn on g6.} Nc4 Bxc4 Rxc4 h5! {White gives up the pawn. The open file is worth more.} Nxh5 g4 {The knight is chased away with a gain of time.} Nf6 Bh6 {And the bishop that protects the king is traded off.}
+caption: Every move has one aim: open the h-file and use it.
 \`\`\`
 
-## Your move — launch the storm
+## Try it: start the storm
 
 \`\`\`chess
 mode: interactive
-respond: true
-fen: r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1B3/PPPQ1PPP/2KR1B1R w - - 0 1
-caption: Your move: kings are on opposite wings, so race! Fire the first thrust — play h4, and keep the h- and g-pawns rolling to crack open Black's king. The board answers back.
+fen: 2rq1rk1/pp1bppbp/3p1np1/4n3/3NP3/1BN1BP2/PPPQ2PP/2KR3R w - - 8 12
+solution: h4
+goal: Start with the right pawn
+hint: Which pawn can attack the g6-pawn?
+wrong: g4 | A useful move too, but the h-pawn is the one that opens the file for your rook.
+success: The target is g6. When the h-pawn is traded there, your rook on h1 wakes up.
 \`\`\`
 
-## Same-side castling? Be careful
+## Try it: use the open file
+
+The storm did its job. One defender is left.
 
 \`\`\`chess
 mode: interactive
-fen: r1bq1rk1/pp3ppp/2n2n2/3p4/3P4/2N2N2/PPP2PPP/R1BQ1RK1 w - - 0 1
-caption: Same side castling — storming your own kingside pawns would expose YOUR king too. Reserve pawn storms for opposite-side castling.
+fen: r2q1rk1/pp2pp1p/3p1npQ/3N4/4P3/5P2/PPP3P1/2KR3R w - - 0 1
+line: Nxf6+ exf6 Qxh7#
+goal: Mate in two
+hint: What stops Qxh7 from being mate right now?
+success: The knight on f6 was the last guard. That is why White traded pieces instead of saving them.
 \`\`\`
 
-## Three rules for a successful storm
+## A different case: castled on the same side
 
-1. **Don't worry about your own structure** near the enemy king — even sacrifice pawns
-2. **Open at least one file** for a rook — a closed storm achieves nothing
-3. **Count the race** — calculate whose attack lands first. One tempo can win or lose
+If both kings are on the right, your storm uncovers **your own** king. Attack with pieces instead, or play in the centre.
 
-## The key question every move
+## Before you start
 
-*"Whose king will fall first?"* If you can't answer that confidently, slow down and bring more attackers. Speed wins, but only if you have enough force.`,
+1. Are the kings on opposite sides?
+2. Can your opponent hit back in the **centre**? If so, close it first.
+3. Count: who opens a file first?
+
+\`\`\`quiz
+question: What is the point of giving up a pawn in a storm?
+option: To make the game more exciting
+option: To open a file for your rook against the king
+option: To win it back later
+answer: 2
+explain: A rook on an open file next to the king is worth far more than one pawn.
+\`\`\`
+`,
           order: 2,
           difficulty: 5,
           estimatedMinutes: 22,
@@ -3157,38 +4212,59 @@ caption: Same side castling — storming your own kingside pawns would expose YO
           slug: 'lucena-position',
           title: 'The Lucena Position',
           description: 'The fundamental winning method in rook-and-pawn endgames',
-          content: `# The Lucena Position
+          content: `
+# The Lucena Position
 
-The **most important winning technique** in rook endgames. Memorize it once and convert countless "drawn-looking" rook endings into wins.
+Rook and pawn against rook. If your pawn is one step from queening and your king is **in front of it**, you win. You need one technique: *the bridge*.
 
-## The setup
+## The problem
+
+White's king stands in its own pawn's way. If it just steps out, Black's rook checks it again and again.
+
+## Watch: building the bridge
+
+\`\`\`chess
+mode: animate
+fen: 1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+moves: Rd1+ {First push the black king one file further away.} Ke7 Rd4! {The key move. The rook goes to the fourth rank and waits.} Ra1 Kc7 {Now the king comes out.} Rc1+ {The checks begin.} Kb6 Rb1+ Kc6 Rc1+ Kb5 {The king walks down towards its own rook.} Rb1+ Rb4! {The bridge. The rook blocks the last check, and the pawn can't be stopped.} Rxb4+ Kxb4 Kd7 b8=Q
+caption: Rook to the fourth rank, king out, block the check.
+\`\`\`
+
+## Try it: build it on the other side
+
+The same position, mirrored to the g-file.
 
 \`\`\`chess
 mode: interactive
-fen: 1K6/1P6/8/8/8/8/r1R5/6k1 w - - 0 1
-caption: K + R + pawn on the 7th, White's king in front of it. Sounds winning — but the moment the king steps aside, Black's rook checks it endlessly. The solution is a "bridge".
+fen: 6K1/4k1P1/8/8/8/8/7r/5R2 w - - 0 1
+line: Re1+ Kd7 Re4 Rh1 Kf7 Rf1+ Kg6 Rg1+ Kf6 Rf1+ Kg5 Rg1+ Rg4
+goal: Build the bridge
+hint: Check, rook to the fourth rank, then walk the king down the board.
+success: No more checks. The pawn queens next move.
 \`\`\`
 
-## Building the bridge
+Other moves can win here too, but this way always works, so it is the one to learn.
+
+## Now play it out
 
 \`\`\`chess
 mode: interactive
-fen: 1K6/1P6/8/8/2R5/8/r7/6k1 w - - 0 1
-caption: Rook already on c4 = the bridge in place. Now the king walks out (Kc7, Kc6...), and when the enemy rook checks from the side, your rook blocks on the c-file. Pawn queens.
+respond: true
+target: promote
+fen: 1K6/1P1k4/8/8/8/8/r7/2R5 w - - 0 1
+hint: Rd1+, then Rd4, then Kc7.
+caption: No help this time. The board defends with the rook.
 \`\`\`
 
-## The technique in four steps
-
-1. **Rook to your 4th rank** (e.g. Rc4 for a c-pawn)
-2. **King steps out** toward the rook's side
-3. When checked, **interpose your rook** as the bridge
-4. **Pawn queens** — you win
-
-## Why it works
-
-The rook on the 4th rank shortens the distance enemy checks can harass you. Then when the final check comes, your rook blocks it. The king escapes the gauntlet and the pawn promotes.
-
-**This is THE rook-endgame technique to know.** It comes up in dozens of games — turning many a "draw" into a win.`,
+\`\`\`quiz
+question: Why does the rook go to the fourth rank?
+option: To attack the black king
+option: To be close enough to block a check when the king comes down
+option: To protect the pawn from behind
+answer: 2
+explain: The king walks towards the rook. When it arrives on the fifth rank, the rook steps between it and the checking rook.
+\`\`\`
+`,
           order: 1,
           difficulty: 5,
           estimatedMinutes: 25,
@@ -3197,36 +4273,73 @@ The rook on the 4th rank shortens the distance enemy checks can harass you. Then
           slug: 'philidor-position',
           title: 'The Philidor Position',
           description: 'The fundamental drawing method when defending rook endgames',
-          content: `# The Philidor Position
+          content: `
+# The Philidor Position
 
-The **defender's best friend** in rook endgames. If your opponent has a rook AND a pawn and you have only a rook, Philidor holds the draw.
+You have a rook. Your opponent has a rook **and a pawn**. This is how you draw. Philidor wrote it down in 1777, and it still saves games every day.
 
-## See the defense
+## The setup
+
+- Your king stands **in front** of the pawn.
+- Your rook stands on the rank **the enemy king wants to enter**. If you are Black, that is your third rank, which is White's sixth.
+
+## Watch: both halves of the defence
+
+\`\`\`chess
+mode: animate
+flip: true
+fen: 4k3/7R/r7/3KP3/8/8/8/8 w - - 0 1
+moves: Rb7 {White can't get in. The rook on a6 guards the whole sixth rank.} Rg6 {So Black just waits along the rank.} Ra7 Rb6 {And waits.} e6 {The only way to make progress. Now White threatens to hide its king on d6.} Rb1! {At once, all the way down. The pawn has moved, so the king has lost its hiding place.} Kd6 Rd1+ {Checks from behind.} Ke5 Re1+ Kf6 Rf1+ {White never gets out of them.}
+caption: First wait on the third rank. When the pawn moves there, go behind and check.
+\`\`\`
+
+## Try it: build the wall
 
 \`\`\`chess
 mode: interactive
-fen: 8/8/4k3/8/4P3/r7/4K3/4R3 b - - 0 1
-caption: Black's rook camps on its 3rd rank (a3 here). The white king CAN'T advance — every square ahead is covered by the Black rook.
+flip: true
+fen: 4k3/7R/8/3KP3/8/8/8/r7 b - - 0 1
+solution: Ra6
+goal: Set up Philidor's defence
+hint: Which rank must White's king not reach?
+success: White's king can't come forward, and neither side can change that without moving the pawn.
 \`\`\`
 
-## Two-phase technique
+## Try it: the pawn moves
 
-**Phase 1 — Third-rank defense.** While the white pawn is on e4 or e5, keep your rook on your 3rd rank. The enemy king can't squeeze past.
+\`\`\`chess
+mode: interactive
+flip: true
+fen: 4k3/7R/r3P3/3K4/8/8/8/8 b - - 0 1
+solution: Ra1 Ra2 Ra3
+goal: White has just played e6. Switch to the second half.
+hint: The rook has done its job on this rank. Where can it give checks from far away?
+wrong: Rb6 | Holds here, but you would have to be careful. Checks from far away are the safe way.
+wrong: Ra8 | Too passive. White plays Kd6 and your king is caught on the back rank.
+success: The further away the rook is, the better its checks work.
+\`\`\`
 
-**Phase 2 — Rear checks.** The moment the pawn pushes to your 3rd rank (e3 here, or e6 for the other side), **swing your rook to the back rank** and start checking from behind. The king has no shelter.
+## Hold it yourself
 
-## Why it works
+\`\`\`chess
+mode: interactive
+respond: true
+flip: true
+target: hold 12
+fen: 4k3/7R/r7/3KP3/8/8/8/8 b - - 0 1
+hint: Move the rook along the sixth rank. When the pawn reaches e6, go to the first rank and check.
+caption: Twelve moves. The board tries to win.
+\`\`\`
 
-The attacker wins only if the **king** can shepherd the pawn forward. The 3rd-rank rook blocks that. When the pawn over-extends to escape, your rook's checks from behind never end. **Draw.**
-
-## Lucena vs Philidor — know which you're in
-
-| Position | Result |
-|---|---|
-| Your king IN FRONT of the pawn | Lucena = win |
-| Your king KEPT OUT, defender's rook on its 3rd rank | Philidor = draw |
-
-This pair of positions defines who wins or loses rook endgames. Learn both and you'll save and convert half a point a week.`,
+\`\`\`quiz
+question: When do you leave the third rank?
+option: As soon as you can give a check
+option: When the pawn steps onto that rank
+option: Never
+answer: 2
+explain: While the pawn is behind that rank, the king could still hide in front of it from your checks. Once the pawn has moved up, there is nowhere to hide.
+\`\`\`
+`,
           order: 2,
           difficulty: 5,
           estimatedMinutes: 25,
@@ -3254,6 +4367,7 @@ The hardest part: getting the king from the wrong corner to the right one. The k
 \`\`\`chess
 mode: interactive
 respond: true
+target: mate
 fen: 8/8/8/2k5/8/6N1/3BK3/8 w - - 0 1
 caption: Your move: coordinate king, bishop and knight to herd the enemy king toward a DARK corner (a1 or h8). The knight zig-zags in a W to cover the squares the bishop can't. The board runs its king — squeeze it into the corner.
 \`\`\`
@@ -3285,44 +4399,77 @@ This is the mate of legends — the one that separates club players from real en
           slug: 'wrong-bishop',
           title: 'The Wrong Bishop',
           description: 'When an extra bishop and a rook pawn still only draw',
-          content: `# The Wrong Bishop
+          content: `
+# The Wrong Bishop
 
-One of chess's great surprises: **K + B + rook pawn** — material that *looks* winning — is a draw if the bishop is the wrong color.
-
-## See the impossible draw
-
-\`\`\`chess
-mode: animate
-fen: 8/8/8/8/8/6b1/5k1p/7K w - - 0 1
-caption: White's king is trapped in the corner. Black has an EXTRA PIECE — but the bishop is DARK and h1 is LIGHT. The bishop can never control h1, so the king just sits there forever. DRAW.
-\`\`\`
+An extra bishop **and** a pawn, and still only a draw. It happens when the pawn is on the edge of the board and the bishop has the wrong colour.
 
 ## The rule
 
-With a rook pawn (a- or h-file), the promotion square sits in the **corner**. If your bishop doesn't match that corner's color, **you can never drive the enemy king away**.
+A rook pawn (on the a- or h-file) queens in a **corner**. If your bishop can't control that corner, the enemy king sits in it and can't be driven out.
 
-| Pawn | Promotion square | Need this bishop |
+| Pawn | Queens on | You need |
 |---|---|---|
-| h-pawn | h8 (light) | Light-squared |
-| h-pawn | h1 (light, Black side) | Light-squared |
-| a-pawn | a8 (dark) | Dark-squared |
-| a-pawn | a1 (dark, Black side) | Dark-squared |
+| White a-pawn | a8, a light square | a light-squared bishop |
+| White h-pawn | h8, a dark square | a dark-squared bishop |
+| Black a-pawn | a1, a dark square | a dark-squared bishop |
+| Black h-pawn | h1, a light square | a light-squared bishop |
 
-## How to use this knowledge
+## Try it: hold the corner
 
-**As the stronger side:** *avoid* trading into a wrong-bishop ending. Keep an extra pawn somewhere; preserve the right bishop.
-
-**As the defender:** when losing, **race for the wrong-bishop corner**. It's a lifeline that saves countless lost-looking games.
-
-## See it as a defender
+You are Black with a bare king. White has a light-squared bishop, and h8 is dark.
 
 \`\`\`chess
 mode: interactive
-fen: 7k/8/8/8/8/8/6PP/4K1B1 w - - 0 1
-caption: White has K + B + 2 rook pawns. If only one pawn remained on h-file and the bishop is dark — drawn! Black just heads for h8 and sits there.
+respond: true
+flip: true
+target: hold 12
+fen: 7k/8/5K2/7P/4B3/8/8/8 b - - 0 1
+hint: Just stay on h8, g8 and h7. If you have no move at all, that is stalemate.
+caption: White is a bishop and a pawn ahead. Stay in the corner and nothing can happen.
 \`\`\`
 
-This is the rule that saves more half-points than any other. Memorize it.`,
+## A different case: the right bishop
+
+Only the colour of the bishop has changed. Now you are White.
+
+\`\`\`chess
+mode: interactive
+respond: true
+target: promote
+fen: 6k1/8/6K1/7P/8/4B3/8/8 w - - 0 1
+hint: Cover h8 with the bishop, then push. Leave the king a move, so it isn't stalemate.
+caption: This bishop controls h8, so the king can be pushed out of the corner.
+\`\`\`
+
+## Try it: run for the corner
+
+You are Black, and you are losing everything else. Where is safety?
+
+\`\`\`chess
+mode: interactive
+flip: true
+fen: 8/8/5k2/8/4B2P/4K3/8/8 b - - 0 1
+solution: Kg7
+goal: Head for the drawing corner
+hint: White's bishop is light-squared. Which corner can't it control?
+success: From here the king reaches h8 or g8 and never has to leave.
+\`\`\`
+
+## Use it both ways
+
+- **When you are ahead**, keep a pawn that isn't on the edge, or keep the right bishop.
+- **When you are behind**, trade everything except their wrong bishop and rook pawn.
+
+\`\`\`quiz
+question: White has a king, a dark-squared bishop and an a-pawn. Black's king sits on a8. What is the result?
+option: White wins, being a bishop and a pawn ahead
+option: A draw, because the bishop can't control a8
+option: Black wins
+answer: 2
+explain: a8 is a light square. A dark-squared bishop can never attack it, so the king can't be driven out.
+\`\`\`
+`,
           order: 4,
           difficulty: 5,
           estimatedMinutes: 20,
