@@ -370,6 +370,8 @@ export function ChessBoard({
         onSquareRightClick={onSquareRightClick}
         onPromotionPieceSelect={onPromotionPieceSelect}
         showPromotionDialog={showPromotion}
+        // The default one opens around the square, half of it past the edge of the board.
+        promotionDialogVariant="modal"
         promotionToSquare={promotionSquare?.to}
         customSquareStyles={squareStyles}
         customArrows={customArrows}
