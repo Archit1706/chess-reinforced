@@ -303,6 +303,10 @@ Every page's text must be in the server HTML, because crawlers and most AI agent
 - `/openings/practice` (`OpeningPractice`) runs the due lines of all openings. It keeps no queue: the next line is picked from
   the stored progress, where a slip makes a line due at once (level 0), so leaving halfway loses nothing. It is `noindex`
   and not in the sitemap. The home page's Today list counts due lines with `openingsToday`.
+- A move off the line is judged by `lib/openings/verdict.ts`: Stockfish scores the position after it and after the line's own
+  move, and `judge` turns the difference into fine / weaker / bad, plus what it loses (from the material at the end of the
+  engine's line, half-finished exchanges cut off). The engine loads on the first slip, not with the page. Without it the
+  drill only says the line has another move. A `fine` move still counts as a slip.
 - Progress (`lib/openings/progress.ts`, `store/opening-store.ts`) is kept in localStorage per player. Accounts also sync it
   through `/api/openings`; the latest run of a line wins. Guests never have rows: their lines move to the account's
   local copy at sign-in, so `claimGuest` doesn't handle this table. Until the table is pushed the API answers 503 and

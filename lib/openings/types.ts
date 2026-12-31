@@ -28,3 +28,13 @@ export interface PracticeLine extends TrainerLine {
 /** Moves with numbers: "1.e4", "e5", "2.Nf3". */
 export const numbered = (moves: { san: string }[]) =>
   moves.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m.san}` : m.san));
+
+/** The same for moves from the middle of a game, after `ply` others: "3...Nxe4 4.Nxe4". */
+export const numberedFrom = (ply: number, moves: { san: string }[]) =>
+  moves
+    .map((m, i) => {
+      const at = ply + i;
+      if (at % 2 === 0) return `${at / 2 + 1}.${m.san}`;
+      return i === 0 ? `${(at + 1) / 2}...${m.san}` : m.san;
+    })
+    .join(' ');
