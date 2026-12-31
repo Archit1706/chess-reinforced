@@ -342,8 +342,9 @@ square corners, no card shadows.
 
 ### UI structure
 - `app/layout.tsx` wraps pages in `<main id="main-content">`, the target of the "Skip to main content" link (WCAG 2.4.1).
-- **`Navbar`** (client) shows the labelled links only at `lg+`; below that it collapses to a
-  hamburger with the full labels (the labelled bar overflowed in the `md`–`lg` band).
+- **Menu and footer links live in `lib/site-links.ts`**; `tests/site-links.test.ts` fails if a page is in neither.
+- **`Navbar`** (client) shows the main links and a "More" menu at `lg+`; below that a hamburger lists all of
+  them (the labelled bar overflowed in the `md`–`lg` band).
 - `hooks/useKeyboardShortcuts.ts` — global board/navigation shortcuts (arrows, F flip, N new, etc.).
   `hooks/useContainerWidth.ts` — feeds `react-chessboard` a live pixel width; wrap the board in a
   `min-w-0` element so it can shrink below its intrinsic size on narrow screens (else it overflows).

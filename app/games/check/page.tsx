@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { SiteFooter } from '@/components/layout/SiteFooter';
 import { GamesCheck } from '@/components/openings/GamesCheck';
 import { Breadcrumbs } from '@/components/seo/Breadcrumbs';
 import { practiceLines } from '@/lib/openings/lines';
@@ -23,17 +22,14 @@ const crumbs = [
 
 export default function GamesCheckPage() {
   return (
-    <>
-      <div className="container mx-auto max-w-3xl px-4 pt-6">
-        <Breadcrumbs crumbs={crumbs} />
-        <h1 className="text-3xl font-extrabold sm:text-5xl">Openings check</h1>
-        <p className="mt-3 max-w-[60ch] text-muted-foreground">
-          Your saved games, compared with the openings in the trainer: where you left the line, what it
-          plays there and why.
-        </p>
-        <GamesCheck lines={practiceLines()} />
-      </div>
-      <SiteFooter />
-    </>
+    <div className="container mx-auto max-w-3xl px-4 pt-6">
+      <Breadcrumbs crumbs={crumbs} />
+      <h1 className="text-3xl font-extrabold sm:text-5xl">Openings check</h1>
+      <p className="mt-3 max-w-[60ch] text-muted-foreground">
+        Your saved games, compared with the openings in the trainer: where you left the line, what it
+        plays there and why.
+      </p>
+      <GamesCheck lines={practiceLines()} />
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SiteFooter } from '@/components/layout/SiteFooter';
 
 export const metadata: Metadata = {
   title: 'My Games',
@@ -8,5 +9,11 @@ export const metadata: Metadata = {
 };
 
 export default function GamesLayout({ children }: { children: React.ReactNode }) {
-  return children;
+  return (
+    <>
+      {/* Keeps the footer below the fold while the page loads. */}
+      <div className="min-h-[calc(100dvh-4rem)]">{children}</div>
+      <SiteFooter />
+    </>
+  );
 }

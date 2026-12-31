@@ -19,7 +19,15 @@ import {
   History,
   Wand2,
   Compass,
+  ChevronDown,
+  GraduationCap,
+  Grid3x3,
+  ListChecks,
+  Repeat,
+  Users,
+  type LucideIcon,
 } from 'lucide-react';
+import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Button } from '@/components/ui/button';
 import {
   Tooltip,
@@ -30,27 +38,42 @@ import { useUserStore } from '@/store/user-store';
 import { AuthButtons } from '@/components/auth/AuthButtons';
 import { OfflineBadge } from '@/components/offline/OfflineBadge';
 import { LogoMark } from '@/components/layout/Logo';
+import { currentLink, mainLinks, moreLinks } from '@/lib/site-links';
 import { cn } from '@/lib/utils';
 
-const navItems = [
-  { href: '/lessons', label: 'Learn', icon: BookOpen },
-  { href: '/guides', label: 'Guides', icon: Compass },
-  { href: '/puzzles', label: 'Puzzles', icon: Puzzle },
-  { href: '/play', label: 'Play', icon: Swords },
-  { href: '/analysis', label: 'Analysis', icon: Wand2 },
-  { href: '/games', label: 'Games', icon: History },
-  { href: '/study', label: 'Study', icon: Trophy },
-  { href: '/dashboard', label: 'Progress', icon: BarChart3 },
-];
+const ICONS: Record<string, LucideIcon> = {
+  '/lessons': BookOpen,
+  '/puzzles': Puzzle,
+  '/openings': GraduationCap,
+  '/play': Swords,
+  '/analysis': Wand2,
+  '/games': History,
+  '/dashboard': BarChart3,
+  '/two-player': Users,
+  '/guides': Compass,
+  '/study': Trophy,
+  '/openings/practice': Repeat,
+  '/games/check': ListChecks,
+  '/coordinates': Grid3x3,
+};
 
-const isCurrent = (href: string, pathname: string | null) =>
-  pathname === href || !!pathname?.startsWith(href + '/') || (href === '/play' && pathname === '/two-player');
+const barItem = cn(
+  'relative flex items-center px-2.5 text-[0.95rem] font-medium transition-colors xl:px-3.5',
+  'after:absolute after:inset-x-2.5 xl:after:inset-x-3.5 after:bottom-0 after:h-1 after:origin-left after:bg-signal after:transition-transform after:duration-200'
+);
+const barItemState = (active: boolean) =>
+  active
+    ? 'text-foreground after:scale-x-100'
+    : 'text-muted-foreground after:scale-x-0 hover:text-foreground hover:after:scale-x-100';
 
 export function Navbar() {
   const pathname = usePathname();
   const { theme, setTheme } = useTheme();
   const { user } = useUserStore();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+
+  const current = currentLink(pathname);
+  const inMore = moreLinks.some((l) => l.href === current);
 
   const streak = user?.stats.currentStreak || 0;
 
@@ -61,7 +84,7 @@ export function Navbar() {
           {/* Logo */}
           <Link href="/" aria-label="Chess Reinforced, home" className="flex items-center gap-2.5">
             <LogoMark className="h-8 w-8" />
-            <span className="hidden font-display text-lg font-extrabold tracking-[-0.04em] sm:inline">
+            <span className="hidden font-display text-lg font-extrabold tracking-[-0.04em] sm:inline lg:hidden xl:inline">
               Chess Reinforced
             </span>
           </Link>
@@ -70,26 +93,48 @@ export function Navbar() {
               Between md and lg the bar used to overflow horizontally, so the
               fully-labelled mobile menu covers everything below lg instead. */}
           <div className="hidden h-full lg:flex items-stretch">
-            {navItems.map((item) => {
-              const isActive = isCurrent(item.href, pathname);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={cn(
-                    'relative flex items-center px-3.5 text-[0.95rem] font-medium transition-colors',
-                    'after:absolute after:inset-x-3.5 after:bottom-0 after:h-1 after:origin-left after:bg-signal after:transition-transform after:duration-200',
-                    isActive
-                      ? 'text-foreground after:scale-x-100'
-                      : 'text-muted-foreground after:scale-x-0 hover:text-foreground hover:after:scale-x-100'
-                  )}
+            {mainLinks.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={href === current ? 'page' : undefined}
+                className={cn(barItem, barItemState(href === current))}
+              >
+                {label}
+              </Link>
+            ))}
+            {/* Not modal, so the page can still scroll. */}
+            <DropdownMenu.Root modal={false}>
+              <DropdownMenu.Trigger className={cn(barItem, barItemState(inMore), 'group gap-1')}>
+                More
+                <ChevronDown aria-hidden className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" />
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="end"
+                  className="z-50 min-w-[14rem] border-2 border-foreground bg-background py-1 text-foreground"
                 >
-                  {item.label}
-                </Link>
-              );
-            })}
+                  {moreLinks.map(({ href, label }) => {
+                    const Icon = ICONS[href];
+                    return (
+                      <DropdownMenu.Item key={href} asChild>
+                        <Link
+                          href={href}
+                          aria-current={href === current ? 'page' : undefined}
+                          className={cn(
+                            'flex items-center gap-3 px-4 py-2.5 text-[0.95rem] font-medium outline-none data-[highlighted]:bg-signal data-[highlighted]:text-ink',
+                            href === current && 'bg-primary-600/10'
+                          )}
+                        >
+                          <Icon aria-hidden className="h-4 w-4" />
+                          {label}
+                        </Link>
+                      </DropdownMenu.Item>
+                    );
+                  })}
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
           </div>
 
           {/* Right side */}
@@ -165,26 +210,28 @@ export function Navbar() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div id="mobile-nav-menu" className="lg:hidden border-t border-border">
-          <div className="container mx-auto px-4 py-4 space-y-2">
-            {navItems.map((item) => {
-              const isActive = isCurrent(item.href, pathname);
-              const Icon = item.icon;
-
+        <div
+          id="mobile-nav-menu"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border lg:hidden"
+        >
+          <div className="container mx-auto grid grid-cols-2 gap-1 px-2 py-3 sm:px-4">
+            {[...mainLinks, ...moreLinks].map(({ href, label }) => {
+              const Icon = ICONS[href];
               return (
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  key={href}
+                  href={href}
+                  aria-current={href === current ? 'page' : undefined}
                   onClick={() => setMobileMenuOpen(false)}
                   className={cn(
-                    'flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors',
-                    isActive
+                    'flex min-h-12 items-center gap-2.5 px-3 py-2 text-sm font-medium transition-colors',
+                    href === current
                       ? 'bg-primary-600 text-white'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   )}
                 >
-                  <Icon className="h-5 w-5" />
-                  {item.label}
+                  <Icon aria-hidden className="h-5 w-5 shrink-0" />
+                  {label}
                 </Link>
               );
             })}

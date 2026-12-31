@@ -1,42 +1,9 @@
 import Link from 'next/link';
 import { LogoMark } from '@/components/layout/Logo';
+import { footerColumns } from '@/lib/site-links';
 import { cn } from '@/lib/utils';
 
-const columns = [
-  {
-    title: 'Learn',
-    links: [
-      { href: '/lessons', label: 'All lessons' },
-      { href: '/guides', label: 'Chess guides' },
-      { href: '/guides/how-to-play-chess', label: 'How to play chess' },
-      { href: '/guides/best-chess-openings-for-beginners', label: 'Openings for beginners' },
-      { href: '/guides/chess-terms', label: 'Chess terms' },
-    ],
-  },
-  {
-    title: 'Practice',
-    links: [
-      { href: '/puzzles', label: 'Daily puzzle' },
-      { href: '/puzzles/mate-in-1', label: 'Mate in 1 puzzles' },
-      { href: '/puzzles/mate-in-2', label: 'Mate in 2 puzzles' },
-      { href: '/puzzles/fork', label: 'Fork puzzles' },
-      { href: '/openings', label: 'Opening trainer' },
-      { href: '/coordinates', label: 'Coordinates trainer' },
-    ],
-  },
-  {
-    title: 'Play and study',
-    links: [
-      { href: '/play', label: 'Play the computer' },
-      { href: '/two-player', label: 'Two players, one device' },
-      { href: '/analysis', label: 'Analysis board' },
-      { href: '/study', label: 'Famous games' },
-      { href: '/dashboard', label: 'Your progress' },
-    ],
-  },
-];
-
-/** Links to the main sections, on every content page. `flush` drops the gap above it. */
+/** Links to the main sections, on every page. `flush` drops the gap above it. */
 export function SiteFooter({ flush = false }: { flush?: boolean }) {
   return (
     <footer className={cn('bg-ink py-12 text-white', !flush && 'mt-16')}>
@@ -54,7 +21,7 @@ export function SiteFooter({ flush = false }: { flush?: boolean }) {
           </p>
         </div>
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-          {columns.map((column) => (
+          {footerColumns.map((column) => (
             <div key={column.title}>
               <p className="font-display font-bold text-signal">{column.title}</p>
               <ul className="mt-3 space-y-2 text-sm">
