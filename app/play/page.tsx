@@ -15,6 +15,7 @@ import {
   PlayerStrip,
   StatusPlate,
 } from '@/components/chess';
+import { NewGameDialog, type Side } from '@/components/chess/NewGameDialog';
 import type { PlateTone } from '@/components/chess/StatusPlate';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,7 +30,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -56,7 +56,10 @@ import {
 } from '@/lib/stockfish';
 import { getLocalBestMove } from '@/lib/local-engine';
 import { parseUciMove, uciToSan } from '@/lib/chess';
-import { botName, materialBalance } from '@/lib/banter';
+import { materialBalance } from '@/lib/banter';
+import { findOpponent, opponentName, opponentType } from '@/lib/opponents/cast';
+import { LEVELS } from '@/lib/opponents/levels';
+import { bookMove, localTaste, pickStyled, positionKey, STYLE_SEARCH } from '@/lib/opponents/style';
 import { LIVE_INDEX, viewedPly } from '@/lib/history-nav';
 import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
@@ -98,17 +101,6 @@ function yieldToPaint(): Promise<void> {
   });
 }
 
-// Difficulty presets
-const difficultyPresets = [
-  { name: 'Beginner', elo: 800, description: 'Just learning' },
-  { name: 'Casual', elo: 1200, description: 'Knows the basics' },
-  { name: 'Intermediate', elo: 1500, description: 'Club player' },
-  { name: 'Advanced', elo: 1800, description: 'Tournament player' },
-  { name: 'Expert', elo: 2000, description: 'Strong player' },
-  { name: 'Master', elo: 2200, description: 'Master level' },
-  { name: 'Grandmaster', elo: 2500, description: 'Top level' },
-];
-
 export default function PlayPage() {
   const {
     fen,
@@ -123,6 +115,7 @@ export default function PlayPage() {
     mode,
     playerColor,
     computerElo,
+    opponent,
     config,
     evaluation,
     openingName,
@@ -133,6 +126,7 @@ export default function PlayPage() {
     setMode,
     setPlayerColor,
     setComputerElo,
+    setOpponent,
     setEvaluation,
     setBestMove,
     newGame,
@@ -289,7 +283,7 @@ export default function PlayPage() {
         pgn: getPgn(),
         result,
         playerColor,
-        opponentType: 'computer',
+        opponentType: opponentType(opponent),
         opponentElo: computerElo,
         openingName,
         openingEco,
@@ -307,6 +301,7 @@ export default function PlayPage() {
     history.length,
     result,
     computerElo,
+    opponent,
     openingName,
     openingEco,
     getPgn,
@@ -315,32 +310,40 @@ export default function PlayPage() {
   const makeComputerMove = async () => {
     setIsThinking(true);
     const started = Date.now();
+    /** Positions of this game, so a style doesn't walk back into one. */
+    const seen = new Set(history.map((m) => positionKey(m.after)));
     try {
-      let uciMove: string | null = null;
+      let uciMove = bookMove(opponent, fen, Math.random());
 
       // Prefer Stockfish when it's loaded, but cap the wait so a stuck/blocked
       // engine can't freeze the game; otherwise use the built-in local engine.
       // Stockfish can't play below its ELO floor; gentler levels use the
       // built-in engine, which makes beginner-like mistakes.
-      if (computerElo >= MIN_ENGINE_ELO && isEngineReady()) {
+      if (!uciMove && computerElo >= MIN_ENGINE_ELO && isEngineReady()) {
         // Interrupt any in-flight analysis (auto-analyze / hint): searches are
         // serialized through one engine slot, so a pending depth search would
         // otherwise delay the computer's reply past the fallback race — which
         // is exactly the stutter this used to cause.
         stopAnalysis();
         const budget = computerMoveTime(computerElo);
-        uciMove = await Promise.race<string | null>([
-          getComputerMove(fen, computerElo, budget),
-          // Generous cap: the movetime search should finish within its budget,
-          // so this only catches a genuinely wedged worker.
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), budget + 3000)),
-        ]);
+        // Generous cap: the searches should finish within their budgets, so this
+        // only catches a genuinely wedged worker.
+        const timeout = () => new Promise<null>((resolve) => setTimeout(() => resolve(null), budget + 3000));
+        uciMove = await Promise.race([getComputerMove(fen, computerElo, budget), timeout()]);
+        if (uciMove && opponent !== 'classic') {
+          // A search of its own: asking the rating-limited one for more moves makes it play far worse.
+          const options = await Promise.race([
+            analyzePosition(fen, STYLE_SEARCH.depth, STYLE_SEARCH.moves, STYLE_SEARCH.maxMs),
+            timeout(),
+          ]);
+          if (options) uciMove = pickStyled(opponent, fen, uciMove, options.topMoves, seen);
+        }
       }
       if (!uciMove) {
         // The local engine is synchronous — give the browser one frame to
         // paint the "Thinking…" indicator before blocking the main thread.
         await yieldToPaint();
-        uciMove = getLocalBestMove(fen, computerElo);
+        uciMove = getLocalBestMove(fen, computerElo, localTaste(opponent, fen, seen));
       }
 
       // Keep a minimum "thinking" pause so the move is easy to follow instead
@@ -460,8 +463,11 @@ export default function PlayPage() {
     }
   };
 
-  const handleStartNewGame = (color: 'w' | 'b' | 'random') => {
-    const finalColor = color === 'random' ? (Math.random() > 0.5 ? 'w' : 'b') : color;
+  const handleStartNewGame = (choice: { opponent: typeof opponent; elo: number; side: Side }) => {
+    const { side } = choice;
+    const finalColor = side === 'random' ? (Math.random() > 0.5 ? 'w' : 'b') : side;
+    setOpponent(choice.opponent);
+    setComputerElo(choice.elo);
     setPlayerColor(finalColor);
     setMode('vsComputer');
     newGame();
@@ -487,6 +493,7 @@ export default function PlayPage() {
     setComputerElo(newElo);
   };
 
+  const rival = opponentName(opponent, computerElo);
   const browsing = historyIndex !== LIVE_INDEX;
   const shownPly = viewedPly(historyIndex, history.length);
   const shownMoves = history.slice(0, shownPly);
@@ -515,7 +522,7 @@ export default function PlayPage() {
     }
     if (isGameOver) return outcome();
     if (turn !== playerColor) {
-      return { title: 'Thinking…', detail: `${botName(computerElo)} is choosing a move`, tone: 'neutral' };
+      return { title: 'Thinking…', detail: `${rival} is choosing a move`, tone: 'neutral' };
     }
     if (isCheck) return { title: 'You’re in check', detail: 'Get your king to safety', tone: 'active' };
     if (resumedAt === history.length) {
@@ -536,9 +543,10 @@ export default function PlayPage() {
       <PlayerStrip
         color={color}
         className={className}
-        name={isPlayer ? 'You' : botName(computerElo)}
+        name={isPlayer ? 'You' : rival}
         rating={isPlayer ? undefined : computerElo}
         moves={shownMoves}
+        piece={isPlayer ? undefined : findOpponent(opponent).piece}
         lead={isPlayer ? playerLead : -playerLead}
         active={!isGameOver && turn === color}
       >
@@ -635,6 +643,14 @@ export default function PlayPage() {
                     <p className="mt-1 text-sm">
                       {plate.detail} after {Math.ceil(history.length / 2)} moves
                     </p>
+                    {plate.tone !== 'win' && opponent !== 'classic' && (
+                      <p className="mt-3 text-sm">
+                        To beat {rival}, try this:{' '}
+                        <Link href={findOpponent(opponent).learn.href} className="font-semibold underline underline-offset-4">
+                          {findOpponent(opponent).learn.label}
+                        </Link>
+                      </p>
+                    )}
                     <div className="mt-5 grid gap-2">
                       <Button
                         onClick={() => setShowReview(true)}
@@ -731,7 +747,7 @@ export default function PlayPage() {
                   <SelectValue placeholder="Select difficulty" />
                 </SelectTrigger>
                 <SelectContent>
-                  {difficultyPresets.map((preset) => (
+                  {LEVELS.map((preset) => (
                     <SelectItem key={preset.elo} value={preset.elo.toString()}>
                       {preset.name}{' '}
                       <span className="font-mono text-xs text-muted-foreground">{preset.elo}</span>
@@ -787,81 +803,13 @@ export default function PlayPage() {
         </DialogContent>
       </Dialog>
 
-      {/* New Game Dialog */}
-      <Dialog open={showNewGameDialog} onOpenChange={setShowNewGameDialog}>
-        <DialogContent className="max-w-md">
-          <DialogHeader className="text-left">
-            <DialogTitle className="text-2xl font-extrabold">New game</DialogTitle>
-            <DialogDescription>Pick a level, then a side to start.</DialogDescription>
-          </DialogHeader>
-
-          <div role="radiogroup" aria-label="Level" className="overflow-hidden rounded-md border border-border">
-            {difficultyPresets.map((preset) => {
-              const selected = computerElo === preset.elo;
-              return (
-                <button
-                  key={preset.elo}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => handleDifficultyChange(preset.elo.toString())}
-                  className={cn(
-                    'flex h-11 w-full items-center gap-3 border-b border-border px-4 text-left text-sm transition-colors last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                    selected ? 'bg-flood text-white focus-visible:ring-signal' : 'bg-card hover:bg-accent'
-                  )}
-                >
-                  <span className="font-semibold">{preset.name}</span>
-                  <span className={selected ? 'opacity-90' : 'text-muted-foreground'}>
-                    {preset.description}
-                  </span>
-                  <span className="ml-auto font-mono text-xs">{preset.elo}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {(
-              [
-                { side: 'w', label: 'White', swatch: 'bg-white text-ink' },
-                {
-                  side: 'random',
-                  label: 'Random',
-                  swatch: 'bg-[linear-gradient(135deg,#fff_50%,#10163a_50%)] text-transparent',
-                },
-                { side: 'b', label: 'Black', swatch: 'bg-ink text-white' },
-              ] as const
-            ).map(({ side, label, swatch }) => (
-              <Button
-                key={side}
-                variant="outline"
-                onClick={() => handleStartNewGame(side)}
-                className="h-auto flex-col gap-2 py-3 hover:border-signal"
-              >
-                <span
-                  aria-hidden
-                  className={cn(
-                    'flex h-10 w-10 items-center justify-center rounded-md border border-border text-2xl leading-none',
-                    swatch
-                  )}
-                >
-                  ♚{'\uFE0E'}
-                </span>
-                {label}
-              </Button>
-            ))}
-          </div>
-          <p className="text-center text-sm text-muted-foreground">
-            Someone with you?{' '}
-            <Link
-              href="/two-player"
-              className="font-medium text-primary-600 underline underline-offset-4 dark:text-primary-300"
-            >
-              Play each other on this device
-            </Link>
-          </p>
-        </DialogContent>
-      </Dialog>
+      <NewGameDialog
+        open={showNewGameDialog}
+        onOpenChange={setShowNewGameDialog}
+        opponent={opponent}
+        elo={computerElo}
+        onStart={handleStartNewGame}
+      />
     </div>
   );
 }

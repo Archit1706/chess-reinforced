@@ -25,6 +25,7 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 ### Play vs the Computer
 - Adjustable difficulty (ELO 800–2500) via Stockfish, with a pure-JS local engine fallback so the computer always moves (if Stockfish can't load). Levels below 1320, Stockfish's minimum, use the gentler built-in engine
 - **Hint** button: shows the best move as an on-board arrow (full-strength analysis)
+- **Seven opponents**, each at any level: an all-rounder, an attacker, a wall, a trader, an early-queen player, a knight lover and a pawn pusher. Each has its own openings, taste in moves and voice, and a lesson on how to beat it
 - **Opponent banter** (on by default, toggle in Settings): the computer reacts as you play — light taunts when it's ahead, praise when you outplay it, and a coaching nudge when you hang a piece
 - **Game Review**: move-by-move accuracy, classification (blunder/mistake/…), and per-side accuracy
 - **Coach**: explains each mistake in plain words (what it loses, the fork or pin behind it, what was better and why), plays

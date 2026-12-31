@@ -158,6 +158,9 @@ const LINES = {
   ],
 };
 
+/** Lines of its own an opponent uses instead of the shared ones. */
+export type BanterVoice = Partial<Record<keyof typeof LINES, string[]>>;
+
 const TONE: Record<string, BanterTone> = {
   start: 'neutral',
   undo: 'taunt',
@@ -172,59 +175,60 @@ const TONE: Record<string, BanterTone> = {
 };
 
 /** Turn an event into a line of banter. `rand` is a 0..1 value from the caller. */
-export function banterLine(event: BanterEvent, rand: number): BanterLine {
+export function banterLine(event: BanterEvent, rand: number, voice: BanterVoice = {}): BanterLine {
+  const lines = { ...LINES, ...voice };
   switch (event.type) {
     case 'start':
-      return { text: pick(LINES.start, rand), tone: 'neutral' };
+      return { text: pick(lines.start, rand), tone: 'neutral' };
     case 'end':
       return {
         text:
           event.outcome === 'win'
-            ? pick(LINES.lossForComputer, rand) // player won → computer lost
+            ? pick(lines.lossForComputer, rand) // player won → computer lost
             : event.outcome === 'loss'
-              ? pick(LINES.winForComputer, rand)
-              : pick(LINES.draw, rand),
+              ? pick(lines.winForComputer, rand)
+              : pick(lines.draw, rand),
         tone: event.outcome === 'loss' ? 'taunt' : 'praise',
       };
     case 'undo':
-      return { text: pick(LINES.undo, rand), tone: 'taunt' };
+      return { text: pick(lines.undo, rand), tone: 'taunt' };
     case 'blunder':
       return {
-        text: pick(LINES.blunder, rand).replace('{piece}', pieceName(event.piece)),
+        text: pick(lines.blunder, rand).replace('{piece}', pieceName(event.piece)),
         tone: 'coach',
       };
     case 'playerCapture':
       return {
-        text: pick(LINES.playerCapture, rand).replace('{piece}', pieceName(event.piece)),
+        text: pick(lines.playerCapture, rand).replace('{piece}', pieceName(event.piece)),
         tone: 'neutral',
       };
     case 'computerCapture':
       return {
-        text: pick(LINES.computerCapture, rand).replace('{piece}', pieceName(event.piece)),
+        text: pick(lines.computerCapture, rand).replace('{piece}', pieceName(event.piece)),
         tone: 'taunt',
       };
     case 'playerCheck':
-      return { text: pick(LINES.playerCheck, rand), tone: 'neutral' };
+      return { text: pick(lines.playerCheck, rand), tone: 'neutral' };
     case 'computerCheck':
-      return { text: pick(LINES.computerCheck, rand), tone: 'taunt' };
+      return { text: pick(lines.computerCheck, rand), tone: 'taunt' };
     case 'promotion':
       return {
-        text: pick(event.by === 'player' ? LINES.promotionPlayer : LINES.promotionComputer, rand),
+        text: pick(event.by === 'player' ? lines.promotionPlayer : lines.promotionComputer, rand),
         tone: event.by === 'player' ? 'praise' : 'taunt',
       };
     case 'castle':
       return {
-        text: pick(event.by === 'player' ? LINES.castlePlayer : LINES.castleComputer, rand),
+        text: pick(event.by === 'player' ? lines.castlePlayer : lines.castleComputer, rand),
         tone: 'neutral',
       };
     case 'lead':
       return {
         text:
           event.who === 'computer'
-            ? pick(LINES.leadComputer, rand)
+            ? pick(lines.leadComputer, rand)
             : event.who === 'player'
-              ? pick(LINES.leadPlayer, rand)
-              : pick(LINES.leadEven, rand),
+              ? pick(lines.leadPlayer, rand)
+              : pick(lines.leadEven, rand),
         tone: event.who === 'even' ? 'neutral' : 'coach',
       };
     default:

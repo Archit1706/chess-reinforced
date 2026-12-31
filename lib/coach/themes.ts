@@ -1,4 +1,4 @@
-/** What a slip was about: a habit to build, and where on the site to practise it. */
+/** What a slip was about: a habit to build, and where on the site to practice it. */
 import type { Facts, Motif } from './facts';
 
 export type Theme =
@@ -136,7 +136,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'slow moves in the opening',
     tip: 'In the opening: a pawn in the centre, knights and bishops out, then castle.',
     deeper: 'Compare how many pieces each side has out. Falling behind is what costs you here.',
-    links: [lesson('control the centre', 'opening-principles/center-control'), { label: 'Practise an opening', href: '/openings' }],
+    links: [lesson('control the centre', 'opening-principles/center-control'), { label: 'Practice an opening', href: '/openings' }],
   },
   plan: {
     label: 'moves without a clear purpose',
@@ -148,7 +148,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'endgame technique',
     tip: 'With few pieces left, bring the king to the centre and push your passed pawns.',
     deeper: 'Active king, active rook, then pawns. Passive defence usually loses.',
-    links: [lesson('king and pawn endgames', 'endgame-basics/king-pawn-endgame'), lesson('rook endgames', 'endgame-basics/rook-endgames'), { label: 'Practise endgames', href: '/endgames' }],
+    links: [lesson('king and pawn endgames', 'endgame-basics/king-pawn-endgame'), lesson('rook endgames', 'endgame-basics/rook-endgames'), { label: 'Practice endgames', href: '/endgames' }],
   },
 };
 

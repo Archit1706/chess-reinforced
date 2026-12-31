@@ -9,7 +9,7 @@ export interface GameSummaryDTO {
   result: string; // '1-0' | '0-1' | '1/2-1/2' | '*'
   playerColor: string; // 'white' | 'black'
   outcome: GameOutcome; // derived from result + playerColor
-  opponentType: string; // 'computer' | 'puzzle'
+  opponentType: string; // 'computer', 'computer:<opponent id>' or 'puzzle'
   opponentElo: number | null;
   openingName: string | null;
   openingEco: string | null;

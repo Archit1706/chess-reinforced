@@ -293,8 +293,8 @@ function settingsForElo(elo: number): {
 } {
   // Per-call time budget — high-ELO searches get a little more so the deeper
   // iterations have a chance to finish (quiescence + TT costs more per node).
-  if (elo < 1000) return { depth: 1, blunderChance: 0.35, budgetMs: 400 };
-  if (elo < 1400) return { depth: 2, blunderChance: 0.15, budgetMs: 600 };
+  if (elo < 1000) return { depth: 1, blunderChance: 0.45, budgetMs: 400 };
+  if (elo < 1400) return { depth: 2, blunderChance: 0.36, budgetMs: 600 };
   if (elo < 1800) return { depth: 3, blunderChance: 0.05, budgetMs: 800 };
   return { depth: 4, blunderChance: 0, budgetMs: 1200 };
 }
@@ -332,9 +332,14 @@ export function evaluateFen(fen: string, depth = 2): number {
  * Best move (UCI) for the side to move at `fen`, or null if there are none.
  * Uses iterative deepening under a ~700ms time budget (so the UI never blocks)
  * and scales strength with `elo`: lower ratings cap depth shallower and
- * occasionally play a random move so the bot feels beatable.
+ * occasionally play a random move so the bot feels beatable. `taste` adds centipawns to moves an
+ * opponent's style likes.
  */
-export function getLocalBestMove(fen: string, elo = 1500): string | null {
+export function getLocalBestMove(
+  fen: string,
+  elo = 1500,
+  taste?: (uci: string) => number
+): string | null {
   let game: Chess;
   try {
     game = new Chess(fen);
@@ -347,19 +352,23 @@ export function getLocalBestMove(fen: string, elo = 1500): string | null {
   const { depth: maxDepth, blunderChance, budgetMs } = settingsForElo(elo);
 
   if (Math.random() < blunderChance) {
-    return toUci(moves[Math.floor(Math.random() * moves.length)]);
+    const random = () => toUci(moves[Math.floor(Math.random() * moves.length)]);
+    if (!taste) return random();
+    // A mistake in character: the most tempting of three.
+    return [random(), random(), random()].reduce((a, b) => (taste(b) > taste(a) ? b : a));
   }
 
   deadline = Date.now() + budgetMs;
   resetSearchState();
 
   let bestMove: VMove = moves[0];
+  const likings = new Map(taste ? moves.map((m) => [toUci(m), taste(toUci(m))]) : []);
+  const liking = (m: VMove) => likings.get(toUci(m)) ?? 0;
 
   for (let d = 1; d <= maxDepth; d++) {
+    let iterationBest = bestMove;
     try {
       const ordered = orderMoves(moves, 0, moveKey(bestMove));
-      let alpha = -Infinity;
-      let iterationBest = bestMove;
       let iterationScore = -Infinity;
 
       for (const m of ordered) {
@@ -371,7 +380,7 @@ export function getLocalBestMove(fen: string, elo = 1500): string | null {
         const raw = -negamax(game, d - 1, -Infinity, Infinity, 1);
         game.undo();
         // Tie-break jitter (≤5 cp, never on mate scores) only for selection.
-        const score = Math.abs(raw) > MATE - 10000 ? raw : raw + Math.random() * 5;
+        const score = Math.abs(raw) > MATE - 10000 ? raw : raw + Math.random() * 5 + liking(m);
         if (score > iterationScore) {
           iterationScore = score;
           iterationBest = m;
@@ -379,8 +388,10 @@ export function getLocalBestMove(fen: string, elo = 1500): string | null {
       }
       bestMove = iterationBest; // only committed when the depth completes
     } catch (e) {
-      if (e === ABORT) break;
-      throw e;
+      if (e !== ABORT) throw e;
+      // Out of time in the very first pass: the best so far, not just any move.
+      if (d === 1) bestMove = iterationBest;
+      break;
     }
     if (Date.now() > deadline) break;
   }

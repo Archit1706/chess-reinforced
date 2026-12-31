@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { GameViewer, GameReview, MistakeTrainer } from '@/components/chess';
 import { GameOpening } from '@/components/openings/GameOpening';
 import type { PracticeLine } from '@/lib/openings/types';
+import { savedOpponentName } from '@/lib/opponents/cast';
 import { cn } from '@/lib/utils';
 import { fetchGame, deleteGame } from '@/lib/games/client';
 import { useLoad } from '@/hooks/useLoad';
@@ -156,7 +157,7 @@ export function GameDetail({ lines }: { lines: PracticeLine[] }) {
       <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap -mt-3">
         <span className="inline-flex items-center gap-1">
           <Bot className="h-4 w-4" />
-          Computer{game.opponentElo ? ` (${game.opponentElo} ELO)` : ''}
+          {savedOpponentName(game.opponentType)}{game.opponentElo ? ` (${game.opponentElo} ELO)` : ''}
         </span>
         <span>·</span>
         <span>You played {game.playerColor}</span>

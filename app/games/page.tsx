@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { savedOpponentName } from '@/lib/opponents/cast';
 import { cn } from '@/lib/utils';
 import { fetchGames, deleteGame } from '@/lib/games/client';
 import { useLoad } from '@/hooks/useLoad';
@@ -114,7 +115,7 @@ export default function GamesPage() {
                   <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5 flex-wrap">
                     <span className="inline-flex items-center gap-1">
                       <Bot className="h-3 w-3" />
-                      Computer{game.opponentElo ? ` (${game.opponentElo})` : ''}
+                      {savedOpponentName(game.opponentType)}{game.opponentElo ? ` (${game.opponentElo})` : ''}
                     </span>
                     <span>·</span>
                     <span>You played {game.playerColor}</span>

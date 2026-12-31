@@ -266,6 +266,17 @@ Achievements are computed client-side from real `user.stats`.
   notable events (blunder, big capture, check, undo, castle, promotion, game start/end, occasional
   lead nudge), never every move.
 
+### Computer opponents (`lib/opponents/`)
+- `cast.ts` is who they are (text, voice, lesson), `style.ts` how they play, `levels.ts` the levels. Opponent and level are
+  independent: `opponent` in `game-store` changes only with a new game, the level at any time.
+- A move: a favourite opening (`BOOK`), else the move the level would play, which `pickStyled` may swap for one the style likes
+  (`TASTE`) that scores about the same. The candidates come from a second, full-strength search: raising MultiPV on the
+  rating-limited search makes it play far worse. Below 1320 the local engine adds the same taste to its scores.
+- After changing a taste or a book, play a few dozen games against `classic` at the same level: check that the style shows and
+  that the score stays near even.
+- Saved games keep the opponent in `opponentType` (`computer:<id>`, plain `computer` for the all-rounder), so ids are permanent.
+  "Beaten at" in the new-game dialog is worked out from My Games.
+
 ### Two players, one device (`/two-player`)
 - `lib/two-player/game.ts` holds the whole game as pure functions that take the time as an argument (tested). Don't use
   `game-store` for it: that is the computer game, and its stats and saved game. These games never touch stats or My Games.

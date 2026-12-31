@@ -4,6 +4,7 @@ import { Chess, Square, Move } from 'chess.js';
 import type { ChessColor, BoardConfig, GameResult } from '@/types/chess';
 import { createGame, getGameState, makeMove, undoMove, detectOpening } from '@/lib/chess';
 import { playSound } from '@/lib/sound';
+import type { OpponentId } from '@/lib/opponents/cast';
 import { clearSavedGame, loadSavedGame, saveGame } from '@/lib/saved-game';
 import { LIVE_INDEX, indexForPly, viewedPly } from '@/lib/history-nav';
 
@@ -23,6 +24,8 @@ interface GameState {
   mode: GameMode;
   playerColor: ChessColor;
   computerElo: number;
+  /** Who the computer plays as. Changes only with a new game. */
+  opponent: OpponentId;
 
   // Board state
   fen: string;
@@ -68,6 +71,7 @@ interface GameActions {
   setMode: (mode: GameMode) => void;
   setPlayerColor: (color: ChessColor) => void;
   setComputerElo: (elo: number) => void;
+  setOpponent: (opponent: OpponentId) => void;
   loadPgn: (pgn: string) => void;
   loadFen: (fen: string) => void;
 
@@ -111,6 +115,7 @@ const createInitialState = (): Omit<GameState, 'game'> => ({
   // game isn't a blowout; the difficulty selector is one click away. Returning
   // users keep their own choice (computerElo is persisted).
   computerElo: 800,
+  opponent: 'classic',
   fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
   turn: 'w',
   isGameOver: false,
@@ -217,6 +222,8 @@ export const useGameStore = create<GameState & GameActions>()(
       },
 
       setComputerElo: (elo) => set({ computerElo: elo }),
+
+      setOpponent: (opponent) => set({ opponent }),
 
       loadPgn: (pgn) => {
         const game = new Chess();
@@ -518,6 +525,7 @@ export const useGameStore = create<GameState & GameActions>()(
         // Only persist configuration, not game state
         config: state.config,
         computerElo: state.computerElo,
+        opponent: state.opponent,
         playerColor: state.playerColor,
       }),
     }

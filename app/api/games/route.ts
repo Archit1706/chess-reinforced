@@ -1,3 +1,4 @@
+import { OPPONENT_IDS, opponentType } from '@/lib/opponents/cast';
 import { NextRequest, NextResponse } from 'next/server';
 import { getGames, getGamesWithMoves, saveGame } from '@/lib/games/repository';
 import { saveId, savedAt } from '@/lib/input';
@@ -12,7 +13,7 @@ const MAX_PGN_BYTES = 64 * 1024; // 64 KB is plenty for any realistic chess game
 const MAX_OPENING_LEN = 120;
 const ALLOWED_RESULTS = new Set(['1-0', '0-1', '1/2-1/2', '*']);
 const ALLOWED_COLORS = new Set(['w', 'b', 'white', 'black']);
-const ALLOWED_OPPONENT_TYPES = new Set(['computer', 'puzzle', 'human']);
+const ALLOWED_OPPONENT_TYPES = new Set(['computer', 'puzzle', 'human', ...OPPONENT_IDS.map(opponentType)]);
 
 function clampString(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
@@ -56,8 +57,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid playerColor' }, { status: 400 });
     }
 
-    const opponentType = clampString(body.opponentType, 16) ?? 'computer';
-    if (!ALLOWED_OPPONENT_TYPES.has(opponentType)) {
+    const type = clampString(body.opponentType, 32) ?? 'computer';
+    if (!ALLOWED_OPPONENT_TYPES.has(type)) {
       return NextResponse.json({ error: 'Invalid opponentType' }, { status: 400 });
     }
 
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
       pgn,
       result,
       playerColor,
-      opponentType,
+      opponentType: type,
       opponentElo,
       openingName: clampString(body.openingName, MAX_OPENING_LEN),
       openingEco: clampString(body.openingEco, 8),

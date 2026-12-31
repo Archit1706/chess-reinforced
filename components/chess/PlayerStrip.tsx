@@ -10,6 +10,8 @@ interface PlayerStripProps {
   color: 'w' | 'b';
   name: string;
   rating?: number;
+  /** The glyph beside the name; a king unless given. */
+  piece?: string;
   /** Moves up to the position on the board. */
   moves: Move[];
   /** Points this side is ahead by; shown only when positive. */
@@ -23,7 +25,7 @@ interface PlayerStripProps {
 }
 
 /** One player's edge of the board: name, captured pieces and material lead. */
-export function PlayerStrip({ color, name, rating, moves, lead, active, className, children, clock }: PlayerStripProps) {
+export function PlayerStrip({ color, name, rating, piece = '♚', moves, lead, active, className, children, clock }: PlayerStripProps) {
   const captured = capturedBy(moves, color);
   return (
     <div className={cn('flex h-14 items-center gap-3', className)}>
@@ -35,7 +37,8 @@ export function PlayerStrip({ color, name, rating, moves, lead, active, classNam
           active ? 'border-signal' : 'border-border'
         )}
       >
-        ♚{'\uFE0E'}
+        {piece}
+        {'\uFE0E'}
       </div>
       <div className={clock ? 'min-w-0 flex-1 overflow-hidden' : 'shrink-0'}>
         <p className="flex items-baseline gap-1.5 text-sm font-semibold leading-tight">

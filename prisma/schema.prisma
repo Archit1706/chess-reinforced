@@ -221,7 +221,7 @@ model GameHistory {
   playerColor String   // white, black
 
   // Opponent info
-  opponentType String  // computer, puzzle
+  opponentType String  // computer, computer:<opponent id>, puzzle
   opponentElo  Int?    // Computer ELO if applicable
 
   // Game metadata

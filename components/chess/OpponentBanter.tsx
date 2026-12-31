@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useGameStore } from '@/store/game-store';
 import { useUIStore } from '@/store/ui-store';
+import { findOpponent } from '@/lib/opponents/cast';
 import {
   banterLine,
   materialBalance,
@@ -23,7 +24,7 @@ import {
  * fast, reliable and never blocks play.
  */
 export function OpponentBanter() {
-  const { history, fen, isGameOver, isCheckmate, turn, playerColor, mode } = useGameStore();
+  const { history, fen, isGameOver, isCheckmate, turn, playerColor, mode, opponent } = useGameStore();
   const opponentBanter = useUIStore((s) => s.opponentBanter);
 
   const [line, setLine] = useState<BanterLine | null>(null);
@@ -54,14 +55,15 @@ export function OpponentBanter() {
     memory.current = nextMemory;
 
     if (event) {
-      let l = banterLine(event, Math.random());
-      if (l.text && l.text === lastText.current) l = banterLine(event, Math.random());
+      const { voice } = findOpponent(opponent);
+      let l = banterLine(event, Math.random(), voice);
+      if (l.text && l.text === lastText.current) l = banterLine(event, Math.random(), voice);
       if (l.text) {
         lastText.current = l.text;
         setLine(l);
       }
     }
-  }, [history, fen, isGameOver, isCheckmate, turn, playerColor, mode, opponentBanter]);
+  }, [history, fen, isGameOver, isCheckmate, turn, playerColor, mode, opponent, opponentBanter]);
 
   if (!opponentBanter || mode !== 'vsComputer' || !line) return null;
 

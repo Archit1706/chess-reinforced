@@ -11,10 +11,12 @@ interface Props {
   paragraphs: string[];
   links: { href: string; label: string }[];
   faqs: Faq[];
+  /** More about the tool, below the text. */
+  children?: React.ReactNode;
 }
 
 /** What an interactive page is for, in plain text below the tool itself. */
-export function AboutTool({ name, path, title, paragraphs, links, faqs }: Props) {
+export function AboutTool({ name, path, title, paragraphs, links, faqs, children }: Props) {
   return (
     <>
       <JsonLd graph={[breadcrumbLd([{ name: 'Home', path: '/' }, { name, path }]), faqLd(faqs)]} />
@@ -41,6 +43,7 @@ export function AboutTool({ name, path, title, paragraphs, links, faqs }: Props)
         </section>
         <FaqList faqs={faqs} />
       </div>
+      {children}
       <SiteFooter />
     </>
   );

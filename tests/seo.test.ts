@@ -15,6 +15,7 @@ import { withProgress } from '@/lib/lessons/progress';
 import { puzzlesForTheme } from '@/lib/puzzles/collections';
 import { SITE_URL } from '@/lib/site';
 import { allTextPages, llmsFull, llmsIndex, toPlainMarkdown } from '@/lib/text-export';
+import { OPPONENTS } from '@/lib/opponents/cast';
 import { endgames } from '@/prisma/content/endgames';
 import { openings } from '@/prisma/content/openings';
 import { puzzleThemes } from '@/prisma/content/puzzle-themes';
@@ -54,6 +55,7 @@ describe('internal links', () => {
     ...puzzleThemes.map((t) => t.learn.href),
     ...openings.map((o) => o.learn.href),
     ...endgames.map((e) => e.learn.href),
+    ...OPPONENTS.map((o) => o.learn.href),
     ...['components/layout/SiteFooter.tsx', 'components/landing/Landing.tsx', 'components/landing/Scoresheet.tsx', 'app/play/layout.tsx',
       'app/analysis/layout.tsx', 'app/coordinates/layout.tsx', 'app/two-player/layout.tsx',
     ].flatMap((f) => Array.from(readFileSync(f, 'utf8').matchAll(/href(?:=|: )["'](\/[^"']*)["']/g), (m) => m[1])),

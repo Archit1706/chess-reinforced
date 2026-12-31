@@ -23,7 +23,7 @@ const rows: [Entry, Entry][] = [
   [
     {
       title: 'Play the computer',
-      text: 'From a gentle 800 up to Stockfish at 2500, with hints when you’re stuck.',
+      text: 'Seven opponents with their own style, from a gentle 800 up to 2500.',
       href: '/play',
     },
     {
