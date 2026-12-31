@@ -20,8 +20,14 @@ const questions = [
   { href: '/guides/chess-ratings', label: 'What is a good rating?' },
 ];
 
-export function Landing({ firstLesson }: { firstLesson: NextLesson | null }) {
-  const plan = useToday(firstLesson);
+interface Props {
+  firstLesson: NextLesson | null;
+  /** Every opening line taught, to tell which of the player's are due. */
+  openingIds: string[];
+}
+
+export function Landing({ firstLesson, openingIds }: Props) {
+  const plan = useToday(firstLesson, openingIds);
   const [solved, setSolved] = useState(false);
 
   return (

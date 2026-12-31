@@ -19,6 +19,12 @@ export interface TrainerLine {
   moves: TrainerMove[];
 }
 
+/** A line in the practice that mixes all openings. */
+export interface PracticeLine extends TrainerLine {
+  opening: string;
+  side: 'w' | 'b';
+}
+
 /** Moves with numbers: "1.e4", "e5", "2.Nf3". */
 export const numbered = (moves: { san: string }[]) =>
   moves.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m.san}` : m.san));

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { lineState } from '@/lib/openings/progress';
+import { isKnown, lineState } from '@/lib/openings/progress';
 import { useOpeningStore } from '@/store/opening-store';
 
 /** "2 of 3 learned" beside an opening in the list. Lines due again are named first. */
@@ -12,7 +12,7 @@ export function ProgressNote({ ids }: { ids: string[] }) {
     const states = ids.map((id) => lineState(progress[id], Date.now()));
     setCounts({
       due: states.filter((s) => s === 'due').length,
-      known: states.filter((s) => s !== 'new').length,
+      known: ids.filter((id) => isKnown(progress[id])).length,
     });
   }, [ids, progress]);
 

@@ -1,4 +1,5 @@
 import { Landing } from '@/components/landing/Landing';
+import { allLineIds } from '@/lib/openings/lines';
 import { nextLesson } from '@/lib/today/next-lesson';
 import { pageMetadata } from '@/lib/seo';
 
@@ -11,5 +12,5 @@ export const metadata = pageMetadata({
 });
 
 export default function HomePage() {
-  return <Landing firstLesson={nextLesson()} />;
+  return <Landing firstLesson={nextLesson()} openingIds={allLineIds} />;
 }

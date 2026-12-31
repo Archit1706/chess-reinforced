@@ -15,6 +15,7 @@ const plan = (over: Partial<PlanInput> = {}) =>
     returning: false,
     dailyDone: false,
     unfinishedGame: null,
+    openings: { due: 0, playedToday: false },
     now,
     ...over,
   });
@@ -45,6 +46,14 @@ describe('buildPlan', () => {
     const p = plan({ server: ok({ reviewsDue: 1 }) });
     expect(p.total).toBe(3);
     expect(item(p, 'review')).toMatchObject({ detail: '1 puzzle is due again', href: '/puzzles?tab=review' });
+  });
+
+  it('lists openings only for those who practice them', () => {
+    expect(item(plan(), 'openings')).toBeUndefined();
+    const due = plan({ openings: { due: 4, playedToday: true } });
+    expect(item(due, 'openings')).toMatchObject({ detail: '4 opening lines are due', state: 'todo', href: '/openings/practice' });
+    expect(due.total).toBe(3);
+    expect(item(plan({ openings: { due: 0, playedToday: true } }), 'openings').state).toBe('done');
   });
 
   it('ticks a lesson finished today, not yesterday', () => {

@@ -26,13 +26,15 @@ interface Props {
   /** Called once when the last move is played. `clean` means no slip and no hint. */
   onFinished: (clean: boolean) => void;
   onRestart: () => void;
+  /** The line was learned before and is only being refreshed. */
+  repeat?: boolean;
   /** Buttons for what comes next, shown when the line is finished. */
   next: React.ReactNode;
   children: React.ReactNode;
 }
 
 /** One pass through one line. The parent remounts it (by `key`) to start again. */
-export function LineDrill({ line, side, phase, onStarted, onFinished, onRestart, next, children }: Props) {
+export function LineDrill({ line, side, phase, onStarted, onFinished, onRestart, repeat = false, next, children }: Props) {
   const [ply, setPly] = useState(0);
   const [missed, setMissed] = useState<string | null>(null);
   const [misses, setMisses] = useState(0);
@@ -89,8 +91,8 @@ export function LineDrill({ line, side, phase, onStarted, onFinished, onRestart,
       return phase === 'learn'
         ? { title: 'Now from memory', detail: 'Same moves, without the arrows.', tone: 'win' }
         : clean.current
-          ? { title: 'Line learned!', detail: line.plan, tone: 'right' }
-          : { title: 'Nearly there', detail: 'You needed some help. Go through it once more.', tone: 'win' };
+          ? { title: repeat ? 'Still got it!' : 'Line learned!', detail: line.plan, tone: 'right' }
+          : { title: 'Nearly there', detail: repeat ? 'You needed some help, so it stays on the list.' : 'You needed some help. Go through it once more.', tone: 'win' };
     }
     if (!wanted) return { title: 'Watch the reply', detail: last?.note ?? 'Your opponent is moving.', tone: 'neutral' };
     if (missed) {

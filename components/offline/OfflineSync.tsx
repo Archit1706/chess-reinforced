@@ -20,7 +20,8 @@ export function OfflineSync() {
   const online = useOnline();
   const sessionKnown = useUserStore((s) => s.sessionKnown);
   const userId = useUserStore((s) => s.user?.id);
-  const onOpenings = pathname.startsWith('/openings');
+  /** These pages say which opening lines are due, so they need the account's too. */
+  const showsLines = pathname === '/' || pathname.startsWith('/openings');
 
   useEffect(() => {
     if (!enabled || !offlineSupported() || savesData()) return;
@@ -55,7 +56,7 @@ export function OfflineSync() {
     const send = () => {
       if (document.visibilityState !== 'visible') return;
       void flushOutbox();
-      void useOpeningStore.getState().sync({ onlyUnsent: !onOpenings });
+      void useOpeningStore.getState().sync({ onlyUnsent: !showsLines });
       // With Clerk, `UserSync` reconciles stats instead.
       const { unsavedStats, saveProgress } = useUserStore.getState();
       if (unsavedStats && !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) void saveProgress();
@@ -71,7 +72,7 @@ export function OfflineSync() {
       clearTimeout(again);
       document.removeEventListener('visibilitychange', send);
     };
-  }, [online, sessionKnown, userId, onOpenings]);
+  }, [online, sessionKnown, userId, showsLines]);
 
   return null;
 }

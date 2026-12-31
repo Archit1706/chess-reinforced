@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openingLines, openings } from '@/lib/openings/lines';
-import { afterRun, lineState, mergeServer, nextLine, readProgress, unsentLines, writeProgress, type SyncedLine } from '@/lib/openings/progress';
+import { openingLines, openings, practiceLines } from '@/lib/openings/lines';
+import { afterRun, dayLabel, dueLines, lineState, mergeServer, nextDueAt, nextLine, openingsToday, pickDue, readProgress, unsentLines, writeProgress, type SyncedLine } from '@/lib/openings/progress';
 import { parseLines } from '@/lib/openings/repository';
 import { numbered } from '@/lib/openings/types';
 import { useOpeningStore } from '@/store/opening-store';
@@ -52,7 +52,47 @@ describe('opening progress', () => {
     expect(afterRun(p, true, 2 * DAY)).toEqual(p); // early repeat
     expect(lineState(p, 2 * DAY)).toBe('learned');
     expect(lineState(p, 4 * DAY)).toBe('due');
-    expect(lineState(afterRun(p, false, 4 * DAY), 4 * DAY)).toBe('new');
+    expect(lineState(afterRun(p, false, 4 * DAY), 4 * DAY)).toBe('due');
+  });
+
+  it('practices what is due, longest overdue first, mixing openings', () => {
+    const line = (id: string) => ({ id, opening: id[0] });
+    const lines = ['a1', 'a2', 'b1', 'b2', 'c1'].map(line);
+    const progress = {
+      a1: { level: 1, due: 5 },
+      a2: { level: 2, due: 6 },
+      b1: { level: 1, due: 7 },
+      b2: { level: 1, due: 99 },
+    };
+    const due = dueLines(lines, progress, 10);
+    expect(due.map((l) => l.id)).toEqual(['a1', 'a2', 'b1']);
+    expect(pickDue(due)?.id).toBe('a1');
+    expect(pickDue(due, line('a1'))?.id).toBe('b1');
+    expect(pickDue(due.slice(0, 2), line('a1'))?.id).toBe('a2');
+    expect(pickDue([line('a1')], line('a1'))?.id).toBe('a1');
+    expect(pickDue([])).toBeUndefined();
+    // A slip stays on the list, behind the others.
+    const slipped = { ...progress, a1: afterRun(progress.a1, false, 10) };
+    expect(dueLines(lines, slipped, 10).map((l) => l.id)).toEqual(['a2', 'b1', 'a1']);
+    expect(nextDueAt(['a1', 'b2', 'c1'], { b2: progress.b2 })).toBe(99);
+    expect(nextDueAt(['c1'], progress)).toBeNull();
+  });
+
+  it('says when a line comes back, and what the home page should list', () => {
+    const now = new Date(2026, 5, 10, 21);
+    const at = (d: number, h: number) => new Date(2026, 5, d, h).getTime();
+    expect(dayLabel(at(10, 23), +now)).toBe('later today');
+    expect(dayLabel(at(11, 1), +now)).toBe('tomorrow');
+    expect(dayLabel(at(13, 23), +now)).toBe('in 3 days');
+    const progress = { a: { level: 1, due: at(11, 9), at: at(10, 9) }, gone: { level: 1, due: 1 } };
+    expect(openingsToday(['a', 'b'], progress, now)).toEqual({ due: 0, playedToday: true });
+    expect(openingsToday(['a', 'b'], progress, new Date(2026, 5, 11, 10))).toEqual({ due: 1, playedToday: false });
+  });
+
+  it('has no opening whose page the practice page would hide', () => {
+    expect(openings.map((o) => o.slug)).not.toContain('practice');
+    const lines = practiceLines();
+    expect(new Set(lines.map((l) => l.id)).size).toBe(lines.length);
   });
 
   it('opens at what is due, then what is new', () => {
@@ -130,10 +170,10 @@ describe('account sync', () => {
     it('keeps a run until the account has it', async () => {
       status = 503; // the table isn't there yet
       store().record('a', true);
-      await store().sync();
+      expect(await store().sync()).toBe(false);
       expect(unsentLines(readProgress('anna'))).toHaveLength(1);
       status = 200;
-      await store().sync({ onlyUnsent: true });
+      expect(await store().sync({ onlyUnsent: true })).toBe(true);
       expect(unsentLines(readProgress('anna'))).toHaveLength(0);
       const calls = bodies.length;
       await store().sync({ onlyUnsent: true });

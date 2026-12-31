@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { PracticeLink } from '@/components/openings/PracticeLink';
 import { ProgressNote } from '@/components/openings/ProgressNote';
 import { FaqList } from '@/components/seo/FaqList';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { lineId, openingPath, openings } from '@/lib/openings/lines';
+import { allLineIds, lineId, openingPath, openings } from '@/lib/openings/lines';
 import { breadcrumbLd, faqLd, pageMetadata, type Faq } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/site';
 
@@ -61,6 +62,7 @@ export default function OpeningsPage() {
           First see each move and why it is played. Then play the line from memory. Lines you know
           come back for a repeat after a day, then after longer and longer gaps.
         </p>
+        <PracticeLink ids={allLineIds} />
         <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-10">
           {groups.map((group) => (
             <section key={group.side}>

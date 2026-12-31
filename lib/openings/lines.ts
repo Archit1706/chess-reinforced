@@ -1,7 +1,7 @@
 /** Openings read into moves the board and the page text can use. */
 import { Chess } from 'chess.js';
 import { openings, type Opening } from '@/prisma/content/openings';
-import type { TrainerLine, TrainerMove } from './types';
+import type { PracticeLine, TrainerLine, TrainerMove } from './types';
 
 export const openingPath = (slug: string) => `/openings/${slug}`;
 export const findOpening = (slug: string) => openings.find((o) => o.slug === slug);
@@ -30,5 +30,10 @@ export function openingLines(opening: Opening): TrainerLine[] {
     return { id: lineId(opening.slug, line.id), name: line.name, plan: line.plan, moves };
   });
 }
+
+export const allLineIds = openings.flatMap((o) => o.lines.map((l) => lineId(o.slug, l.id)));
+
+export const practiceLines = (): PracticeLine[] =>
+  openings.flatMap((o) => openingLines(o).map((line) => ({ ...line, opening: o.name, side: o.side })));
 
 export { openings };

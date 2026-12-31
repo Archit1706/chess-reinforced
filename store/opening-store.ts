@@ -18,8 +18,8 @@ interface OpeningStore {
   refresh: () => void;
   /** Store a run from memory, here and in the account. */
   record: (id: string, clean: boolean) => void;
-  /** Exchange lines with the account. Does nothing for guests. Never throws. */
-  sync: (options?: { onlyUnsent?: boolean }) => Promise<void>;
+  /** Exchange lines with the account. Does nothing for guests. Never throws; false when an account couldn't be reached. */
+  sync: (options?: { onlyUnsent?: boolean }) => Promise<boolean>;
 }
 
 const signedIn = () => {
@@ -31,22 +31,23 @@ const signedIn = () => {
   );
 };
 
-let running: Promise<void> | null = null;
+let running: Promise<boolean> | null = null;
 
-async function exchange(onlyUnsent: boolean, show: (progress: OpeningProgress) => void) {
+async function exchange(onlyUnsent: boolean, show: (progress: OpeningProgress) => void): Promise<boolean> {
   const owner = currentOwner();
   const sent = unsentLines(readProgress(owner));
-  if (onlyUnsent && sent.length === 0) return;
+  if (onlyUnsent && sent.length === 0) return true;
   try {
     const res = await postJson('/api/openings', { owner, lines: sent });
-    if (!res.ok) return; // still marked unsent, so the next sync tries again
+    if (!res.ok) return false; // still marked unsent, so the next sync tries again
     const { lines } = (await res.json()) as { lines: SyncedLine[] };
     // Read again: a run may have finished, here or in another tab, in the meantime.
     const merged = mergeServer(readProgress(owner), lines, sent);
     writeProgress(owner, merged);
     if (currentOwner() === owner) show(merged);
+    return true;
   } catch {
-    /* no connection: same as above */
+    return false; // no connection: same as above
   }
 }
 
@@ -66,12 +67,14 @@ export const useOpeningStore = create<OpeningStore>()((set, get) => ({
   },
 
   sync: async ({ onlyUnsent = false } = {}) => {
-    if (!signedIn()) return;
-    const mine = (running ?? Promise.resolve()).then(() =>
-      signedIn() ? exchange(onlyUnsent, (progress) => set({ progress })) : undefined
+    const isGuest = () => currentOwner() === 'guest';
+    if (!signedIn()) return isGuest();
+    const mine = (running ?? Promise.resolve(true)).then(() =>
+      signedIn() ? exchange(onlyUnsent, (progress) => set({ progress })) : isGuest()
     );
     running = mine;
-    await mine;
+    const reached = await mine;
     if (running === mine) running = null;
+    return reached;
   },
 }));

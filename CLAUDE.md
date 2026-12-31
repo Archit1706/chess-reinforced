@@ -300,6 +300,9 @@ Every page's text must be in the server HTML, because crawlers and most AI agent
 - Lines live in `prisma/content/openings.ts` as SAN with `{notes}`; `lib/openings/lines.ts` replays them at build time.
   Lines of one opening may split only on the opponent's move, so each position has one answer (`npm test` checks).
 - `LineDrill` is one pass through a line, `OpeningTrainer` picks lines and phases (learn, then from memory).
+- `/openings/practice` (`OpeningPractice`) runs the due lines of all openings. It keeps no queue: the next line is picked from
+  the stored progress, where a slip makes a line due at once (level 0), so leaving halfway loses nothing. It is `noindex`
+  and not in the sitemap. The home page's Today list counts due lines with `openingsToday`.
 - Progress (`lib/openings/progress.ts`, `store/opening-store.ts`) is kept in localStorage per player. Accounts also sync it
   through `/api/openings`; the latest run of a line wins. Guests never have rows: their lines move to the account's
   local copy at sign-in, so `claimGuest` doesn't handle this table. Until the table is pushed the API answers 503 and

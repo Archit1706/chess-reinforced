@@ -13,7 +13,7 @@ const ASSETS = 'chess-assets';
 const VERSION_HEADER = 'x-kept-from';
 
 const BUNDLE = '/offline/bundle.json';
-const BASIC_PAGES = ['/offline', '/', '/lessons', '/play', '/two-player', '/puzzles', '/openings', '/analysis', '/coordinates'];
+const BASIC_PAGES = ['/offline', '/', '/lessons', '/play', '/two-player', '/puzzles', '/openings', '/openings/practice', '/analysis', '/coordinates'];
 const ENGINE = [
   '/engine/stockfish-18-lite-single.js',
   '/engine/stockfish-18-lite-single.wasm',

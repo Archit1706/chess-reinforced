@@ -29,6 +29,10 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 - **Game Review**: move-by-move accuracy, classification (blunder/mistake/…), and per-side accuracy
 - Finished games are auto-saved to **My Games** (replay, re-analyze, export PGN)
 
+### Opening Practice
+- One button runs every opening line that is due, mixed across openings (`/openings/practice`); a line you slip on stays on the list until you play it clean
+- Due lines also show up in the home page's Today list
+
 ### Two Players, One Device
 - Play a friend on the same phone, tablet or computer (`/two-player`), with a chess clock (presets or your own time and increment) or without
 - Three ways to sit: side by side, passing the device (the board turns), or face to face (the far side's pieces and clock are turned round)

@@ -35,9 +35,48 @@ export function afterRun(prev: LineProgress | undefined, clean: boolean, now: nu
   return { level, due: now + GAPS[Math.min(level, GAPS.length) - 1] * DAY, at: now, unsent: true };
 }
 
+/** A line that slipped is due at once, so it comes back even if the reader leaves. */
 export function lineState(p: LineProgress | undefined, now: number): LineState {
-  if (!p || p.level === 0) return 'new';
-  return p.due <= now ? 'due' : 'learned';
+  if (!p) return 'new';
+  return p.level === 0 || p.due <= now ? 'due' : 'learned';
+}
+
+/** Played from memory without help, last time. */
+export const isKnown = (p: LineProgress | undefined) => (p?.level ?? 0) > 0;
+
+/** Due lines of all openings, longest overdue first. A line that just slipped goes last. */
+export function dueLines<T extends { id: string }>(lines: T[], progress: OpeningProgress, now: number): T[] {
+  return lines
+    .filter((l) => lineState(progress[l.id], now) === 'due')
+    .sort((a, b) => progress[a.id].due - progress[b.id].due);
+}
+
+/** The next line to practice: from another opening than the last one if possible. */
+export function pickDue<T extends { id: string; opening: string }>(due: T[], last?: T): T | undefined {
+  return due.find((l) => l.opening !== last?.opening) ?? due.find((l) => l.id !== last?.id) ?? due[0];
+}
+
+/** When the next learned line comes back, or null if there is none. */
+export function nextDueAt(ids: string[], progress: OpeningProgress): number | null {
+  const times = ids.flatMap((id) => (progress[id] ? [progress[id].due] : []));
+  return times.length > 0 ? Math.min(...times) : null;
+}
+
+/** "later today", "tomorrow", "in 3 days". */
+export function dayLabel(then: number, now: number): string {
+  const midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+  const days = Math.round((midnight(then) - midnight(now)) / DAY);
+  if (days <= 0) return 'later today';
+  return days === 1 ? 'tomorrow' : `in ${days} days`;
+}
+
+/** For the home page's list. */
+export function openingsToday(ids: string[], progress: OpeningProgress, now: Date) {
+  const mine = ids.flatMap((id) => (progress[id] ? [progress[id]] : []));
+  return {
+    due: mine.filter((p) => lineState(p, now.getTime()) === 'due').length,
+    playedToday: mine.some((p) => p.at && new Date(p.at).toDateString() === now.toDateString()),
+  };
 }
 
 /** Where to start: a line due again, else the first not learned, else the first. */

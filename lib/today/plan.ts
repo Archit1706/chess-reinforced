@@ -4,7 +4,7 @@ import type { Loaded } from '@/lib/load';
 import type { NextLesson, TodayDTO } from './types';
 
 export interface PlanItem {
-  id: 'game' | 'puzzle' | 'review' | 'lesson';
+  id: 'game' | 'puzzle' | 'review' | 'openings' | 'lesson';
   title: string;
   detail: string;
   /** `idle` has nothing to do, so it doesn't count towards the day. */
@@ -19,6 +19,8 @@ export interface PlanInput {
   returning: boolean;
   dailyDone: boolean;
   unfinishedGame: { move: number; color: 'w' | 'b' } | null;
+  /** Opening lines to repeat, as this browser knows them. */
+  openings: { due: number; playedToday: boolean };
   now: Date;
 }
 
@@ -41,6 +43,16 @@ function reviewItem(server: PlanInput['server'], returning: boolean): PlanItem {
   return server.status === 'loading'
     ? { ...base, detail: 'Checking what’s due…', state: 'idle' }
     : { ...base, detail: 'Couldn’t check what’s due. Open it to see.', state: 'idle', href: REVIEW_HREF };
+}
+
+/** Only for players who use the trainer, and only on days it has something to say. */
+function openingsItem({ due, playedToday }: PlanInput['openings']): PlanItem[] {
+  const base = { id: 'openings', title: 'Openings' } as const;
+  if (due > 0) {
+    const detail = due === 1 ? '1 opening line is due' : `${due} opening lines are due`;
+    return [{ ...base, detail, state: 'todo', href: '/openings/practice' }];
+  }
+  return playedToday ? [{ ...base, detail: 'Practiced today. Nothing more is due.', state: 'done', href: '/openings' }] : [];
 }
 
 function lessonItem({ server, firstLesson, returning, now }: PlanInput): PlanItem {
@@ -72,6 +84,7 @@ export function buildPlan(input: PlanInput): { items: PlanItem[]; done: number; 
       href: '/puzzles',
     },
     reviewItem(server, returning),
+    ...openingsItem(input.openings),
     lessonItem(input),
   ];
   if (unfinishedGame) {

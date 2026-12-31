@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronRight, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { TrainerLine } from '@/lib/openings/types';
-import { lineState, nextLine } from '@/lib/openings/progress';
+import { isKnown, lineState, nextLine } from '@/lib/openings/progress';
 import { cn } from '@/lib/utils';
 import { useOpeningStore } from '@/store/opening-store';
 import { useUserStore } from '@/store/user-store';
@@ -26,8 +26,7 @@ export function OpeningTrainer({ lines, side }: { lines: TrainerLine[]; side: 'w
   /** Known lines go straight to the test. */
   const open = (index: number, phase?: Phase) => {
     started.current = true;
-    const known = lineState(progress[lines[index].id], Date.now()) !== 'new';
-    setRun((r) => ({ index, phase: phase ?? (known ? 'test' : 'learn'), n: r.n + 1 }));
+    setRun((r) => ({ index, phase: phase ?? (isKnown(progress[lines[index].id]) ? 'test' : 'learn'), n: r.n + 1 }));
   };
 
   useEffect(() => {
@@ -40,7 +39,7 @@ export function OpeningTrainer({ lines, side }: { lines: TrainerLine[]; side: 'w
     setNow(Date.now());
     if (started.current) return;
     const index = nextLine(lines.map((l) => l.id), progress, Date.now());
-    const phase = lineState(progress[lines[index].id], Date.now()) === 'new' ? 'learn' : 'test';
+    const phase = isKnown(progress[lines[index].id]) ? 'test' : 'learn';
     setRun((r) => (r.index === index && r.phase === phase ? r : { index, phase, n: r.n + 1 }));
   }, [lines, progress]);
 
