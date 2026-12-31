@@ -8,6 +8,7 @@ import { HeroBoard } from '@/components/landing/HeroBoard';
 import { Scoresheet } from '@/components/landing/Scoresheet';
 import { Today } from '@/components/landing/Today';
 import { useToday } from '@/hooks/useToday';
+import type { EndgameRef } from '@/lib/endgames/types';
 import type { NextLesson } from '@/lib/today/types';
 import { PromotionPath } from '@/components/landing/PromotionPath';
 
@@ -24,10 +25,12 @@ interface Props {
   firstLesson: NextLesson | null;
   /** Every opening line taught, to tell which of the player's are due. */
   openingIds: string[];
+  /** Every endgame position, for the same reason. */
+  endgames: EndgameRef[];
 }
 
-export function Landing({ firstLesson, openingIds }: Props) {
-  const plan = useToday(firstLesson, openingIds);
+export function Landing({ firstLesson, openingIds, endgames }: Props) {
+  const plan = useToday(firstLesson, openingIds, endgames);
   const [solved, setSolved] = useState(false);
 
   return (

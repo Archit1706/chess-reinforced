@@ -63,9 +63,9 @@ const rows: [Entry, Entry][] = [
       href: '/analysis',
     },
     {
-      title: 'Meet your misses again',
-      text: 'Puzzles you got wrong come back later, until you get them right.',
-      href: '/puzzles',
+      title: 'Win the endgame',
+      text: '52 endings against Stockfish. It warns you when a win slips away.',
+      href: '/endgames',
     },
   ],
 ];

@@ -2,10 +2,12 @@
 
 import { prisma } from '@/lib/db';
 import { boundedInt } from '@/lib/input';
+import { allPositionIds } from '@/lib/endgames/catalog';
 import { allLineIds } from './lines';
 import type { SyncedLine } from './progress';
 
-const known = new Set(allLineIds);
+/** Endgame positions are stored in the same table; their ids start with "endgames/". */
+const known = new Set([...allLineIds, ...allPositionIds]);
 const MAX_LEVEL = 100;
 /** A little over the longest gap in progress.ts. */
 const MAX_WAIT_MS = 61 * 86_400_000;

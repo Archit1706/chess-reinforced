@@ -20,8 +20,8 @@ export function OfflineSync() {
   const online = useOnline();
   const sessionKnown = useUserStore((s) => s.sessionKnown);
   const userId = useUserStore((s) => s.user?.id);
-  /** These pages say which opening lines are due, so they need the account's too. */
-  const showsLines = pathname === '/' || pathname.startsWith('/openings');
+  /** These pages say which lines and endgames are due, so they need the account's too. */
+  const showsLines = pathname === '/' || pathname.startsWith('/openings') || pathname.startsWith('/endgames');
 
   useEffect(() => {
     if (!enabled || !offlineSupported() || savesData()) return;

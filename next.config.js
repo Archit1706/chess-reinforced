@@ -28,7 +28,7 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: '/:section(guides|lessons|study|puzzles|openings)/:path*.md',
+        source: '/:section(guides|lessons|study|puzzles|openings|endgames)/:path*.md',
         destination: '/md/:section/:path*',
       },
     ];

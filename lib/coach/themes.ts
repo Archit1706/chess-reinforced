@@ -148,7 +148,7 @@ export const THEMES: Record<Theme, ThemeInfo> = {
     label: 'endgame technique',
     tip: 'With few pieces left, bring the king to the centre and push your passed pawns.',
     deeper: 'Active king, active rook, then pawns. Passive defence usually loses.',
-    links: [lesson('king and pawn endgames', 'endgame-basics/king-pawn-endgame'), lesson('rook endgames', 'endgame-basics/rook-endgames')],
+    links: [lesson('king and pawn endgames', 'endgame-basics/king-pawn-endgame'), lesson('rook endgames', 'endgame-basics/rook-endgames'), { label: 'Practise endgames', href: '/endgames' }],
   },
 };
 

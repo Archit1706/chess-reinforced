@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import {
   BookOpen,
+  Castle,
   Puzzle,
   Swords,
   Trophy,
@@ -49,6 +50,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/analysis': Wand2,
   '/games': History,
   '/dashboard': BarChart3,
+  '/endgames': Castle,
   '/two-player': Users,
   '/guides': Compass,
   '/study': Trophy,

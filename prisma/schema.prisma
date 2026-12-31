@@ -272,7 +272,7 @@ model PuzzleRushScore {
 model OpeningProgress {
   userId    String
   user      User     @relation(fields: [userId], references: [id])
-  lineId    String   // "<opening slug>/<line id>" from prisma/content/openings.ts
+  lineId    String   // "<opening slug>/<line id>", or "endgames/<slug>/<position id>"
 
   level     Int      // Clean runs in a row, 0 after a slip
   dueAt     DateTime // When to repeat it

@@ -326,6 +326,17 @@ Every page's text must be in the server HTML, because crawlers and most AI agent
   doesn't have are never called a slip. `/openings/<slug>?line=<id>` opens a line.
 - Client files import `lib/openings/types.ts`, never `lines.ts`, which would bundle every opening's text.
 
+### Endgame trainer (`/endgames`, `/endgames/<slug>`)
+- Positions live in `prisma/content/endgames.ts`; the reader plays the side to move, and `target` (the lesson boards'
+  `mate | promote | clear | hold N`) says when it is done. Check a new position with a tablebase
+  (`https://tablebase.lichess.ovh/standard?fen=`) while writing it. The app itself never calls one.
+- After each move `lib/endgames/engine.ts` runs one Stockfish search of the new position, which gives both the verdict and
+  the board's reply. `lib/endgames/referee.ts` (pure, tested) decides whether the win or draw is still there; its limits were
+  measured against a tablebase, so measure again before moving them. Without Stockfish the local engine replies and nothing is judged.
+- Progress uses the opening trainer's store, `lib/openings/progress.ts`, `/api/openings` and table, with ids like
+  `endgames/<slug>/<position>`. So no opening may have the slug `endgames`, and position ids are permanent.
+- `?position=<id>` opens one position. The Today list counts due positions separately from opening lines.
+
 ### Visual design
 A printed tournament poster: ultramarine flood, marigold `signal` used like a last-move highlight,
 square corners, no card shadows.

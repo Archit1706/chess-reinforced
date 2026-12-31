@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLoad } from '@/hooks/useLoad';
-import { openingsToday } from '@/lib/openings/progress';
+import { dueLines, openingsToday } from '@/lib/openings/progress';
+import type { EndgameRef } from '@/lib/endgames/types';
 import { loadJson } from '@/lib/load';
 import { isDailyDone } from '@/lib/puzzles/daily-done';
 import { loadSavedGame } from '@/lib/saved-game';
@@ -24,7 +25,7 @@ function readBrowser() {
   };
 }
 
-export function useToday(firstLesson: NextLesson | null, openingIds: string[]) {
+export function useToday(firstLesson: NextLesson | null, openingIds: string[], endgames: EndgameRef[]) {
   const { state: server, retry } = useLoad(fetchToday);
   const stats = useUserStore((s) => s.user?.stats);
   const progress = useOpeningStore((s) => s.progress);
@@ -46,10 +47,19 @@ export function useToday(firstLesson: NextLesson | null, openingIds: string[]) {
       ? stats.gamesPlayed + stats.puzzlesSolved + stats.puzzlesFailed + stats.longestStreak > 0
       : false;
     const openings = browser ? openingsToday(openingIds, progress, now) : { due: 0, playedToday: false };
+    const drills = browser
+      ? {
+          ...openingsToday(endgames.map((e) => e.id), progress, now),
+          href: dueLines(endgames, progress, now.getTime())[0]?.href,
+        }
+      : { due: 0, playedToday: false };
     const returning =
       active ||
       openings.due > 0 ||
-      openings.playedToday || (server.status === 'ok' && (server.data.lastLessonAt !== null || server.data.reviewsDue > 0));
+      openings.playedToday ||
+      drills.due > 0 ||
+      drills.playedToday ||
+      (server.status === 'ok' && (server.data.lastLessonAt !== null || server.data.reviewsDue > 0));
     const lastActive = new Date(stats?.lastActiveAt ?? 0);
     return {
       ...buildPlan({
@@ -58,6 +68,7 @@ export function useToday(firstLesson: NextLesson | null, openingIds: string[]) {
         returning,
         now,
         openings,
+        endgames: drills,
         dailyDone: browser?.dailyDone ?? false,
         unfinishedGame: browser?.unfinishedGame ?? null,
       }),
@@ -67,5 +78,5 @@ export function useToday(firstLesson: NextLesson | null, openingIds: string[]) {
       streak: browser && stats ? liveStreak(stats.currentStreak, lastActive, now) : 0,
       activeToday: lastActive.toDateString() === now.toDateString(),
     };
-  }, [browser, firstLesson, openingIds, progress, retry, server, stats]);
+  }, [browser, endgames, firstLesson, openingIds, progress, retry, server, stats]);
 }

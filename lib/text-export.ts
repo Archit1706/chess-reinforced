@@ -4,6 +4,7 @@
  * become written positions, moves and answers.
  */
 import { Chess } from 'chess.js';
+import { drillPositions, endgamePath } from '@/lib/endgames/catalog';
 import { guidePath, guides, type Guide } from '@/lib/guides';
 import { catalog, findLesson, lessonPath, lessonSeoFor } from '@/lib/lessons/catalog';
 import { parseChessBlock, parseQuizBlock } from '@/lib/lessons/blocks';
@@ -14,6 +15,7 @@ import { resultLabel, studyGames, type StudyGame } from '@/lib/famous-games/cata
 import { openingLines, openingPath, openings } from '@/lib/openings/lines';
 import { numbered } from '@/lib/openings/types';
 import { puzzlesForTheme, puzzleThemePath } from '@/lib/puzzles/collections';
+import { endgames, type Endgame } from '@/prisma/content/endgames';
 import { puzzleThemes, type PuzzleTheme } from '@/prisma/content/puzzle-themes';
 import { absoluteUrl } from '@/lib/site';
 import type { Opening } from '@/prisma/content/openings';
@@ -126,6 +128,22 @@ const openingText = (o: Opening) =>
     }),
   ].join('\n\n') + '\n';
 
+const endgameText = (e: Endgame) =>
+  [
+    `# ${e.name}`,
+    source(endgamePath(e.slug)),
+    e.intro,
+    '## How it is done',
+    e.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'),
+    '## Positions to practice',
+    drillPositions(e)
+      .map((p) => {
+        const best = p.best ? ` Best play needs ${p.best} moves.` : '';
+        return `- **${p.name}**: ${p.fen.split(' ')[1] === 'w' ? 'White' : 'Black'} to move. ${targetLabel(p.target)}.${best} FEN: \`${p.fen}\`. Plan: ${p.idea}`;
+      })
+      .join('\n'),
+  ].join('\n\n') + '\n';
+
 export interface TextPage {
   /** Page path without the .md ending. */
   path: string;
@@ -157,6 +175,12 @@ export const textPages: { section: string; pages: TextPage[] }[] = [
     })),
   },
   {
+    section: 'Endgame trainer',
+    pages: endgames.map((e) => ({
+      path: endgamePath(e.slug), title: e.title, description: e.description, text: () => endgameText(e),
+    })),
+  },
+  {
     section: 'Famous games',
     pages: studyGames.map((g) => ({
       path: `/study/${g.id}`, title: g.title, description: g.description, text: () => gameText(g),
@@ -177,6 +201,7 @@ const tools = [
   { path: '/two-player', title: 'Two players, one device', description: 'Play a friend on the same phone, tablet or computer, with a chess clock.' },
   { path: '/puzzles', title: 'Puzzle trainer', description: 'Daily puzzle, practice at your rating, timed Puzzle Rush and spaced review.' },
   { path: '/openings', title: 'Opening trainer', description: 'Learn 11 common openings move by move, then play each line from memory.' },
+  { path: '/endgames', title: 'Endgame trainer', description: 'Play out 52 essential endgames against Stockfish, with a warning when a move gives away the win or the draw.' },
   { path: '/analysis', title: 'Analysis board', description: 'Set up any position or paste a FEN and get the best move from Stockfish.' },
   { path: '/coordinates', title: 'Coordinates trainer', description: 'A 30-second drill for learning square names.' },
 ];

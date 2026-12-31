@@ -17,6 +17,7 @@ export const mainLinks: SiteLink[] = [
 
 /** Under "More" on wide screens. */
 export const moreLinks: SiteLink[] = [
+  { href: '/endgames', label: 'Endgames' },
   { href: '/two-player', label: 'Two players' },
   { href: '/guides', label: 'Guides' },
   { href: '/study', label: 'Famous games' },
@@ -46,6 +47,7 @@ export const footerColumns: { title: string; links: SiteLink[] }[] = [
       { href: '/puzzles/fork', label: 'Fork puzzles' },
       { href: '/openings', label: 'Opening trainer' },
       { href: '/openings/practice', label: 'Opening practice' },
+      { href: '/endgames', label: 'Endgame trainer' },
       { href: '/coordinates', label: 'Coordinates trainer' },
     ],
   },

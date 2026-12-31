@@ -4,7 +4,7 @@ import type { Loaded } from '@/lib/load';
 import type { NextLesson, TodayDTO } from './types';
 
 export interface PlanItem {
-  id: 'game' | 'puzzle' | 'review' | 'openings' | 'lesson';
+  id: 'game' | 'puzzle' | 'review' | 'openings' | 'endgames' | 'lesson';
   title: string;
   detail: string;
   /** `idle` has nothing to do, so it doesn't count towards the day. */
@@ -21,6 +21,8 @@ export interface PlanInput {
   unfinishedGame: { move: number; color: 'w' | 'b' } | null;
   /** Opening lines to repeat, as this browser knows them. */
   openings: { due: number; playedToday: boolean };
+  /** The same for endgames, with the address of the one that has waited longest. */
+  endgames: { due: number; playedToday: boolean; href?: string };
   now: Date;
 }
 
@@ -55,6 +57,14 @@ function openingsItem({ due, playedToday }: PlanInput['openings']): PlanItem[] {
   return playedToday ? [{ ...base, detail: 'Practiced today. Nothing more is due.', state: 'done', href: '/openings' }] : [];
 }
 
+function endgamesItem({ due, playedToday, href = '/endgames' }: PlanInput['endgames']): PlanItem[] {
+  const base = { id: 'endgames', title: 'Endgames' } as const;
+  if (due > 0) {
+    return [{ ...base, detail: due === 1 ? '1 endgame is due' : `${due} endgames are due`, state: 'todo', href }];
+  }
+  return playedToday ? [{ ...base, detail: 'Practiced today. Nothing more is due.', state: 'done', href: '/endgames' }] : [];
+}
+
 function lessonItem({ server, firstLesson, returning, now }: PlanInput): PlanItem {
   const base = { id: 'lesson', title: 'Next lesson' } as const;
   if (server.status !== 'ok' && returning) {
@@ -85,6 +95,7 @@ export function buildPlan(input: PlanInput): { items: PlanItem[]; done: number; 
     },
     reviewItem(server, returning),
     ...openingsItem(input.openings),
+    ...endgamesItem(input.endgames),
     lessonItem(input),
   ];
   if (unfinishedGame) {

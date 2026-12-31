@@ -16,6 +16,7 @@ const plan = (over: Partial<PlanInput> = {}) =>
     dailyDone: false,
     unfinishedGame: null,
     openings: { due: 0, playedToday: false },
+    endgames: { due: 0, playedToday: false },
     now,
     ...over,
   });

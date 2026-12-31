@@ -34,6 +34,7 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 
 ### Opening Practice
 - One button runs every opening line that is due, mixed across openings (`/openings/practice`); a line you slip on stays on the list until you play it clean
+- Endgame trainer (`/endgames`): 52 essential positions played out against Stockfish, from the basic checkmates to Lucena and Philidor. It warns you when a move gives away the win or the draw, lets you take it back, and brings positions round again to repeat
 - A wrong move is explained: fine but off the line, weaker, or losing (and what it loses), with the punishment played out on the board
 - Openings check: see where your saved games left a line, what it plays there and why, and drill it
 - Due lines also show up in the home page's Today list

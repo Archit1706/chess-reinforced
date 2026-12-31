@@ -11,6 +11,7 @@ import { framesFromMoves } from '@/lib/lessons/line';
 import { PIECE_IMAGES } from '@/lib/og-pieces';
 import { openingLines, openings } from '@/lib/openings/lines';
 import { puzzlesForTheme } from '@/lib/puzzles/collections';
+import { endgames } from '@/prisma/content/endgames';
 import { puzzleThemes } from '@/prisma/content/puzzle-themes';
 
 /** Share images, drawn at build time: the page's title beside a board from that page. */
@@ -51,6 +52,9 @@ const cards: Record<string, Record<string, () => Card>> = {
       o.slug,
       () => ({ title: o.name, kicker: 'Opening trainer', fen: openingLines(o)[0].moves.at(-1)?.fen ?? new Chess().fen() }),
     ])
+  ),
+  endgames: Object.fromEntries(
+    endgames.map((e) => [e.slug, () => ({ title: e.name, kicker: 'Endgame trainer', fen: e.positions[0].fen })])
   ),
   study: Object.fromEntries(
     studyGames.map((g) => [

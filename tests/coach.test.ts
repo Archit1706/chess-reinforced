@@ -186,7 +186,7 @@ describe('summary', () => {
     const lessons = new Set(catalog.flatMap((m) => m.lessons.map((l) => lessonPath(m.slug, l.slug))));
     for (const { href } of Object.values(THEMES).flatMap((t) => t.links)) {
       const puzzle = href.match(/^\/puzzles\/(.+)$/)?.[1];
-      expect(puzzle ? !!findPuzzleTheme(puzzle) : href === '/openings' || lessons.has(href), href).toBe(true);
+      expect(puzzle ? !!findPuzzleTheme(puzzle) : ['/openings', '/endgames'].includes(href) || lessons.has(href), href).toBe(true);
     }
   });
 });
