@@ -19,6 +19,11 @@ import type { AnalyzedMove, GameAnalysis, MoveClassification } from '@/types/che
 
 /** Large finite centipawn stand-in for a forced mate, decaying with distance. */
 const MATE_SCORE = 100_000;
+/** Moves until mate for a score from `normalizeScore`: positive when giving it, null when there is none. */
+export function mateIn(cp: number): number | null {
+  if (Math.abs(cp) < MATE_SCORE - 1000) return null;
+  return cp > 0 ? MATE_SCORE - cp : -(MATE_SCORE + cp);
+}
 const DEFAULT_DEPTH = 12;
 /** Beyond this a position is simply won or lost; bigger swings aren't "loss". */
 const DECIDED_CP = 1000;
@@ -40,6 +45,8 @@ export interface Evaluation {
   cp: number;
   /** Engine's preferred move in UCI, if known. */
   bestMove?: string;
+  /** Best play from here, as UCI moves. */
+  pv?: string[];
 }
 
 export type Evaluator = (fen: string, depth: number) => Promise<Evaluation>;
@@ -111,7 +118,7 @@ export async function analyzeGame(
         // answer at all (engine gone) falls back to the local evaluator.
         const a = await analyzePosition(fen, d, 1, 1500).catch(() => null);
         return a?.bestMove
-          ? { cp: normalizeScore(a.evaluation, a.mate), bestMove: a.bestMove }
+          ? { cp: normalizeScore(a.evaluation, a.mate), bestMove: a.bestMove, pv: a.pv }
           : { cp: evaluateFen(fen, 2) };
       };
     } else {
@@ -183,6 +190,10 @@ export async function analyzeGame(
       bestMove: evals[i].bestMove,
       classification,
       centipawnLoss,
+      before,
+      after: moverAfter,
+      bestLine: evals[i].pv ?? [],
+      replyLine: evals[i + 1].pv ?? [],
     });
   }
 

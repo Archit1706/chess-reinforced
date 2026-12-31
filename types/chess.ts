@@ -90,6 +90,12 @@ export interface AnalyzedMove {
   bestMove?: string;
   classification: MoveClassification;
   centipawnLoss: number;
+  /** Scores for the player who moved: with best play instead, and after this move. */
+  before: number;
+  after: number;
+  /** The engine's line instead of this move, and its answer to it, as UCI. Empty without Stockfish. */
+  bestLine: string[];
+  replyLine: string[];
 }
 
 export type MoveClassification =

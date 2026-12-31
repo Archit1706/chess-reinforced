@@ -1,6 +1,7 @@
 /** What is wrong, if anything, with a move the opening line doesn't play. */
 import { Chess, type Move, type PieceSymbol, type Square } from 'chess.js';
 import { normalizeScore } from '@/lib/analysis';
+import { describe, lostBetween, playLine, settle, worth } from '@/lib/material';
 import { analyzePosition, initEngine } from '@/lib/stockfish';
 
 export interface VerdictMove {
@@ -36,77 +37,10 @@ const BAD_CP = 150;
 const BAD_WITH_MATERIAL_CP = 90;
 /** Beyond this a position is simply won or lost. */
 const DECIDED_CP = 1000;
-/** Later moves of a short search are guesses. */
-const MAX_REPLIES = 7;
 const PLIES_TO_SHOW = 3;
 
-const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
-const NAME: Record<PieceSymbol, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-const ORDER: PieceSymbol[] = ['q', 'r', 'b', 'n', 'p'];
-
-type Count = Record<PieceSymbol, number>;
-
-function count(fen: string, color: 'w' | 'b'): Count {
-  const pieces: Count = { p: 0, n: 0, b: 0, r: 0, q: 0, k: 0 };
-  for (const c of fen.split(' ')[0]) {
-    const type = c.toLowerCase();
-    if (type in pieces && (c === type) === (color === 'b')) pieces[type as PieceSymbol]++;
-  }
-  return pieces;
-}
-
-/** Pieces `me` lost (positive) or won (negative) between two positions, even trades left out. */
-function lostBetween(start: string, end: string, me: 'w' | 'b'): Count {
-  const them = me === 'w' ? 'b' : 'w';
-  const [a, b, c, d] = [count(start, me), count(end, me), count(start, them), count(end, them)];
-  const net = { ...a };
-  for (const p of ORDER) net[p] = a[p] - b[p] - (c[p] - d[p]);
-  // A knight for a bishop is an even trade too.
-  while (net.n * net.b < 0) {
-    const step = Math.sign(net.n);
-    net.n -= step;
-    net.b += step;
-  }
-  return net;
-}
-
-const worth = (net: Count) => ORDER.reduce((sum, p) => sum + net[p] * VALUE[p], 0);
-
-const list = (net: Count, sign: 1 | -1) =>
-  ORDER.filter((p) => net[p] * sign > 0)
-    .map((p) => {
-      const n = Math.abs(net[p]);
-      if (n > 1) return `${n === 2 ? 'two' : n} ${NAME[p]}s`;
-      return p === 'q' ? 'the queen' : `a ${NAME[p]}`;
-    })
-    .join(' and ');
-
-function describe(net: Count): string {
-  const gained = list(net, -1);
-  return gained ? `${list(net, 1)} for ${gained}` : list(net, 1);
-}
-
 const toMove = (m: Move): VerdictMove => ({ san: m.san, from: m.from, to: m.to, fen: m.after });
-
-/** Best play from `fen`, cut back to where no exchange is half finished. */
-function settled(fen: string, pv: string[]): VerdictMove[] {
-  const game = new Chess(fen);
-  const played: Move[] = [];
-  for (const uci of pv.slice(0, MAX_REPLIES)) {
-    try {
-      played.push(
-        game.move({ from: uci.slice(0, 2) as Square, to: uci.slice(2, 4) as Square, promotion: uci[4] })
-      );
-    } catch {
-      break;
-    }
-  }
-  while (!game.isGameOver() && played.length > 0 && (played.at(-1)!.captured || played.at(-1)!.san.includes('+'))) {
-    game.undo();
-    played.pop();
-  }
-  return played.map(toMove);
-}
+const settled = (fen: string, pv: string[]) => settle(playLine(fen, pv)).map(toMove);
 
 const clamp = (cp: number) => Math.max(-DECIDED_CP, Math.min(DECIDED_CP, cp));
 const score = ({ cp, mate }: Reply) => clamp(normalizeScore(cp, mate));

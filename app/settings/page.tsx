@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { useTheme } from 'next-themes';
+import { CoachSettings } from '@/components/coach/CoachSettings';
+import { useCoachStore } from '@/store/coach-store';
 import { useUIStore } from '@/store/ui-store';
 import { useGameStore } from '@/store/game-store';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -32,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { keyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
 export default function SettingsPage() {
+  const resetCoach = useCoachStore((s) => s.resetCoach);
   const { theme, setTheme } = useTheme();
   const {
     soundEnabled,
@@ -330,6 +333,16 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
+        <Card id="coach">
+          <CardHeader>
+            <CardTitle>Game review coach</CardTitle>
+            <CardDescription>How the coach explains your games after you play them</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CoachSettings />
+          </CardContent>
+        </Card>
+
         <OfflineCard />
 
         {/* Keyboard Shortcuts */}
@@ -384,6 +397,7 @@ export default function SettingsPage() {
               onClick={() => {
                 // Reset all settings to defaults
                 resetSettings();
+                resetCoach();
                 setTheme('system');
                 setComputerElo(1500);
               }}

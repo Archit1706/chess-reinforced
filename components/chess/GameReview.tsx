@@ -12,7 +12,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import { analyzeGame } from '@/lib/analysis';
+import { analyzeGame, normalizeScore } from '@/lib/analysis';
 import { initEngine } from '@/lib/stockfish';
 import { getMoveClassificationColor, parseUciMove } from '@/lib/chess';
 import type { AnalyzedMove, GameAnalysis, MoveClassification } from '@/types/chess';
@@ -21,14 +21,21 @@ import {
   Loader2,
   X,
   AlertTriangle,
-  TrendingUp,
   ChevronLeft,
   ChevronRight,
   SkipBack,
   SkipForward,
   AlertCircle,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { ChessBoard } from './ChessBoard';
+import { CoachNote, GuessPrompt, LineControls, type Demo } from '@/components/coach/CoachNote';
+import { CoachSettings, useCoach } from '@/components/coach/CoachSettings';
+import { CoachSummary } from '@/components/coach/CoachSummary';
+import { factsOf } from '@/lib/coach/facts';
+import { explain, isMoment, sayMove, type Voice } from '@/lib/coach/speak';
+import { askStockfish } from '@/lib/openings/verdict';
+
 
 interface GameReviewProps {
   /** Verbose chess.js history (e.g. from the game store). */
@@ -45,8 +52,15 @@ interface GameReviewProps {
    * where the component sizes to its content.
    */
   fullHeight?: boolean;
+  /** The reader's side. Leave it out when two people share the screen. */
+  playerColor?: 'white' | 'black';
   className?: string;
 }
+
+/** Time each move of a played-out line stays on the board. */
+const DEMO_MS = 1100;
+/** A move this close to the engine's own is a right answer too. */
+const AS_GOOD_CP = 40;
 
 type Status = 'idle' | 'analyzing' | 'done' | 'error';
 
@@ -97,7 +111,8 @@ function uciSquares(uci: string): { from: Square; to: Square } | null {
  * - An **interactive board** with prev/next + skip-to-next-mistake controls,
  *   drawing arrows for the move played (red) vs the engine's best (green)
  *   whenever the current move is notable
- * - Explanatory caption on mistakes
+ * - The coach (components/coach), which explains each move in words for the
+ *   player's level and plays the lines out on the board
  * - Clickable move-by-move list with tooltips explaining each classification
  */
 export function GameReview({
@@ -106,6 +121,7 @@ export function GameReview({
   depth = 12,
   onAnalyzed,
   fullHeight = false,
+  playerColor,
   className,
 }: GameReviewProps) {
   const [status, setStatus] = useState<Status>('idle');
@@ -115,6 +131,22 @@ export function GameReview({
   // ply 0 = starting position; ply N = position after the Nth half-move.
   const [ply, setPly] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  // A line the coach is playing out, and the tries at finding a better move, for the current ply.
+  const [demo, setDemo] = useState<Demo | null>(null);
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  // Stepping through the line by hand stops it playing on its own.
+  const [playing, setPlaying] = useState(false);
+  const [guessNote, setGuessNote] = useState<string | undefined>();
+  const guessRef = useRef(0);
+  const boardRef = useRef<HTMLDivElement | null>(null);
+  const coachRef = useRef<HTMLDivElement | null>(null);
+
+  /** On a phone the coach's text sits below the board: bring the board back when something happens on it. */
+  const showBoard = useCallback(() => {
+    const box = boardRef.current?.getBoundingClientRect();
+    if (box && (box.top < 64 || box.bottom > window.innerHeight)) boardRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, []);
 
   const startReview = useCallback(async () => {
     if (moves.length === 0) return;
@@ -132,10 +164,9 @@ export function GameReview({
       });
       setResult(analysis);
       setStatus('done');
-      // Jump to the first notable move, if any, so the user lands on
-      // something interesting instead of the empty starting position.
-      const firstNotable = analysis.moves.findIndex((m) => NOTABLE.has(m.classification));
-      setPly(firstNotable === -1 ? 0 : firstNotable + 1);
+      // Start with the coach's summary of the whole game.
+      setPly(0);
+      setSettingsOpen(false);
       onAnalyzed?.(analysis);
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') {
@@ -160,17 +191,35 @@ export function GameReview({
 
   // -------- Interactive-board derived state (memoized, cheap) --------
 
-  // Position at the current ply. `analyzedMoves[i].fen` is the FEN AFTER ply i+1;
-  // for ply 0 we use the standard starting position.
-  const currentFen = useMemo(() => {
-    if (!result || ply === 0) return new Chess().fen();
-    const idx = Math.max(0, Math.min(ply - 1, result.moves.length - 1));
-    return result.moves[idx].fen;
-  }, [result, ply]);
+  const { level, style } = useCoach();
+  const you = playerColor ? (playerColor === 'white' ? 'w' : 'b') : null;
+  const voice = useMemo<Voice>(() => ({ level, style, you }), [level, style, you]);
+  const facts = useMemo(() => (result ? factsOf(result) : []), [result]);
+  const current = ply > 0 ? facts[ply - 1] : undefined;
+  const note = useMemo(() => (current ? explain(current, voice) : null), [current, voice]);
 
-  // A Chess instance that mirrors the currently-displayed position — passed to
-  // ChessBoard's `localGame` mode so highlights come from THIS position rather
-  // than the global game store.
+  // The better move stays hidden until it is found, for the reader's own slips.
+  const guessing =
+    style.guess && !!current?.best && !current.isBest && !revealed.has(ply) && (you === null || current.move.color === you) && isMoment(current, voice);
+  const demoLine = current && demo ? (demo.kind === 'played' ? current.playedLine : current.bestLine) : null;
+  const demoMove = demo && demoLine ? demoLine[demo.at - 1] : undefined;
+
+  // `result.moves[i].fen` is the position after ply i+1.
+  const currentFen = useMemo(() => {
+    if (!result || !current) return new Chess().fen();
+    if (demo && demoLine) return demoLine[demo.at - 1]?.after ?? demoLine[0].before;
+    return guessing ? current.move.before : current.analyzed.fen;
+  }, [result, current, demo, demoLine, guessing]);
+
+  // Play the line out, one move at a time.
+  useEffect(() => {
+    if (!demo || !demoLine || demo.at >= demoLine.length || !playing) return;
+    const timer = setTimeout(() => setDemo({ ...demo, at: demo.at + 1 }), DEMO_MS);
+    return () => clearTimeout(timer);
+  }, [demo, demoLine, playing]);
+
+  // A Chess instance for the shown position, so ChessBoard takes its highlights
+  // from here and not from the global game store.
   const localGame = useMemo(() => {
     try {
       return new Chess(currentFen);
@@ -189,7 +238,7 @@ export function GameReview({
   // different from played). Non-notable moves show no arrows so the board
   // isn't visually noisy for good play.
   const arrows = useMemo<[Square, Square, string?][]>(() => {
-    if (!currentMove) return [];
+    if (!currentMove || demo) return [];
     if (!NOTABLE.has(currentMove.classification)) return [];
 
     const list: [Square, Square, string?][] = [];
@@ -200,7 +249,7 @@ export function GameReview({
       'rgb(239, 68, 68)',
     ]);
     // Engine's best — green — only if we have it AND it differs from the played move.
-    if (currentMove.bestMove) {
+    if (currentMove.bestMove && !guessing) {
       const best = uciSquares(currentMove.bestMove);
       const playedUci = `${currentMove.move.from}${currentMove.move.to}${currentMove.move.promotion ?? ''}`;
       if (best && currentMove.bestMove !== playedUci) {
@@ -208,21 +257,21 @@ export function GameReview({
       }
     }
     return list;
-  }, [currentMove]);
+  }, [currentMove, demo, guessing]);
 
-  // Ply indices with notable classifications, sorted ascending — used for
-  // "next mistake" / "previous mistake" jumps.
+  // Where the coach stops, for the "next mistake" / "previous mistake" jumps.
   const notablePlies = useMemo<number[]>(() => {
-    if (!result) return [];
-    return result.moves
-      .map((m, i) => (NOTABLE.has(m.classification) ? i + 1 : -1))
-      .filter((p) => p > 0);
-  }, [result]);
+    return facts.filter((f) => isMoment(f, voice)).map((f) => f.ply);
+  }, [facts, voice]);
 
   const setPlyAndSync = useCallback(
     (next: number) => {
       const clamped = Math.max(0, Math.min(moves.length, next));
       setPly(clamped);
+      setDemo(null);
+      setGuessNote(undefined);
+      guessRef.current++;
+      setSettingsOpen(false);
       // Also drive the parent's board when a coupling was provided (play page).
       // Parent's `onSelectMove(i)` uses 0-based move indices; clamped-1 matches.
       if (onSelectMove && clamped > 0) onSelectMove(clamped - 1);
@@ -242,6 +291,60 @@ export function GameReview({
     [notablePlies, ply, setPlyAndSync]
   );
 
+  const showDemo = useCallback((next: Demo | null, auto = true) => {
+    setPlaying(auto);
+    setDemo(next);
+  }, []);
+  const stepDemo = useCallback(
+    (by: 1 | -1) => {
+      if (!demo || !demoLine) return;
+      showDemo({ ...demo, at: Math.max(0, Math.min(demoLine.length, demo.at + by)) }, false);
+    },
+    [demo, demoLine, showDemo]
+  );
+
+  const reveal = useCallback(
+    (message?: string) => {
+      guessRef.current++;
+      setRevealed((prev) => new Set(prev).add(ply));
+      setGuessNote(message);
+    },
+    [ply]
+  );
+
+  // A try at the better move. Anything about as good as the engine's choice counts.
+  const tryMove = useCallback(
+    (from: Square, to: Square, promotion?: string): boolean => {
+      if (!guessing || !current?.best) return false;
+      const game = new Chess(current.move.before);
+      let tried: Move;
+      try {
+        tried = game.move({ from, to, promotion });
+      } catch {
+        return false;
+      }
+      const name = sayMove(tried, style.moves === 'words');
+      if (tried.san === current.best.san) {
+        reveal('That’s it!');
+        return true;
+      }
+      if (tried.san === current.move.san) {
+        setGuessNote('That is the move from the game. Try another one.');
+        return false;
+      }
+      const attempt = ++guessRef.current;
+      setGuessNote(`Checking ${name}…`);
+      const check = game.isCheckmate() ? Promise.resolve(Infinity) : askStockfish(tried.after).then((r) => r && -normalizeScore(r.cp, r.mate), () => null);
+      void check.then((score) => {
+        if (guessRef.current !== attempt) return;
+        if (score !== null && score >= current.analyzed.before - AS_GOOD_CP) reveal(`${name.charAt(0).toUpperCase() + name.slice(1)} works too.`);
+        else setGuessNote(score === null ? `${name.charAt(0).toUpperCase() + name.slice(1)} is not the move I have in mind. Try again.` : `There is something better than ${name}. Try again.`);
+      });
+      return false;
+    },
+    [guessing, current, style.moves, reveal]
+  );
+
   // Keyboard navigation while the review is on screen: ←/→ step through moves,
   // ↑/↓ jump between mistakes, Home/End go to the start/end of the game.
   // Dialog (fullHeight) context only — inline embeds sit next to a GameViewer
@@ -253,6 +356,7 @@ export function GameReview({
       if (
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
+        settingsOpen ||
         target?.isContentEditable
       ) {
         return;
@@ -260,11 +364,13 @@ export function GameReview({
       switch (event.key) {
         case 'ArrowLeft':
           event.preventDefault();
-          setPlyAndSync(ply - 1);
+          if (demo) stepDemo(-1);
+          else setPlyAndSync(ply - 1);
           break;
         case 'ArrowRight':
           event.preventDefault();
-          setPlyAndSync(ply + 1);
+          if (demo) stepDemo(1);
+          else setPlyAndSync(ply + 1);
           break;
         case 'ArrowUp':
           event.preventDefault();
@@ -286,7 +392,12 @@ export function GameReview({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [status, fullHeight, ply, setPlyAndSync, jumpToNextNotable, moves.length]);
+  }, [status, fullHeight, ply, setPlyAndSync, jumpToNextNotable, moves.length, demo, stepDemo, settingsOpen]);
+
+  // Each explanation is read from its start.
+  useEffect(() => {
+    if (coachRef.current) coachRef.current.scrollTop = 0;
+  }, [ply, settingsOpen]);
 
   // Auto-scroll the move list so the current move stays in view.
   const moveListRef = useRef<HTMLDivElement | null>(null);
@@ -304,8 +415,8 @@ export function GameReview({
     return (
       <div className={cn('space-y-3', className)}>
         <p className="text-sm text-muted-foreground">
-          Review the whole game with the engine: per-move accuracy plus a breakdown of
-          inaccuracies, mistakes, and blunders — stepped through on an interactive board.
+          The coach goes through the whole game and explains your mistakes in plain words, with the better
+          move played out on the board. You can set how it talks to you once it is done.
         </p>
         {error && (
           <p className="text-sm text-red-500 flex items-center gap-2">
@@ -343,15 +454,12 @@ export function GameReview({
   // status === 'done'
   if (!result) return null;
 
-  const orientation: 'white' | 'black' = ply % 2 === 0 ? 'white' : 'black';
+  const noEngine = result.moves.every((m) => m.bestLine.length === 0 && m.replyLine.length === 0);
+  // A won game can hide a missed mate behind a "best" grade: let the coach's words stand alone there.
+  const label = currentMove && !(note?.tone === 'missed' && !NOTABLE.has(currentMove.classification)) ? CLASSIFICATION_LABEL[currentMove.classification] : undefined;
   const canPrev = ply > 0;
   const canNext = ply < moves.length;
   const isNotable = currentMove ? NOTABLE.has(currentMove.classification) : false;
-  const bestMoveDisplay =
-    currentMove?.bestMove && uciSquares(currentMove.bestMove)
-      ? bestMoveSan(result, ply)
-      : null;
-
   return (
     <TooltipProvider delayDuration={200}>
       <div
@@ -369,7 +477,8 @@ export function GameReview({
           )}
         >
           <div
-            className="mx-auto w-full"
+            ref={boardRef}
+            className="mx-auto w-full scroll-mt-20"
             style={{
               maxWidth: fullHeight
                 ? 'min(680px, max(280px, calc(100vh - 350px)))'
@@ -378,19 +487,29 @@ export function GameReview({
           >
             <ChessBoard
               customFen={currentFen}
-              interactive={false}
+              interactive={guessing && !demo}
+              onMove={tryMove}
               localGame={localGame}
-              boardOrientation={orientation}
+              lastMove={demo ? (demoMove ? { from: demoMove.from, to: demoMove.to } : null) : undefined}
+              boardOrientation={playerColor ?? 'white'}
               customArrows={arrows}
               boardWidth={680}
             />
           </div>
 
-          {/* Move caption + engine's suggestion */}
-          <MoveCaption analysis={result} ply={ply} bestMoveSan={bestMoveDisplay} />
+          {guessing && !demo && <GuessPrompt message={guessNote} onReveal={() => reveal()} />}
+          {demo && (
+            <LineControls
+              demo={demo}
+              length={demoLine?.length ?? 0}
+              move={demoMove && sayMove(demoMove, style.moves === 'words')}
+              onStep={stepDemo}
+              onClose={() => showDemo(null)}
+            />
+          )}
 
           {/* Stepper controls */}
-          <div className="flex items-center justify-center gap-1 flex-wrap">
+          <div className={cn('flex items-center justify-center sm:gap-1', demo && 'hidden')}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -437,7 +556,7 @@ export function GameReview({
               <TooltipContent>Previous move</TooltipContent>
             </Tooltip>
 
-            <span className="text-xs text-muted-foreground tabular-nums min-w-[80px] text-center">
+            <span className="text-xs text-muted-foreground tabular-nums min-w-[56px] sm:min-w-[80px] text-center">
               {ply}/{moves.length}
             </span>
 
@@ -515,6 +634,77 @@ export function GameReview({
             fullHeight && 'lg:h-full lg:min-h-0'
           )}
         >
+          <section
+            aria-label="Coach"
+            className={cn('flex flex-col rounded-lg border', fullHeight && 'lg:min-h-[240px] lg:flex-[1_1_auto]')}
+          >
+            <div className="flex shrink-0 px-3 pt-2 sm:px-4 items-center justify-between gap-2">
+              <h3 className="font-display text-sm font-bold">Coach</h3>
+              <div className="flex items-center gap-1">
+                {ply > 0 && !settingsOpen && (
+                  <Button variant="ghost" size="sm" className="h-9" onClick={() => setPlyAndSync(0)}>
+                    Summary
+                  </Button>
+                )}
+                <Button variant="ghost" size="sm" className="h-9" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
+                  <SlidersHorizontal className="mr-1.5 h-4 w-4" />
+                  {settingsOpen ? 'Done' : 'Adjust'}
+                </Button>
+              </div>
+            </div>
+            <div ref={coachRef} className={cn('px-3 pb-3 pt-2 sm:px-4 sm:pb-4', fullHeight && 'lg:min-h-0 lg:overflow-y-auto')}>
+            {settingsOpen ? (
+              <CoachSettings />
+            ) : (
+              <div className="space-y-4">
+                {noEngine && (
+                  <p className="text-sm text-muted-foreground">
+                    The full engine didn&apos;t load, so the coach can only say what it sees on the board. Reload the page and
+                    review the game again for full explanations.
+                  </p>
+                )}
+                {current && note ? (
+                  !style.praise && (note.tone === 'good' || note.tone === 'neutral') ? (
+                    <p className="text-sm text-muted-foreground">
+                      <span className="font-mono font-semibold text-foreground">{current.move.san}</span> {label}
+                    </p>
+                  ) : (
+                    <CoachNote
+                      facts={current}
+                      note={note}
+                      voice={voice}
+                      label={label}
+                      hidden={guessing}
+                      found={guessing ? undefined : guessNote}
+                      playing={!!demo}
+                      onDemo={(kind) => {
+                        showDemo({ kind, at: kind === 'played' ? 1 : 0 });
+                        showBoard();
+                      }}
+                    />
+                  )
+                ) : (
+                  <CoachSummary facts={facts} analysis={result} voice={voice} onJump={(to) => { setPlyAndSync(to); showBoard(); }} />
+                )}
+              </div>
+            )}
+            </div>
+            {!settingsOpen && notablePlies.some((p) => p > ply) && (
+              <div className="shrink-0 border-t px-3 py-2 sm:px-4">
+                <Button
+                  className="h-11 w-full sm:w-auto"
+                  onClick={() => {
+                    jumpToNextNotable(1);
+                    showBoard();
+                  }}
+                >
+                  {ply === 0 ? `Go through ${notablePlies.length === 1 ? 'the one big moment' : `the ${notablePlies.length} big moments`}` : 'Next moment'}
+                  <ChevronRight className="ml-1 h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </section>
+
           {/* Accuracy per side */}
           <div className="grid grid-cols-2 gap-3 shrink-0">
             <AccuracyCard
@@ -551,7 +741,7 @@ export function GameReview({
             className={cn(
               'overflow-y-auto rounded-lg border divide-y',
               fullHeight
-                ? 'max-h-[280px] lg:max-h-none lg:flex-1 lg:min-h-0'
+                ? 'max-h-[280px] lg:max-h-none lg:flex-[1_1_120px] lg:min-h-[120px]'
                 : 'max-h-[280px] lg:max-h-[420px]'
             )}
           >
@@ -628,89 +818,6 @@ export function GameReview({
         </div>
       </div>
     </TooltipProvider>
-  );
-}
-
-/**
- * Compute the SAN of the engine's best move for the current ply, so we can
- * show it in the caption. Returns null if unknown or unparseable. Uses the
- * position BEFORE the current ply's played move.
- */
-function bestMoveSan(analysis: GameAnalysis, ply: number): string | null {
-  if (ply < 1 || ply > analysis.moves.length) return null;
-  const move = analysis.moves[ply - 1];
-  if (!move.bestMove) return null;
-  const parsed = uciSquares(move.bestMove);
-  if (!parsed) return null;
-  // FEN BEFORE this ply's move: previous move's FEN, or the start position.
-  const beforeFen = ply === 1 ? new Chess().fen() : analysis.moves[ply - 2].fen;
-  try {
-    const g = new Chess(beforeFen);
-    const played = g.move({
-      from: parsed.from,
-      to: parsed.to,
-      promotion: move.bestMove.length >= 5 ? (move.bestMove[4] as never) : undefined,
-    });
-    return played?.san ?? null;
-  } catch {
-    return null;
-  }
-}
-
-/** Caption shown below the interactive board. Explains the current move. */
-function MoveCaption({
-  analysis,
-  ply,
-  bestMoveSan,
-}: {
-  analysis: GameAnalysis;
-  ply: number;
-  bestMoveSan: string | null;
-}) {
-  if (ply === 0) {
-    return (
-      <p className="text-sm text-muted-foreground text-center">
-        Starting position. Click Next or a move on the right to step through.
-      </p>
-    );
-  }
-  const m = analysis.moves[ply - 1];
-  if (!m) return null;
-  const isWhite = (ply - 1) % 2 === 0;
-  const label = CLASSIFICATION_LABEL[m.classification];
-  const color = getMoveClassificationColor(m.classification);
-  const notable = NOTABLE.has(m.classification);
-
-  return (
-    <div className="text-sm text-center space-y-1">
-      <div className="font-mono">
-        <span className="text-muted-foreground">{isWhite ? 'White' : 'Black'} played</span>{' '}
-        <span className="font-bold">{m.move.san}</span>{' '}
-        <span
-          className="inline-flex items-center gap-1.5 ml-1 font-medium"
-          style={{ color }}
-        >
-          <span
-            className="h-1.5 w-1.5 rounded-full"
-            style={{ backgroundColor: color }}
-          />
-          {label}
-          {notable && m.centipawnLoss > 0 && (
-            <span className="text-muted-foreground text-xs">
-              (-{(m.centipawnLoss / 100).toFixed(1)})
-            </span>
-          )}
-        </span>
-      </div>
-      {notable && bestMoveSan && (
-        <p className="text-xs text-muted-foreground">
-          Engine&apos;s move:{' '}
-          <span className="font-mono font-medium text-green-600 dark:text-green-500">
-            {bestMoveSan}
-          </span>
-        </p>
-      )}
-    </div>
   );
 }
 
@@ -828,13 +935,11 @@ function EvalSparkline({
 
 function AccuracyCard({ label, accuracy, acl }: { label: string; accuracy: number; acl: number }) {
   return (
-    <div className="rounded-lg bg-muted p-3 text-center">
-      <div className="text-xs text-muted-foreground">{label} Accuracy</div>
-      <div className="text-2xl font-bold flex items-center justify-center gap-1">
-        <TrendingUp className="h-4 w-4 text-primary-600" />
-        {accuracy}%
-      </div>
-      <div className="text-xs text-muted-foreground">avg loss {acl} cp</div>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-2 rounded-md bg-muted px-3 py-1.5">
+      <span className="text-sm text-muted-foreground">
+        {label} <span className="text-lg font-bold text-foreground">{accuracy}%</span>
+      </span>
+      <span className="text-xs text-muted-foreground">avg loss {acl} cp</span>
     </div>
   );
 }
@@ -850,7 +955,7 @@ function SummaryPill({
 }) {
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs"
+      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs"
       style={{ borderColor: `${color}55`, backgroundColor: `${color}12` }}
     >
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />

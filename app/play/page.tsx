@@ -770,7 +770,7 @@ export default function PlayPage() {
           <DialogHeader className="shrink-0">
             <DialogTitle>Game Review</DialogTitle>
             <DialogDescription>
-              Stockfish accuracy and a move-by-move breakdown. Click a move or use the
+              The coach explains what went wrong and what was better. Click a move or use the
               arrow keys to step through the game.
             </DialogDescription>
           </DialogHeader>
@@ -778,7 +778,11 @@ export default function PlayPage() {
             {/* No onSelectMove coupling: the review has its own board, and
                 driving the underlying live game to historical positions from
                 here risks the engine replying out of the past. */}
-            <GameReview moves={history} fullHeight />
+            <GameReview
+              moves={history}
+              playerColor={mode === 'vsComputer' ? (playerColor === 'w' ? 'white' : 'black') : undefined}
+              fullHeight
+            />
           </div>
         </DialogContent>
       </Dialog>

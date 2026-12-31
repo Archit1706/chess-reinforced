@@ -185,11 +185,11 @@ export function GameDetail({ lines }: { lines: PracticeLine[] }) {
         </CardHeader>
         <CardContent>
           {showReview ? (
-            <GameReview moves={moves} onAnalyzed={setAnalysis} />
+            <GameReview moves={moves} playerColor={orientation} onAnalyzed={setAnalysis} />
           ) : (
             <div className="text-center py-4 space-y-3">
               <p className="text-sm text-muted-foreground">
-                Run a move-by-move accuracy review of this game.
+                The coach explains your mistakes in plain words and shows the better move.
               </p>
               <Button onClick={() => setShowReview(true)} disabled={moves.length === 0}>
                 <BarChart3 className="h-4 w-4 mr-2" />

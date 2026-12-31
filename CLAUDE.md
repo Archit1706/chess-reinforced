@@ -99,7 +99,16 @@ Lichess-style accuracy per side. The engine is normally ELO-limited for *playing
 asks `analyzePosition` for a full-strength evaluation, and scores finished positions itself (the
 engine returns no line for them). The
 scoring math is pure and the engine call is injected via an `evaluate` option, so it's testable
-without a worker. The `GameReview` component (in `components/chess/`) drives it from the play page.
+without a worker. The `GameReview` component (in `components/chess/`) drives it from the play page, saved games and two-player games.
+
+**The coach** (`lib/coach/`, `components/coach/`) explains the review in words, with no AI service:
+- `facts.ts` reads what is true about a move from the board and the engine's two lines (what it loses, missed wins, forks and pins,
+  opening faults). `speak.ts` words it. Keep claims in `facts.ts`, and drop one rather than guess: a line that ends
+  mid-exchange is cut back (`settle` in `lib/material.ts`), and nothing is said about losses without an engine line.
+- `settings.ts` holds the levels (beginner to advanced) and the single choices on top; `store/coach-store.ts` keeps them on the device.
+  `auto` follows the player's rating. `summary.ts` is the whole-game view, `themes.ts` the habits, tips and practice links.
+- Pass `playerColor` to `GameReview` so it can say "you"; leave it out for two players on one screen.
+- After changing `facts.ts`, read its output on real games with real Stockfish: false claims look fine in unit tests.
 
 ### Puzzles — fully wired (DB → API → client)
 The puzzle feature is the one end-to-end vertical slice through the backend:

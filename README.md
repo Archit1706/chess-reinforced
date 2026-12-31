@@ -27,6 +27,9 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 - **Hint** button: shows the best move as an on-board arrow (full-strength analysis)
 - **Opponent banter** (on by default, toggle in Settings): the computer reacts as you play — light taunts when it's ahead, praise when you outplay it, and a coaching nudge when you hang a piece
 - **Game Review**: move-by-move accuracy, classification (blunder/mistake/…), and per-side accuracy
+- **Coach**: explains each mistake in plain words (what it loses, the fork or pin behind it, what was better and why), plays
+  the lines out on the board, and sums up the game with lessons and puzzles to match. Four levels, from beginner to
+  advanced, plus single settings. Runs in the browser with the same engine; no AI service
 - Finished games are auto-saved to **My Games** (replay, re-analyze, export PGN)
 
 ### Opening Practice
