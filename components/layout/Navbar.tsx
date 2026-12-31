@@ -25,6 +25,7 @@ import {
   Grid3x3,
   ListChecks,
   Repeat,
+  Timer,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -55,6 +56,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/guides': Compass,
   '/study': Trophy,
   '/openings/practice': Repeat,
+  '/openings/timed': Timer,
   '/games/check': ListChecks,
   '/coordinates': Grid3x3,
 };

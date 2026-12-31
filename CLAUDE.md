@@ -331,6 +331,9 @@ Every page's text must be in the server HTML, because crawlers and most AI agent
   through `/api/openings`; the latest run of a line wins. Guests never have rows: their lines move to the account's
   local copy at sign-in, so `claimGuest` doesn't handle this table. Until the table is pushed the API answers 503 and
   lines stay `unsent`.
+- **Timed drill** (`/openings/timed`, `?opening=<slug>`): `lib/openings/timed.ts` (pure, tested) turns the lines into one card per
+  position, from `definedAt` on; `TimedDrill` runs the rounds. It never writes to the progress, since a slip in a hurry isn't
+  forgetting. Best scores are kept in localStorage only, per choice of lines and time.
 - **Openings check** (`/games/check`, and a card on each saved game): `lib/openings/check-game.ts` (pure, tested) finds the last
   position a game shares with a line of the player's colour, so transpositions are fine. A line counts only once the opening is
   recognisable (`definedAt`, from the opening's `first`), so a Slav isn't reported as a slip in the QGD. Openings the trainer

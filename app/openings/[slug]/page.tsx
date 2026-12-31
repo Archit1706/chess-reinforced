@@ -81,6 +81,14 @@ export default async function OpeningPage({ params }: Params) {
               {opening.learn.label}
             </Link>
           </p>
+          <p className="mt-2">
+            <Link
+              href={`/openings/timed?opening=${opening.slug}`}
+              className="font-medium text-primary-600 underline decoration-1 underline-offset-4 hover:decoration-2 dark:text-primary-300"
+            >
+              Drill it against the clock
+            </Link>
+          </p>
 
           <h2 className="mt-12 text-2xl font-bold sm:text-3xl">More openings</h2>
           <ul className="mt-5 grid grid-cols-2 gap-x-6 border-t-2 border-foreground">

@@ -37,6 +37,8 @@ interface ChessBoardProps {
   lastMove?: { from: Square; to: Square } | null;
   /** Explicit board orientation override (defaults to global config). */
   boardOrientation?: 'w' | 'b' | 'white' | 'black';
+  /** False when one position replaces another that has nothing to do with it. */
+  animated?: boolean;
 }
 
 /**
@@ -55,6 +57,7 @@ export function ChessBoard({
   localGame,
   lastMove,
   boardOrientation,
+  animated = true,
 }: ChessBoardProps) {
   const {
     fen: storeFen,
@@ -106,7 +109,8 @@ export function ChessBoard({
   }, [useLocal, localGame, customFen]);
 
   // Effective view of selection / legal moves / last move based on mode.
-  const effectiveSelected = useLocal ? localSelected : storeSelected;
+  // A board that can't be moved on shows no selection, such as the one left by a wrong move.
+  const effectiveSelected = useLocal ? (interactive ? localSelected : null) : storeSelected;
   const effectiveLegal = useLocal ? localLegal : storeLegal;
   const effectiveLastMove = lastMove !== undefined ? lastMove : useLocal ? localLastMove : storeLastMove;
   const effectiveIsGameOver = useLocal ? localGame!.isGameOver() : storeIsGameOver;
@@ -366,7 +370,7 @@ export function ChessBoard({
         boardWidth={resolvedWidth}
         boardOrientation={orientation}
         showBoardNotation={showCoordinates}
-        animationDuration={animationDuration}
+        animationDuration={animated ? animationDuration : 0}
         arePiecesDraggable={interactive && !effectiveIsGameOver}
         onPieceDragBegin={onPieceDragBegin}
         onPieceDrop={onPieceDrop}

@@ -57,14 +57,14 @@ describe('internal links', () => {
     ...endgames.map((e) => e.learn.href),
     ...OPPONENTS.map((o) => o.learn.href),
     ...['components/layout/SiteFooter.tsx', 'components/landing/Landing.tsx', 'components/landing/Scoresheet.tsx', 'app/play/layout.tsx',
-      'app/analysis/layout.tsx', 'app/coordinates/layout.tsx', 'app/two-player/layout.tsx',
+      'app/analysis/layout.tsx', 'app/coordinates/layout.tsx', 'app/two-player/layout.tsx', 'app/openings/timed/page.tsx',
     ].flatMap((f) => Array.from(readFileSync(f, 'utf8').matchAll(/href(?:=|: )["'](\/[^"']*)["']/g), (m) => m[1])),
   ];
 
   it('all lead to a page', () => {
     expect(linked.length).toBeGreaterThan(60);
     // Personal pages exist but are deliberately not in the sitemap.
-    const known = new Set([...paths, '/dashboard', '/games', '/settings']);
+    const known = new Set([...paths, '/dashboard', '/games', '/settings', '/openings/practice']);
     expect(linked.filter((href) => !known.has(href))).toEqual([]);
   });
 
