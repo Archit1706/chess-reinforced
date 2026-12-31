@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Bot, Loader2, Swords, Trash2, ChevronRight } from 'lucide-react';
+import { BookOpen, Bot, Loader2, Swords, Trash2, ChevronRight } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -62,6 +62,15 @@ export default function GamesPage() {
           </p>
         </div>
       </div>
+
+      {games.length > 0 && (
+        <Button asChild variant="outline" className="mb-6 h-11">
+          <Link href="/games/check">
+            <BookOpen className="mr-2 h-4 w-4" />
+            Check my openings
+          </Link>
+        </Button>
+      )}
 
       {deleteFailed && (
         <p role="alert" className="mb-4 text-sm text-red-500">

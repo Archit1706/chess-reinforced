@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getGames, saveGame } from '@/lib/games/repository';
+import { getGames, getGamesWithMoves, saveGame } from '@/lib/games/repository';
 import { saveId, savedAt } from '@/lib/input';
 import { ensureViewerId, getViewerId } from '@/lib/viewer';
 import type { SaveGameInput } from '@/lib/games/types';
@@ -21,11 +21,12 @@ function clampString(value: unknown, max: number): string | null {
   return trimmed.slice(0, max);
 }
 
-/** List the current user's (or guest's) most recent games. */
-export async function GET() {
+/** List the current user's (or guest's) most recent games, with `?moves=1` including the PGN. */
+export async function GET(req: NextRequest) {
   try {
     const userId = await getViewerId();
-    const games = await getGames(userId);
+    const withMoves = req.nextUrl.searchParams.get('moves') === '1';
+    const games = await (withMoves ? getGamesWithMoves(userId) : getGames(userId));
     return NextResponse.json(games, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('GET /api/games failed:', error);

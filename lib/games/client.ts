@@ -14,6 +14,9 @@ export async function saveGameResult(input: SaveGameInput): Promise<void> {
 
 export const fetchGames = () => loadJson<GameSummaryDTO[]>('/api/games');
 
+/** The same games with their moves. */
+export const fetchGamesWithMoves = () => loadJson<GameDetailDTO[]>('/api/games?moves=1');
+
 export const fetchGame = (id: string) =>
   loadJson<GameDetailDTO>(`/api/games/${encodeURIComponent(id)}`);
 

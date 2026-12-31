@@ -107,6 +107,17 @@ export async function getGames(userId: string, limit = 100): Promise<GameSummary
   return rows.map(toSummary);
 }
 
+/** The same with PGN, for checking all of them at once. */
+export async function getGamesWithMoves(userId: string, limit = 100): Promise<GameDetailDTO[]> {
+  const rows = await prisma.gameHistory.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+    omit: { analysisJson: true },
+  });
+  return rows.map((row) => ({ ...toSummary(row), pgn: row.pgn }));
+}
+
 /** A single game (with PGN) scoped to the owning user, or null. */
 export async function getGameById(userId: string, id: string): Promise<GameDetailDTO | null> {
   const row = await prisma.gameHistory.findFirst({

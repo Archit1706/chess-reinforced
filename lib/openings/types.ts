@@ -23,6 +23,8 @@ export interface TrainerLine {
 export interface PracticeLine extends TrainerLine {
   opening: string;
   side: 'w' | 'b';
+  /** Moves (of both sides) after which a game is this opening and no other. */
+  definedAt: number;
 }
 
 /** Moves with numbers: "1.e4", "e5", "2.Nf3". */

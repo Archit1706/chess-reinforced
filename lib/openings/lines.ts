@@ -34,6 +34,9 @@ export function openingLines(opening: Opening): TrainerLine[] {
 export const allLineIds = openings.flatMap((o) => o.lines.map((l) => lineId(o.slug, l.id)));
 
 export const practiceLines = (): PracticeLine[] =>
-  openings.flatMap((o) => openingLines(o).map((line) => ({ ...line, opening: o.name, side: o.side })));
+  openings.flatMap((o) => {
+    const definedAt = o.first.split(' ').length;
+    return openingLines(o).map((line) => ({ ...line, opening: o.name, side: o.side, definedAt }));
+  });
 
 export { openings };

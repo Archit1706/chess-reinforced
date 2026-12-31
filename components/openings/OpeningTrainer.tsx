@@ -38,7 +38,10 @@ export function OpeningTrainer({ lines, side }: { lines: TrainerLine[]; side: 'w
   useEffect(() => {
     setNow(Date.now());
     if (started.current) return;
-    const index = nextLine(lines.map((l) => l.id), progress, Date.now());
+    // Links such as /openings/scotch-game?line=mieses open a line.
+    const asked = new URLSearchParams(window.location.search).get('line');
+    const linked = lines.findIndex((l) => l.id.endsWith(`/${asked}`));
+    const index = linked >= 0 ? linked : nextLine(lines.map((l) => l.id), progress, Date.now());
     const phase = isKnown(progress[lines[index].id]) ? 'test' : 'learn';
     setRun((r) => (r.index === index && r.phase === phase ? r : { index, phase, n: r.n + 1 }));
   }, [lines, progress]);

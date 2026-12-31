@@ -311,6 +311,10 @@ Every page's text must be in the server HTML, because crawlers and most AI agent
   through `/api/openings`; the latest run of a line wins. Guests never have rows: their lines move to the account's
   local copy at sign-in, so `claimGuest` doesn't handle this table. Until the table is pushed the API answers 503 and
   lines stay `unsent`.
+- **Openings check** (`/games/check`, and a card on each saved game): `lib/openings/check-game.ts` (pure, tested) finds the last
+  position a game shares with a line of the player's colour, so transpositions are fine. A line counts only once the opening is
+  recognisable (`definedAt`, from the opening's `first`), so a Slav isn't reported as a slip in the QGD. Openings the trainer
+  doesn't have are never called a slip. `/openings/<slug>?line=<id>` opens a line.
 - Client files import `lib/openings/types.ts`, never `lines.ts`, which would bundle every opening's text.
 
 ### Visual design

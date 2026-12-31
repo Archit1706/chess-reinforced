@@ -63,6 +63,14 @@ export default function OpeningsPage() {
           come back for a repeat after a day, then after longer and longer gaps.
         </p>
         <PracticeLink ids={allLineIds} />
+        <p className="mt-4">
+          <Link
+            href="/games/check"
+            className="font-medium text-primary-600 underline decoration-1 underline-offset-4 hover:decoration-2 dark:text-primary-300"
+          >
+            See where your own games left these lines
+          </Link>
+        </p>
         <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-10">
           {groups.map((group) => (
             <section key={group.side}>
