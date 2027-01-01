@@ -17,8 +17,9 @@ import {
 import { authSettled } from '@/lib/auth-settled';
 import {
   advance,
+  answeredBy,
+  buildCards,
   cardsFor,
-  linePath,
   readBest,
   saveBest,
   shuffle,
@@ -27,9 +28,13 @@ import {
   type Answer,
   type Card,
 } from '@/lib/openings/timed';
+import { lineId } from '@/lib/openings/replay';
+import { ownLines } from '@/lib/openings/own';
+import { linePath } from '@/lib/openings/types';
 import { playSound } from '@/lib/sound';
 import { cn } from '@/lib/utils';
 import { useOpeningStore } from '@/store/opening-store';
+import { useOwnOpeningsStore } from '@/store/own-openings-store';
 import { useUserStore } from '@/store/user-store';
 
 const TIMES = [
@@ -96,7 +101,13 @@ interface Round {
 }
 
 /** Which lines to ask, how long, and one round after another. */
-export function TimedDrill({ cards, openings }: { cards: Card[]; openings: DrillOpening[] }) {
+export function TimedDrill({ cards: siteCards, openings: siteOpenings }: { cards: Card[]; openings: DrillOpening[] }) {
+  const { openings: own, refresh: refreshOwn } = useOwnOpeningsStore();
+  const cards = useMemo(() => [...buildCards(own.flatMap(ownLines)), ...siteCards], [own, siteCards]);
+  const openings = useMemo(
+    () => [...own.map((o) => ({ slug: o.slug, name: o.name, lines: o.lines.map((l) => lineId(o.slug, l.id)) })), ...siteOpenings],
+    [own, siteOpenings]
+  );
   const startSession = useUserStore((s) => s.startSession);
   const { progress, refresh, sync } = useOpeningStore();
   /** Null until chosen: then it is the reader's own lines, if there are any. */
@@ -111,17 +122,19 @@ export function TimedDrill({ cards, openings }: { cards: Card[]; openings: Drill
   useEffect(() => {
     startSession();
     refresh();
+    refreshOwn();
     void authSettled().then(() => sync());
     // Links such as /openings/timed?opening=scotch-game choose an opening.
     const asked = new URLSearchParams(window.location.search).get('opening');
-    if (openings.some((o) => o.slug === asked)) setChosen(asked);
-  }, [startSession, refresh, sync, openings]);
+    if (asked) setChosen(asked);
+  }, [startSession, refresh, refreshOwn, sync]);
 
   const mine = useMemo(
     () => openings.flatMap((o) => o.lines).filter((id) => progress[id]),
     [openings, progress]
   );
-  const poolId = chosen ?? (mine.length > 0 ? 'mine' : 'all');
+  const usual = mine.length > 0 ? 'mine' : 'all';
+  const poolId = chosen === 'all' || openings.some((o) => o.slug === chosen) ? chosen! : usual;
   useEffect(() => setBest(readBest(poolId, seconds)), [poolId, seconds, round?.over]);
 
   const card = round?.queue[0];
@@ -161,13 +174,14 @@ export function TimedDrill({ cards, openings }: { cards: Card[]; openings: Drill
   const game = useMemo(() => {
     if (!card) return startGame;
     const g = new Chess(card.fen);
-    if (shown?.right) g.move({ from: card.from, to: card.to });
+    if (shown?.right) g.move({ from: shown.card.from, to: shown.card.to, promotion: 'q' });
     return g;
   }, [card, shown]);
 
   const onMove = (from: Square, to: Square, promotion?: PieceSymbol): boolean => {
     if (!round || !card || !playing || shown) return false;
-    const right = from === card.from && to === card.to;
+    const answered = answeredBy(round.pool, card, from, to);
+    const right = Boolean(answered);
     let played: string;
     try {
       played = new Chess(card.fen).move({ from, to, promotion: promotion ?? 'q' }).san;
@@ -175,7 +189,7 @@ export function TimedDrill({ cards, openings }: { cards: Card[]; openings: Drill
       return false; // not a legal move: a slip of the finger, not an answer
     }
     playSound(!right ? 'error' : card.san.includes('x') ? 'capture' : 'move');
-    const answer: Answer = { card, right, played, ms: performance.now() - askedAt.current };
+    const answer: Answer = { card: answered ?? card, right, played, ms: performance.now() - askedAt.current };
     setRound({ ...round, answers: [...round.answers, answer], shown: answer });
     return right;
   };
@@ -197,13 +211,13 @@ export function TimedDrill({ cards, openings }: { cards: Card[]; openings: Drill
     }
     if (shown) {
       return shown.right
-        ? { title: `${card.san} is right`, detail: card.opening, tone: 'right' }
+        ? { title: `${shown.card.san} is right`, detail: shown.card.opening, tone: 'right' }
         : { title: `Play ${card.san}`, detail: `That is this line’s move, not ${shown.played}.`, tone: 'wrong' };
     }
     return { title: `After ${card.last.san}`, detail: `${card.opening}. Your move.`, tone: 'active' };
   };
 
-  const lastMove = !card ? null : shown?.right ? { from: card.from, to: card.to } : card.last;
+  const lastMove = !card ? null : shown?.right ? { from: shown.card.from, to: shown.card.to } : card.last;
   const review = round?.over ? toReview(round.answers) : [];
 
   return (

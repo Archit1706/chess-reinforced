@@ -88,9 +88,3 @@ export function groupSlips<G>(checked: { game: G; check: GameCheck }[]): Repeate
   }
   return [...groups.values()].sort((a, b) => b.games.length - a.games.length);
 }
-
-/** Opens the trainer on this line. */
-export const drillPath = (line: { id: string }) => {
-  const [slug, id] = line.id.split('/');
-  return `/openings/${slug}?line=${id}`;
-};

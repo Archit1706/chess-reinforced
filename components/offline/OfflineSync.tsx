@@ -6,6 +6,7 @@ import { useOnline } from '@/hooks/useOnline';
 import { keepEngine, keepPage, offlineSupported } from '@/lib/offline/client';
 import { flushOutbox } from '@/lib/outbox';
 import { useOpeningStore } from '@/store/opening-store';
+import { useOwnOpeningsStore } from '@/store/own-openings-store';
 import { useUserStore } from '@/store/user-store';
 
 const enabled = process.env.NODE_ENV === 'production';
@@ -49,7 +50,10 @@ export function OfflineSync() {
     return () => clearTimeout(timer);
   }, [pathname, online]);
 
-  useEffect(() => useOpeningStore.getState().refresh(), [userId]);
+  useEffect(() => {
+    useOpeningStore.getState().refresh();
+    useOwnOpeningsStore.getState().refresh();
+  }, [userId]);
 
   useEffect(() => {
     if (!online) return;
@@ -57,6 +61,7 @@ export function OfflineSync() {
       if (document.visibilityState !== 'visible') return;
       void flushOutbox();
       void useOpeningStore.getState().sync({ onlyUnsent: !showsLines });
+      void useOwnOpeningsStore.getState().sync({ onlyUnsent: !showsLines && !pathname.startsWith('/games') });
       // With Clerk, `UserSync` reconciles stats instead.
       const { unsavedStats, saveProgress } = useUserStore.getState();
       if (unsavedStats && !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) void saveProgress();
@@ -66,13 +71,14 @@ export function OfflineSync() {
     const again = setTimeout(() => {
       void flushOutbox();
       void useOpeningStore.getState().sync({ onlyUnsent: true });
+      void useOwnOpeningsStore.getState().sync({ onlyUnsent: true });
     }, 5000);
     document.addEventListener('visibilitychange', send);
     return () => {
       clearTimeout(again);
       document.removeEventListener('visibilitychange', send);
     };
-  }, [online, sessionKnown, userId, showsLines]);
+  }, [online, sessionKnown, userId, showsLines, pathname]);
 
   return null;
 }

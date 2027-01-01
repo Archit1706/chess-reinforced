@@ -27,6 +27,12 @@ export interface PracticeLine extends TrainerLine {
   definedAt: number;
 }
 
+/** The page that drills a line. */
+export function linePath(id: string): string {
+  const [slug, line] = id.split('/');
+  return slug.startsWith('my-') ? `/openings/mine?opening=${slug}&line=${line}` : `/openings/${slug}?line=${line}`;
+}
+
 /** Moves with numbers: "1.e4", "e5", "2.Nf3". */
 export const numbered = (moves: { san: string }[]) =>
   moves.map((m, i) => (i % 2 === 0 ? `${i / 2 + 1}.${m.san}` : m.san));

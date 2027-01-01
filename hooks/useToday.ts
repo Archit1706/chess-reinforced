@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useLoad } from '@/hooks/useLoad';
+import { useWithOwnIds } from '@/hooks/useOwnLines';
 import { dueLines, openingsToday } from '@/lib/openings/progress';
 import type { EndgameRef } from '@/lib/endgames/types';
 import { loadJson } from '@/lib/load';
@@ -25,7 +26,8 @@ function readBrowser() {
   };
 }
 
-export function useToday(firstLesson: NextLesson | null, openingIds: string[], endgames: EndgameRef[]) {
+export function useToday(firstLesson: NextLesson | null, siteLineIds: string[], endgames: EndgameRef[]) {
+  const openingIds = useWithOwnIds(siteLineIds);
   const { state: server, retry } = useLoad(fetchToday);
   const stats = useUserStore((s) => s.user?.stats);
   const progress = useOpeningStore((s) => s.progress);

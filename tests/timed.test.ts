@@ -1,7 +1,8 @@
 import { Chess } from 'chess.js';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { findOpening, openings, practiceLines } from '@/lib/openings/lines';
-import { advance, buildCards, cardsFor, linePath, readBest, saveBest, SLOW_MS, summary, toReview, type Answer } from '@/lib/openings/timed';
+import { advance, buildCards, cardsFor, readBest, saveBest, SLOW_MS, summary, toReview, type Answer } from '@/lib/openings/timed';
+import { linePath } from '@/lib/openings/types';
 
 const lines = practiceLines();
 const cards = buildCards(lines);

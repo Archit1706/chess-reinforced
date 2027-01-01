@@ -5,9 +5,10 @@ import Link from 'next/link';
 import type { Move } from 'chess.js';
 import { BookOpen } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useWithOwnLines } from '@/hooks/useOwnLines';
 import { useSlipVerdicts } from '@/hooks/useSlipVerdicts';
-import { checkGame, drillPath, openingBook, type GameCheck } from '@/lib/openings/check-game';
-import { numberedFrom, type PracticeLine } from '@/lib/openings/types';
+import { checkGame, openingBook, type GameCheck } from '@/lib/openings/check-game';
+import { linePath, numberedFrom, type PracticeLine } from '@/lib/openings/types';
 import { SlipCard } from './SlipCard';
 
 /** What happened in the opening, in one sentence. */
@@ -19,7 +20,8 @@ export function openingSummary(check: Exclude<GameCheck, { kind: 'slip' | 'other
 
 /** On a saved game: where it left the opening. Nothing for openings the trainer doesn't have. */
 export function GameOpening({ moves, side, lines }: { moves: Move[]; side: 'w' | 'b'; lines: PracticeLine[] }) {
-  const check = useMemo(() => checkGame(moves, side, openingBook(lines, side)), [moves, side, lines]);
+  const all = useWithOwnLines(lines);
+  const check = useMemo(() => checkGame(moves, side, openingBook(all, side)), [moves, side, all]);
   const slips = useMemo(() => (check.kind === 'slip' ? [check] : []), [check]);
   const verdicts = useSlipVerdicts(slips);
   if (check.kind === 'other') return null;
@@ -38,7 +40,7 @@ export function GameOpening({ moves, side, lines }: { moves: Move[]; side: 'w' |
         ) : (
           <p>
             {openingSummary(check)}{' '}
-            <Link href={drillPath(check.line)} className="font-medium text-primary-600 underline underline-offset-4 dark:text-primary-300">
+            <Link href={linePath(check.line.id)} className="font-medium text-primary-600 underline underline-offset-4 dark:text-primary-300">
               Drill this line
             </Link>
           </p>

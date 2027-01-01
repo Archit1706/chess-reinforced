@@ -49,6 +49,7 @@ model User {
   dailyActivity  DailyActivity[]
   puzzleRushScores PuzzleRushScore[]
   openingProgress OpeningProgress[]
+  ownOpenings    OwnOpening[]
 
   @@index([username])
 }
@@ -279,6 +280,21 @@ model OpeningProgress {
   playedAt  DateTime // The latest run wins when two browsers disagree
 
   @@id([userId, lineId])
+}
+
+// Openings an account added itself. Guests keep theirs in the browser.
+model OwnOpening {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  slug      String   // "my-" and 12 random letters
+
+  name      String
+  side      String   // w, b
+  lines     Json     // [{ id, name, moves }], moves as SAN with {notes}
+  changedAt DateTime // The latest version wins when two browsers disagree
+  deleted   Boolean  @default(false) // Kept so that other browsers delete it too
+
+  @@id([userId, slug])
 }
 
 // Famous games for study mode

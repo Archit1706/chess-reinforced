@@ -338,6 +338,14 @@ Every page's text must be in the server HTML, because crawlers and most AI agent
   position a game shares with a line of the player's colour, so transpositions are fine. A line counts only once the opening is
   recognisable (`definedAt`, from the opening's `first`), so a Slav isn't reported as a slip in the QGD. Openings the trainer
   doesn't have are never called a slip. `/openings/<slug>?line=<id>` opens a line.
+- **Own openings** (`/openings/mine`): `lib/openings/pgn.ts` (pure, tested) reads PGN itself, because chess.js drops variations,
+  and makes one line per reply of the opponent. Where the text gives the reader two moves in a position, the first counts and
+  the page says so. Line ids are a hash of the moves, so unchanged lines keep their progress when an opening is edited.
+  - `lib/openings/own.ts` + `store/own-openings-store.ts` keep them in localStorage per player; `/api/openings/own` syncs accounts
+    (table `OwnOpening`, latest `at` wins, deleted ones stay as markers). Like the progress, guests have no rows, and a missing
+    table means 503 and `unsent`.
+  - Slugs start with `my-`, which no opening of the site may. Get a line's address from `linePath`. Anything that lists lines
+    should take `useWithOwnLines` / `useWithOwnIds` (`hooks/useOwnLines.ts`) so that these are included.
 - Client files import `lib/openings/types.ts`, never `lines.ts`, which would bundle every opening's text.
 
 ### Endgame trainer (`/endgames`, `/endgames/<slug>`)

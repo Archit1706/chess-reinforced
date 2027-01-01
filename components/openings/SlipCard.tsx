@@ -7,7 +7,8 @@ import type { Arrow } from 'react-chessboard/dist/chessboard/types';
 import { Button } from '@/components/ui/button';
 import { useContainerWidth } from '@/hooks/useContainerWidth';
 import { boardTheme } from '@/lib/board-theme';
-import { drillPath, type Slip } from '@/lib/openings/check-game';
+import type { Slip } from '@/lib/openings/check-game';
+import { linePath } from '@/lib/openings/types';
 import type { Verdict } from '@/lib/openings/verdict';
 
 const LINE_ARROW = 'rgb(255, 170, 0)';
@@ -69,7 +70,7 @@ export function SlipCard({ slip, verdict, children }: { slip: Slip; verdict?: Ve
         {said && <p className="mt-2 text-muted-foreground">{said}</p>}
         {children}
         <Button asChild className="mt-4 h-11">
-          <Link href={drillPath(line)}>Drill this line</Link>
+          <Link href={linePath(line.id)}>Drill this line</Link>
         </Button>
       </div>
     </div>

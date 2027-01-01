@@ -38,6 +38,7 @@ hands-on "your move" sandboxes (```chess mode: interactive`).
 - Endgame trainer (`/endgames`): 52 essential positions played out against Stockfish, from the basic checkmates to Lucena and Philidor. It warns you when a move gives away the win or the draw, lets you take it back, and brings positions round again to repeat
 - A wrong move is explained: fine but off the line, weaker, or losing (and what it loses), with the punishment played out on the board
 - Timed drill (`/openings/timed`): positions from your lines against the clock, 1 or 3 minutes, with a list of what you missed or were slow on
+- Your own openings (`/openings/mine`): paste or upload a PGN, such as a Lichess study, with variations and comments. Each reply becomes a line to learn, and your lines join practice, the timed drill and the openings check
 - Openings check: see where your saved games left a line, what it plays there and why, and drill it
 - Due lines also show up in the home page's Today list
 

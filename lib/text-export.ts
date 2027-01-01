@@ -202,6 +202,7 @@ const tools = [
   { path: '/puzzles', title: 'Puzzle trainer', description: 'Daily puzzle, practice at your rating, timed Puzzle Rush and spaced review.' },
   { path: '/openings', title: 'Opening trainer', description: 'Learn 11 common openings move by move, then play each line from memory.' },
   { path: '/openings/timed', title: 'Timed opening drill', description: 'Positions from those opening lines, one after another: play the right move in as many as you can before time runs out.' },
+  { path: '/openings/mine', title: 'Add your own openings', description: 'Paste a PGN with your own opening lines, variations and comments included, and practice them from memory with spaced repeats.' },
   { path: '/endgames', title: 'Endgame trainer', description: 'Play out 52 essential endgames against Stockfish, with a warning when a move gives away the win or the draw.' },
   { path: '/analysis', title: 'Analysis board', description: 'Set up any position or paste a FEN and get the best move from Stockfish.' },
   { path: '/coordinates', title: 'Coordinates trainer', description: 'A 30-second drill for learning square names.' },

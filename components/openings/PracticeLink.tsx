@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { useWithOwnIds } from '@/hooks/useOwnLines';
 import { dayLabel, nextDueAt, openingsToday } from '@/lib/openings/progress';
 import { cn } from '@/lib/utils';
 import { useOpeningStore } from '@/store/opening-store';
 
 /** One way in to everything due, across all openings. */
-export function PracticeLink({ ids }: { ids: string[] }) {
+export function PracticeLink({ ids: siteIds }: { ids: string[] }) {
+  const ids = useWithOwnIds(siteIds);
   const progress = useOpeningStore((s) => s.progress);
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => setNow(Date.now()), [progress]);

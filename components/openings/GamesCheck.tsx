@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LoadError } from '@/components/ui/load-error';
 import { useLoad } from '@/hooks/useLoad';
+import { useWithOwnLines } from '@/hooks/useOwnLines';
 import { useSlipVerdicts } from '@/hooks/useSlipVerdicts';
 import { fetchGamesWithMoves } from '@/lib/games/client';
 import type { GameDetailDTO } from '@/lib/games/types';
@@ -22,7 +23,8 @@ const day = (game: GameDetailDTO) => new Date(game.createdAt).toLocaleDateString
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** Every saved game against the trainer's openings: the moves to learn first, then the rest. */
-export function GamesCheck({ lines }: { lines: PracticeLine[] }) {
+export function GamesCheck({ lines: siteLines }: { lines: PracticeLine[] }) {
+  const lines = useWithOwnLines(siteLines);
   const { state, retry } = useLoad(fetchGamesWithMoves);
   const [all, setAll] = useState(false);
   const games = state.status === 'ok' ? state.data : NO_GAMES;

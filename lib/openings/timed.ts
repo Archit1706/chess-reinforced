@@ -41,7 +41,7 @@ export function buildCards(lines: PracticeLine[]): Card[] {
     line.moves.forEach((m, i) => {
       if (i % 2 !== first || i < line.definedAt) return;
       const last = line.moves[i - 1];
-      const id = `${line.opening}|${key(last.fen)}`;
+      const id = `${line.id.split('/')[0]}|${key(last.fen)}`;
       const known = cards.get(id);
       if (known) {
         known.lines.push(line.id);
@@ -63,6 +63,13 @@ export function buildCards(lines: PracticeLine[]): Card[] {
   }
   return [...cards.values()];
 }
+
+/**
+ * The card a move answers, if it is right. A reader's own opening may play something else
+ * than another one in the same position, and then both are right.
+ */
+export const answeredBy = (pool: Card[], card: Card, from: Square, to: Square): Card | undefined =>
+  [card, ...pool].find((c) => c.from === from && c.to === to && key(c.fen) === key(card.fen));
 
 /** The positions of some lines only. */
 export function cardsFor(cards: Card[], lineIds: Iterable<string>): Card[] {
@@ -121,12 +128,6 @@ export function summary(answers: Answer[]) {
     /** Average seconds for a right answer, or null without one. */
     pace: right.length > 0 ? right.reduce((sum, a) => sum + a.ms, 0) / right.length / 1000 : null,
   };
-}
-
-/** The page that drills a line. */
-export function linePath(id: string): string {
-  const [slug, line] = id.split('/');
-  return `/openings/${slug}?line=${line}`;
 }
 
 const BEST_KEY = 'chess-openings-timed';

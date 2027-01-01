@@ -23,6 +23,7 @@ export const moreLinks: SiteLink[] = [
   { href: '/study', label: 'Famous games' },
   { href: '/openings/practice', label: 'Opening practice' },
   { href: '/openings/timed', label: 'Timed opening drill' },
+  { href: '/openings/mine', label: 'My own openings' },
   { href: '/games/check', label: 'Openings check' },
   { href: '/coordinates', label: 'Coordinates' },
 ];
@@ -49,6 +50,7 @@ export const footerColumns: { title: string; links: SiteLink[] }[] = [
       { href: '/openings', label: 'Opening trainer' },
       { href: '/openings/practice', label: 'Opening practice' },
       { href: '/openings/timed', label: 'Timed opening drill' },
+      { href: '/openings/mine', label: 'Add your own openings' },
       { href: '/endgames', label: 'Endgame trainer' },
       { href: '/coordinates', label: 'Coordinates trainer' },
     ],

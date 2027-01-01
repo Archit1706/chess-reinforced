@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { OwnOpenings } from '@/components/openings/OwnOpeningList';
 import { PracticeLink } from '@/components/openings/PracticeLink';
 import { ProgressNote } from '@/components/openings/ProgressNote';
 import { FaqList } from '@/components/seo/FaqList';
@@ -79,6 +80,7 @@ export default function OpeningsPage() {
             Test yourself against the clock
           </Link>
         </p>
+        <OwnOpenings />
         <div className="mt-10 grid gap-12 lg:grid-cols-2 lg:gap-10">
           {groups.map((group) => (
             <section key={group.side}>

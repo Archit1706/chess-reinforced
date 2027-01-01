@@ -16,6 +16,7 @@ import {
   Moon,
   Menu,
   X,
+  FilePlus2,
   Flame,
   History,
   Wand2,
@@ -57,6 +58,7 @@ const ICONS: Record<string, LucideIcon> = {
   '/study': Trophy,
   '/openings/practice': Repeat,
   '/openings/timed': Timer,
+  '/openings/mine': FilePlus2,
   '/games/check': ListChecks,
   '/coordinates': Grid3x3,
 };

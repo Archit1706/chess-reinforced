@@ -6,6 +6,7 @@ import { Chess } from 'chess.js';
 import { ChevronRight } from 'lucide-react';
 import { ChessBoard, StatusPlate } from '@/components/chess';
 import { Button } from '@/components/ui/button';
+import { useWithOwnLines } from '@/hooks/useOwnLines';
 import { authSettled } from '@/lib/auth-settled';
 import { dayLabel, dueLines, isKnown, nextDueAt, pickDue } from '@/lib/openings/progress';
 import type { PracticeLine } from '@/lib/openings/types';
@@ -31,7 +32,8 @@ const fullName = (line: PracticeLine) => `${line.opening}: ${line.name}`;
  * Every due line, one after another. There is no queue to keep: what comes next
  * follows from the stored progress, so leaving halfway loses nothing.
  */
-export function OpeningPractice({ lines }: { lines: PracticeLine[] }) {
+export function OpeningPractice({ lines: siteLines }: { lines: PracticeLine[] }) {
+  const lines = useWithOwnLines(siteLines);
   const startSession = useUserStore((s) => s.startSession);
   const { progress, refresh, record, sync } = useOpeningStore();
   const [now, setNow] = useState(0);

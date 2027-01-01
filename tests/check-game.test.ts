@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Chess } from 'chess.js';
-import { checkGame, drillPath, groupSlips, movesOf, openingBook } from '@/lib/openings/check-game';
+import { checkGame, groupSlips, movesOf, openingBook } from '@/lib/openings/check-game';
+import { linePath } from '@/lib/openings/types';
 import { openings, practiceLines } from '@/lib/openings/lines';
 
 const lines = practiceLines();
@@ -60,6 +61,6 @@ describe('checking a game against the openings', () => {
     const swapped = check('Nf3 Nc6 e4 e5 Bc4 Bc5 Ng5', 'w');
     const groups = groupSlips([once, twice, swapped].map((c, game) => ({ game, check: c })));
     expect(groups.map((g) => g.games)).toEqual([[1, 2], [0]]);
-    expect(drillPath(groups[0].slip.line)).toBe('/openings/italian-game?line=giuoco-pianissimo');
+    expect(linePath(groups[0].slip.line.id)).toBe('/openings/italian-game?line=giuoco-pianissimo');
   });
 });

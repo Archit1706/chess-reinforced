@@ -22,7 +22,7 @@ interface OpeningStore {
   sync: (options?: { onlyUnsent?: boolean }) => Promise<boolean>;
 }
 
-const signedIn = () => {
+export const signedIn = () => {
   const { user, sessionKnown } = useUserStore.getState();
   return (
     Boolean(user) &&
